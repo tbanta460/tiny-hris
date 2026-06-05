@@ -18,7 +18,232 @@ export const enText = {
     year: "Year",
     gameYear: "Year",
   },
+  employeeDetail: {
+    notFound: "Employee data could not be found",
+    backToEmployees: "Back to Employee Activity",
+      statuses: {
+    working: "Working",
+    leave: "On Leave",
+    inactive: "Inactive",
+  },
+    activity: {
+  title: "Activity Timeline",
+  description:
+    "Review employee events, achievements, warnings, and daily activities.",
 
+  summary: {
+    total: "Total Activities",
+  },
+
+  filters: {
+    all: "All",
+  },
+
+  types: {
+    positive: "Positive",
+    warning: "Warning",
+    negative: "Negative",
+    neutral: "Neutral",
+  },
+
+  actions: {
+    viewDetail: "View Detail",
+  },
+
+  empty: "There are no activities matching this filter.",
+},
+    history: {
+  title: "Employee History",
+  description:
+    "Review important changes, achievements, promotions, and employment history.",
+
+  summary: {
+    totalRecords: "Total Records",
+    joinedDate: "Joined Date",
+    currentRole: "Current Role",
+    department: "Department",
+  },
+
+  latest: {
+    title: "Latest Change",
+    badge: "Latest",
+  },
+
+  empty: "There is no employment history for this employee yet.",
+},
+    requests: {
+  title: "Employee Requests",
+  
+  description:
+    "Review overtime, leave, attendance correction, and salary review requests.",
+
+  summary: {
+    total: "Total Requests",
+  },
+
+  filters: {
+    all: "All",
+  },
+
+  labels: {
+    request: "Request",
+    type: "Type",
+    submittedAt: "Submitted Date",
+    status: "Status",
+    action: "Action",
+  },
+
+  types: {
+    leave: "Leave Request",
+    overtime: "Overtime Request",
+    "attendance-correction": "Attendance Correction",
+    "salary-review": "Salary Review",
+  },
+
+  statuses: {
+    pending: "Pending",
+    approved: "Approved",
+    rejected: "Rejected",
+  },
+
+  actions: {
+    approve: "Approve",
+    reject: "Reject",
+    review: "Review",
+    viewDetail: "View Detail",
+  },
+
+  empty: "There are no requests matching this filter.",
+},
+    payroll: {
+  title: "Payroll History",
+  description:
+    "Review employee salary, overtime, bonuses, deductions, and payouts.",
+
+  summary: {
+    totalRecords: "Total Records",
+    totalPaid: "Total Paid",
+    paidRecords: "Paid Records",
+    needsAttention: "Needs Attention",
+  },
+
+  latest: {
+    title: "Latest Payroll",
+  },
+
+  labels: {
+    payrollRecord: "Payroll Record",
+    period: "Period",
+    baseSalary: "Base Salary",
+    overtime: "Overtime",
+    bonus: "Bonus",
+    deduction: "Deduction",
+    finalPayout: "Final Payout",
+    status: "Status",
+    action: "Action",
+  },
+
+  statuses: {
+    paid: "Paid",
+    pending: "Pending",
+    review: "Needs Review",
+  },
+
+  actions: {
+    review: "Review Payroll",
+    completed: "Completed",
+  },
+
+  empty: "There is no payroll history for this employee yet.",
+},
+    attendance: {
+  title: "Attendance History",
+  description:
+    "Review employee attendance, late arrivals, leave, and absence records.",
+
+  summary: {
+    total: "Total Records",
+  },
+
+  labels: {
+    record: "Attendance Record",
+    date: "Date",
+    clockIn: "Clock In",
+    clockOut: "Clock Out",
+    status: "Status",
+    lateMinutes: "Late Duration",
+    minutes: "minutes",
+    notAvailable: "Not available",
+  },
+
+  statuses: {
+    present: "Present",
+    late: "Late",
+    absent: "Absent",
+    leave: "Leave",
+  },
+
+  empty: "There is no attendance history for this employee yet.",
+},
+    sections: {
+      stats: "Employee Stats",
+      latestActivity: "Latest Activity",
+      currentCondition: "Current Condition",
+      pendingRequests: "Pending Requests",
+    },
+
+    descriptions: {
+      latestActivity:
+        "Recent activities and events involving this employee.",
+      currentCondition:
+        "A summary of the employee's current condition and risks.",
+      pendingRequests:
+        "Employee requests that are still waiting for review.",
+    },
+
+    empty: {
+      activities: "There are no recent activities.",
+      requests: "There are no pending requests.",
+    },
+
+    requestStatuses: {
+      pending: "Pending",
+      approved: "Approved",
+      rejected: "Rejected",
+    },
+
+    actions: {
+      reviewRequest: "Review Request",
+    },
+    tabs: {
+      overview: "Overview",
+      activity: "Activity",
+      attendance: "Attendance",
+      payroll: "Payroll",
+      requests: "Requests",
+      history: "History",
+    },
+
+    stats: {
+      mood: "Mood",
+      skill: "Skill",
+      performance: "Performance",
+      discipline: "Discipline",
+      trust: "Trust",
+      resignationRisk: "Resignation Risk",
+    },
+
+    labels: {
+      department: "Department",
+      employmentType: "Employment Type",
+      joinedAt: "Joined Date",
+      salary: "Salary",
+      currentStatus: "Current Status",
+      personality: "Personality",
+      latestActivity: "Latest Activity",
+      pendingRequests: "Pending Requests",
+    },
+  },
   calendar: {
     yearPrefix: "Year ",
     morning: "Morning Shift",

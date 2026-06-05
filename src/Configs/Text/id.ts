@@ -86,7 +86,231 @@ export const idText = {
     claimReward: "Klaim Reward",
     rewardClaimed: "Reward hari ini sudah diklaim.",
   },
+  employeeDetail: {
+    notFound: "Data karyawan tidak ditemukan",
+    backToEmployees: "Kembali ke Aktivitas Karyawan",
+      statuses: {
+    working: "Sedang Bekerja",
+    leave: "Sedang Izin",
+    inactive: "Tidak Aktif",
+  },
+    activity: {
+  title: "Timeline Aktivitas",
+  description:
+    "Lihat kejadian, pencapaian, peringatan, dan aktivitas harian karyawan.",
 
+  summary: {
+    total: "Total Aktivitas",
+  },
+
+  filters: {
+    all: "Semua",
+  },
+
+  types: {
+    positive: "Positif",
+    warning: "Peringatan",
+    negative: "Negatif",
+    neutral: "Netral",
+  },
+
+  actions: {
+    viewDetail: "Lihat Detail",
+  },
+
+  empty: "Tidak ada aktivitas yang cocok dengan filter ini.",
+},
+    history: {
+      title: "Riwayat Karyawan",
+      description:
+        "Lihat perubahan penting, pencapaian, promosi, dan riwayat kerja karyawan.",
+
+      summary: {
+        totalRecords: "Total Riwayat",
+        joinedDate: "Tanggal Bergabung",
+        currentRole: "Posisi Saat Ini",
+        department: "Departemen",
+      },
+
+      latest: {
+        title: "Perubahan Terbaru",
+        badge: "Terbaru",
+      },
+
+      empty: "Belum ada riwayat kerja untuk karyawan ini.",
+    },
+    requests: {
+      title: "Permintaan Karyawan",
+      description:
+        "Review permintaan lembur, izin, koreksi kehadiran, dan peninjauan gaji.",
+
+      summary: {
+        total: "Total Permintaan",
+      },
+
+      filters: {
+        all: "Semua",
+      },
+
+      labels: {
+        request: "Permintaan",
+        type: "Tipe",
+        submittedAt: "Tanggal Diajukan",
+        status: "Status",
+        action: "Aksi",
+      },
+
+      types: {
+        leave: "Permintaan Izin",
+        overtime: "Permintaan Lembur",
+        "attendance-correction": "Koreksi Kehadiran",
+        "salary-review": "Peninjauan Gaji",
+      },
+
+      statuses: {
+        pending: "Menunggu",
+        approved: "Disetujui",
+        rejected: "Ditolak",
+      },
+
+      actions: {
+        approve: "Setujui",
+        reject: "Tolak",
+        review: "Review",
+        viewDetail: "Lihat Detail",
+      },
+
+      empty: "Tidak ada permintaan pada filter ini.",
+    },
+    payroll: {
+  title: "Riwayat Payroll",
+  description:
+    "Lihat rincian gaji, lembur, bonus, potongan, dan pembayaran karyawan.",
+
+  summary: {
+    totalRecords: "Total Catatan",
+    totalPaid: "Total Dibayarkan",
+    paidRecords: "Sudah Dibayar",
+    needsAttention: "Perlu Perhatian",
+  },
+
+  latest: {
+    title: "Payroll Terbaru",
+  },
+
+  labels: {
+    payrollRecord: "Catatan Payroll",
+    period: "Periode",
+    baseSalary: "Gaji Pokok",
+    overtime: "Lembur",
+    bonus: "Bonus",
+    deduction: "Potongan",
+    finalPayout: "Total Pembayaran",
+    status: "Status",
+    action: "Aksi",
+  },
+
+  statuses: {
+    paid: "Sudah Dibayar",
+    pending: "Menunggu",
+    review: "Perlu Review",
+  },
+
+  actions: {
+    review: "Review Payroll",
+    completed: "Selesai",
+  },
+
+  empty: "Belum ada riwayat payroll untuk karyawan ini.",
+},
+    attendance: {
+  title: "Riwayat Kehadiran",
+  description:
+    "Lihat catatan kehadiran, keterlambatan, izin, dan absensi karyawan.",
+
+  summary: {
+    total: "Total Catatan",
+  },
+
+  labels: {
+    record: "Catatan Kehadiran",
+    date: "Tanggal",
+    clockIn: "Clock In",
+    clockOut: "Clock Out",
+    status: "Status",
+    lateMinutes: "Durasi Terlambat",
+    minutes: "menit",
+    notAvailable: "Belum tersedia",
+  },
+
+  statuses: {
+    present: "Hadir",
+    late: "Terlambat",
+    absent: "Absen",
+    leave: "Izin",
+  },
+
+  empty: "Belum ada riwayat kehadiran untuk karyawan ini.",
+},
+    sections: {
+      stats: "Stat Karyawan",
+      latestActivity: "Aktivitas Terbaru",
+      currentCondition: "Kondisi Saat Ini",
+      pendingRequests: "Permintaan Tertunda",
+    },
+
+    descriptions: {
+      latestActivity:
+        "Aktivitas dan kejadian terbaru dari karyawan ini.",
+      currentCondition:
+        "Ringkasan kondisi dan risiko karyawan saat ini.",
+      pendingRequests:
+        "Permintaan karyawan yang masih menunggu review.",
+    },
+
+    empty: {
+      activities: "Belum ada aktivitas terbaru.",
+      requests: "Tidak ada permintaan tertunda.",
+    },
+
+    requestStatuses: {
+      pending: "Menunggu",
+      approved: "Disetujui",
+      rejected: "Ditolak",
+    },
+
+    actions: {
+      reviewRequest: "Review Permintaan",
+    },
+    tabs: {
+      overview: "Ringkasan",
+      activity: "Aktivitas",
+      attendance: "Kehadiran",
+      payroll: "Payroll",
+      requests: "Permintaan",
+      history: "Riwayat",
+    },
+
+    stats: {
+      mood: "Mood",
+      skill: "Skill",
+      performance: "Performa",
+      discipline: "Disiplin",
+      trust: "Kepercayaan",
+      resignationRisk: "Risiko Resign",
+    },
+
+    labels: {
+      department: "Departemen",
+      employmentType: "Tipe Pekerjaan",
+      joinedAt: "Tanggal Bergabung",
+      salary: "Gaji",
+      currentStatus: "Status Saat Ini",
+      personality: "Kepribadian",
+      latestActivity: "Aktivitas Terbaru",
+      pendingRequests: "Permintaan Tertunda",
+    },
+  },
   timeManagement: {
     header: "Manajemen Waktu",
     subheader: "Pantau attendance harian, risiko telat, koreksi absensi, dan audit log tim.",
