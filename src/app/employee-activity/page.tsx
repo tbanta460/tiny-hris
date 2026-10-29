@@ -1,5 +1,5 @@
-import EmployeeActivityContainer from "@/Containers/EmployeeActivity";
+import AgencyGame from "@/Containers/AgencyGame";
 
 export default function EmployeeActivityPage() {
-  return <EmployeeActivityContainer />;
+  return <AgencyGame view="employee-activity" />;
 }

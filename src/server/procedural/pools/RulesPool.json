@@ -1,0 +1,357 @@
+{
+  "employeeRules": {
+    "skills": [
+      {
+        "skill": "Programmer",
+        "basePay": {
+          "min": 2500,
+          "max": 7000
+        },
+        "skillScore": {
+          "min": 60,
+          "max": 95
+        },
+        "discipline": {
+          "min": 45,
+          "max": 85
+        },
+        "energy": {
+          "min": 45,
+          "max": 90
+        },
+        "loyalty": {
+          "min": 40,
+          "max": 85
+        },
+        "trust": {
+          "min": 45,
+          "max": 90
+        },
+        "resentment": {
+          "min": 5,
+          "max": 45
+        },
+        "workLoad": {
+          "min": 50,
+          "max": 95
+        },
+        "attendanceRisk": {
+          "min": 10,
+          "max": 45
+        }
+      },
+      {
+        "skill": "Administration",
+        "basePay": {
+          "min": 1200,
+          "max": 3500
+        },
+        "skillScore": {
+          "min": 45,
+          "max": 85
+        },
+        "discipline": {
+          "min": 60,
+          "max": 95
+        },
+        "energy": {
+          "min": 45,
+          "max": 85
+        },
+        "loyalty": {
+          "min": 50,
+          "max": 90
+        },
+        "trust": {
+          "min": 55,
+          "max": 95
+        },
+        "resentment": {
+          "min": 5,
+          "max": 35
+        },
+        "workLoad": {
+          "min": 35,
+          "max": 75
+        },
+        "attendanceRisk": {
+          "min": 5,
+          "max": 35
+        }
+      },
+      {
+        "skill": "Editor",
+        "basePay": {
+          "min": 1500,
+          "max": 4500
+        },
+        "skillScore": {
+          "min": 50,
+          "max": 90
+        },
+        "discipline": {
+          "min": 45,
+          "max": 85
+        },
+        "energy": {
+          "min": 40,
+          "max": 85
+        },
+        "loyalty": {
+          "min": 40,
+          "max": 85
+        },
+        "trust": {
+          "min": 45,
+          "max": 90
+        },
+        "resentment": {
+          "min": 5,
+          "max": 45
+        },
+        "workLoad": {
+          "min": 45,
+          "max": 90
+        },
+        "attendanceRisk": {
+          "min": 10,
+          "max": 45
+        }
+      },
+      {
+        "skill": "Sales",
+        "basePay": {
+          "min": 1300,
+          "max": 5000
+        },
+        "skillScore": {
+          "min": 45,
+          "max": 90
+        },
+        "discipline": {
+          "min": 35,
+          "max": 80
+        },
+        "energy": {
+          "min": 55,
+          "max": 95
+        },
+        "loyalty": {
+          "min": 35,
+          "max": 85
+        },
+        "trust": {
+          "min": 40,
+          "max": 90
+        },
+        "resentment": {
+          "min": 10,
+          "max": 55
+        },
+        "workLoad": {
+          "min": 45,
+          "max": 90
+        },
+        "attendanceRisk": {
+          "min": 15,
+          "max": 55
+        }
+      },
+      {
+        "skill": "FinanceAndAccounting",
+        "basePay": {
+          "min": 1100,
+          "max": 3800
+        },
+        "skillScore": {
+          "min": 45,
+          "max": 85
+        },
+        "discipline": {
+          "min": 50,
+          "max": 90
+        },
+        "energy": {
+          "min": 45,
+          "max": 90
+        },
+        "loyalty": {
+          "min": 45,
+          "max": 90
+        },
+        "trust": {
+          "min": 50,
+          "max": 90
+        },
+        "resentment": {
+          "min": 5,
+          "max": 45
+        },
+        "workLoad": {
+          "min": 40,
+          "max": 85
+        },
+        "attendanceRisk": {
+          "min": 10,
+          "max": 45
+        }
+      }
+    ],
+    "personalityProfiles": [
+      {
+        "profileId": "HIGH_PERFORMER",
+        "name": "High Performer",
+        "weight": 15,
+        "statModifier": {
+          "skillScore": 10,
+          "discipline": 8,
+          "energy": 5,
+          "loyalty": 5,
+          "trust": 8,
+          "resentment": -8,
+          "workLoad": 5,
+          "attendanceRisk": -10
+        }
+      },
+      {
+        "profileId": "STABLE_WORKER",
+        "name": "Stable Worker",
+        "weight": 30,
+        "statModifier": {
+          "skillScore": 3,
+          "discipline": 6,
+          "energy": 3,
+          "loyalty": 8,
+          "trust": 6,
+          "resentment": -5,
+          "workLoad": 0,
+          "attendanceRisk": -6
+        }
+      },
+      {
+        "profileId": "AVERAGE_WORKER",
+        "name": "Average Worker",
+        "weight": 35,
+        "statModifier": {
+          "skillScore": 0,
+          "discipline": 0,
+          "energy": 0,
+          "loyalty": 0,
+          "trust": 0,
+          "resentment": 0,
+          "workLoad": 0,
+          "attendanceRisk": 0
+        }
+      },
+      {
+        "profileId": "BURNED_OUT",
+        "name": "Burned Out",
+        "weight": 10,
+        "statModifier": {
+          "skillScore": 0,
+          "discipline": -8,
+          "energy": -20,
+          "loyalty": -8,
+          "trust": -5,
+          "resentment": 15,
+          "workLoad": 20,
+          "attendanceRisk": 15
+        }
+      },
+      {
+        "profileId": "RISKY_EMPLOYEE",
+        "name": "Risky Employee",
+        "weight": 10,
+        "statModifier": {
+          "skillScore": -5,
+          "discipline": -15,
+          "energy": -8,
+          "loyalty": -15,
+          "trust": -12,
+          "resentment": 20,
+          "workLoad": 10,
+          "attendanceRisk": 25
+        }
+      }
+    ],
+    "statusPool": [
+      {
+        "status": "Active",
+        "weight": 90
+      },
+      {
+        "status": "Resigned",
+        "weight": 7
+      },
+      {
+        "status": "Terminated",
+        "weight": 3
+      }
+    ],
+    "genderPool": [
+      {
+        "gender": "Male",
+        "weight": 50
+      },
+      {
+        "gender": "Female",
+        "weight": 50
+      }
+    ],
+    "maritalStatusPool": [
+      {
+        "maritalStatus": "Single",
+        "weight": 60
+      },
+      {
+        "maritalStatus": "Married",
+        "weight": 40
+      }
+    ],
+    "joinDateRules": {
+      "minDaysBeforeContract": 0,
+      "maxDaysBeforeContract": 365
+    },
+    "dateOfBirthRules": {
+      "minAge": 20,
+      "maxAge": 58
+    },
+    "statClamp": {
+      "min": 0,
+      "max": 100
+    },
+    "derivedRules": {
+      "mood": {
+        "base": 50,
+        "positiveFactors": [ "energy", "loyalty", "trust" ],
+        "negativeFactors": [ "resentment", "workLoad", "attendanceRisk" ],
+        "min": 0,
+        "max": 100
+      },
+      "attendanceRisk": {
+        "lowRiskWhen": {
+          "disciplineMin": 70,
+          "energyMin": 50,
+          "resentmentMax": 35
+        },
+        "highRiskWhen": {
+          "disciplineMax": 40,
+          "energyMax": 35,
+          "resentmentMin": 60
+        }
+      },
+      "resignationRisk": {
+        "lowRiskWhen": {
+          "loyaltyMin": 70,
+          "trustMin": 65,
+          "resentmentMax": 35
+        },
+        "highRiskWhen": {
+          "loyaltyMax": 35,
+          "trustMax": 40,
+          "resentmentMin": 65
+        }
+      }
+    }
+  }
+}

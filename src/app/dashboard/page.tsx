@@ -1,5 +1,5 @@
-import DashboardContainer from "@/Containers/Dashboard";
+import AgencyGame from "@/Containers/AgencyGame";
 
 export default function DashboardPage() {
-  return <DashboardContainer />;
+  return <AgencyGame view="dashboard" />;
 }

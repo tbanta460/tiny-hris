@@ -1,5 +1,5 @@
-import TimeManagementContainer from "@/Containers/TimeManagement";
+import AgencyGame from "@/Containers/AgencyGame";
 
 export default function TimeManagementPage() {
-  return <TimeManagementContainer />;
+  return <AgencyGame view="time-management" />;
 }

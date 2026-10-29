@@ -1,5 +1,5 @@
-import AttendanceContainer from "@/Containers/Attendance";
+import AgencyGame from "@/Containers/AgencyGame";
 
 export default function AttendancePage() {
-  return <AttendanceContainer />;
+  return <AgencyGame view="attendance" />;
 }

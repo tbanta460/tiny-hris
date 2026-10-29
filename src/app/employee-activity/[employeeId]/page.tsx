@@ -1,4 +1,4 @@
-import EmployeeDetailContainer from "@/Containers/EmployeeDetail";
+import AgencyGame from "@/Containers/AgencyGame";
 
 type EmployeeDetailPageProps = {
   params: Promise<{
@@ -8,8 +8,7 @@ type EmployeeDetailPageProps = {
 
 const EmployeeDetailPage = async ({ params }: EmployeeDetailPageProps) => {
   const { employeeId } = await params;
-    console.log(employeeId, "check dah")
-  return <EmployeeDetailContainer employeeId={employeeId} />;
+  return <AgencyGame view="employee-activity" employeeId={employeeId} />;
 };
 
 export default EmployeeDetailPage;

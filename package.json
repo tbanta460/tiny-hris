@@ -6,12 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
     "@heroicons/react": "^2.2.0",
     "@hookform/resolvers": "^5.4.0",
     "@material-tailwind/react": "^2.1.10",
+    "@next/env": "16.2.7",
     "@react-google-maps/api": "^2.20.8",
     "@tanstack/react-query": "^5.101.0",
     "@vercel/speed-insights": "^2.0.0",
@@ -31,6 +36,7 @@
     "moment": "^2.30.1",
     "next": "16.2.7",
     "next-themes": "^0.4.6",
+    "pg": "^8.16.3",
     "radix-ui": "^1.4.3",
     "react": "19.2.7",
     "react-big-calendar": "^1.20.0",
@@ -60,14 +66,16 @@
     "@types/crypto-js": "^4.2.2",
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^25.9.1",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.2.16",
     "@types/react-dom": "^19.2.3",
-    "eslint": "^10.4.1",
+    "eslint": "^9.39.0",
     "eslint-config-next": "16.2.7",
     "postcss": "^8.5.15",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4.3.0",
+    "tsx": "^4.20.6",
     "typescript": "^6.0.3"
   }
 }

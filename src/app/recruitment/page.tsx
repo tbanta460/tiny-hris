@@ -1,5 +1,5 @@
-import RecruitmentContainer from "@/Containers/Recruitment";
+import AgencyGame from "@/Containers/AgencyGame";
 
 export default function RecruitmentPage() {
-  return <RecruitmentContainer />;
+  return <AgencyGame view="recruitment" />;
 }

@@ -26,7 +26,7 @@ export const formatGameWeekday = (date: string, language: LanguageCode) => {
   }).format(new Date(`${date}T00:00:00`));
 };
 
-export const getPhaseLabelKey = (phase: GamePhase) => {
+export const getPhaseLabelKey = (phase: GamePhase): GamePhase => {
   if (phase === "morning") return "morning";
   if (phase === "afternoon") return "afternoon";
   if (phase === "evening") return "evening";

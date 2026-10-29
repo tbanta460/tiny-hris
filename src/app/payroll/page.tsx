@@ -1,5 +1,5 @@
-import PayrollContainer from "@/Containers/Payroll";
+import AgencyGame from "@/Containers/AgencyGame";
 
 export default function PayrollPage() {
-  return <PayrollContainer />;
+  return <AgencyGame view="payroll" />;
 }

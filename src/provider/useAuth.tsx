@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useSyncExternalStore } from "react";
 import useLocalStorageState from "use-local-storage-state";
 
 import { queryClient } from "./query";
 
+export type AuthUser = Record<string, unknown>;
 export type AuthType = {
-  user: any;
+  user: AuthUser | undefined;
 };
 
 const initialData: AuthType = {
@@ -16,7 +17,7 @@ const initialData: AuthType = {
 type ProviderType = {
   loggedIn: boolean;
   data: AuthType;
-  onSaveUserData: any;
+  onSaveUserData: (user: AuthUser) => void;
   onLogout: () => void;
   isLoading: boolean;
 };
@@ -35,17 +36,17 @@ export const useAuth = () => {
 
 export const AuthConsumer = AuthContext.Consumer;
 
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [data, setData] = useLocalStorageState("auth", {
+  const [data, setData] = useLocalStorageState<AuthType>("auth", {
     defaultValue: initialData,
   });
  
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    setIsLoading(false);
-  }, [setIsLoading]);
-  const onSaveUserData = (user: any) => {
+  const isLoading = !useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
+  const onSaveUserData = (user: AuthUser) => {
     setData((prevData) => ({ ...prevData, user }));
   };
  
@@ -54,7 +55,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Clear all API cache. Makes sure we have correct data
     queryClient.clear();
   };
-  const loggedIn = !!data.user && data.user !== "";
+  const loggedIn = !!data.user;
   return (
     <AuthContext.Provider
       value={{

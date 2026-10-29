@@ -27,16 +27,20 @@ import { useSettingStore } from "@/Stores/useSettingStore";
 import { buildGameCalendarDisplay } from "@/Utils/gameCalendar";
 import GameBadge from "@/Components/GameBadge";
 import LanguageSwitcher from "@/Components/LanguageSwitcher";
+import type { GameStats } from "@/Types/game";
 
 type GameShellProps = {
   children: ReactNode;
+  statsOverride?: GameStats;
+  energy?: number;
 };
 
-const GameShell = ({ children }: GameShellProps) => {
+const GameShell = ({ children, statsOverride, energy }: GameShellProps) => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const language = useSettingStore((state) => state.language);
-  const stats = useGameStore((state) => state.stats);
+  const localStats = useGameStore((state) => state.stats);
+  const stats = statsOverride ?? localStats;
   const text = texts[language];
   const calendar = buildGameCalendarDisplay(stats, language);
 
@@ -47,7 +51,7 @@ const GameShell = ({ children }: GameShellProps) => {
     { label: text.gameShell.employeeActivity, href: "/employee-activity", icon: Activity, enabled: true },
     { label: text.gameShell.payroll, href: "/payroll", icon: HandCoins, enabled: true },
     { label: text.gameShell.recruitment, href: "/recruitment", icon: UsersRound, enabled: true },
-    { label: text.gameShell.companyProgress, href: "/company-progress", icon: Building2, enabled: false },
+    { label: text.gameShell.companyProgress, href: "/company-progress", icon: Building2, enabled: true },
   ];
 
   const sidebar = (
@@ -158,7 +162,7 @@ const GameShell = ({ children }: GameShellProps) => {
                 <ShieldCheck size={14} /> {stats.employeeTrust}%
               </GameBadge>
               <GameBadge variant="energy">
-                <Sparkles size={14} /> {stats.recruitmentCredits}
+                <Sparkles size={14} /> {energy === undefined ? stats.recruitmentCredits : `${energy} Energy`}
               </GameBadge>
               <LanguageSwitcher />
             </div>

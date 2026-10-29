@@ -1,0 +1,715 @@
+{
+  "questTemplates": [
+    {
+      "TemplateId": "TPL-EMP-DATA-001",
+      "QuestCategory": "EmployeeData",
+      "QuestType": "Main",
+      "RuleCode": "CorrectEmployeeData",
+      "EvaluationTriggers": [
+        "EmployeeDataChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Complete Employee Profile Data",
+      "DescriptionTemplate": "Ensure all employees have complete personal, contact, role, and employment information.",
+      "TargetValueMin": 100,
+      "TargetValueMax": 100,
+      "CashRewardMin": 4000,
+      "CashRewardMax": 6000,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "requiredFields": [
+          "firstName",
+          "lastName",
+          "dateOfBirth",
+          "gender",
+          "email",
+          "phoneNumber",
+          "address",
+          "idCardNumber",
+          "employeeRole"
+        ],
+        "minCompletionPercentage": 100
+      }
+    },
+    {
+      "TemplateId": "TPL-EMP-DATA-002",
+      "QuestCategory": "EmployeeData",
+      "QuestType": "Side",
+      "RuleCode": "ValidateEmployeeData",
+      "EvaluationTriggers": [
+        "EmployeeDataChanged"
+      ],
+      "TitleTemplate": "Verify Employee Identity Numbers",
+      "DescriptionTemplate": "Review and correct all employee identity card numbers before payroll processing.",
+      "TargetValueMin": 80,
+      "TargetValueMax": 80,
+      "CashRewardMin": 2000,
+      "CashRewardMax": 3000,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "requiredFields": [
+          "idCardNumber"
+        ],
+        "uniqueValueRequired": true,
+        "allowEmpty": false
+      }
+    },
+    {
+      "TemplateId": "TPL-EMP-DATA-003",
+      "QuestCategory": "EmployeeData",
+      "QuestType": "Main",
+      "RuleCode": "ValidateEmployeeData",
+      "EvaluationTriggers": [
+        "EmployeeDataChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Validate Contact Information",
+      "DescriptionTemplate": "Make sure employee emails, phone numbers, and addresses are valid and up to date.",
+      "TargetValueMin": 60,
+      "TargetValueMax": 60,
+      "CashRewardMin": 2400,
+      "CashRewardMax": 3600,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "requiredFields": [
+          "email",
+          "phoneNumber",
+          "address"
+        ],
+        "emailFormatRequired": true,
+        "phoneFormatRequired": true
+      }
+    },
+    {
+      "TemplateId": "TPL-EMP-DATA-004",
+      "QuestCategory": "EmployeeData",
+      "QuestType": "Side",
+      "RuleCode": "ResolveDuplicateEmployeeRecord",
+      "EvaluationTriggers": [
+        "Manual",
+        "EmployeeDataChanged"
+      ],
+      "TitleTemplate": "Clean Duplicate Employee Records",
+      "DescriptionTemplate": "Find and fix duplicate employee records based on email, phone number, and identity number.",
+      "TargetValueMin": 20,
+      "TargetValueMax": 20,
+      "CashRewardMin": 1600,
+      "CashRewardMax": 2400,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 3,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "matchFields": [
+          "email",
+          "phoneNumber",
+          "idCardNumber"
+        ],
+        "action": "mergeOrCorrect"
+      }
+    },
+    {
+      "TemplateId": "TPL-EMP-DATA-005",
+      "QuestCategory": "EmployeeData",
+      "QuestType": "EmployeeRequest",
+      "RuleCode": "CorrectEmployeeData",
+      "EvaluationTriggers": [
+        "EmployeeDataChanged"
+      ],
+      "TitleTemplate": "Update Missing Employee Addresses",
+      "DescriptionTemplate": "Employees are requested to complete missing residential address information.",
+      "TargetValueMin": 25,
+      "TargetValueMax": 25,
+      "CashRewardMin": 800,
+      "CashRewardMax": 1200,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.35,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 7,
+      "RulePayload": {
+        "requiredFields": [
+          "address"
+        ],
+        "requestEmployeeConfirmation": true
+      }
+    },
+    {
+      "TemplateId": "TPL-PAYROLL-001",
+      "QuestCategory": "Payroll",
+      "QuestType": "Main",
+      "RuleCode": "CreatePayrollComponent",
+      "EvaluationTriggers": [
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Create Basic Salary Component",
+      "DescriptionTemplate": "Create the required base salary payroll component for all active employees.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 3200,
+      "CashRewardMax": 4800,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "componentName": "Basic Salary",
+        "componentType": "Additional",
+        "required": true,
+        "componentCode": "BasicSalary"
+      }
+    },
+    {
+      "TemplateId": "TPL-PAYROLL-002",
+      "QuestCategory": "Payroll",
+      "QuestType": "Side",
+      "RuleCode": "CreatePayrollComponent",
+      "EvaluationTriggers": [
+        "PayrollComponentChanged"
+      ],
+      "TitleTemplate": "Add Transport Allowance",
+      "DescriptionTemplate": "Create a transport allowance payroll component for eligible employees.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 1600,
+      "CashRewardMax": 2400,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "componentName": "Transport Allowance",
+        "componentType": "Additional",
+        "eligibleRoles": [
+          "Admin",
+          "Sales",
+          "Support"
+        ],
+        "componentCode": "Transport"
+      }
+    },
+    {
+      "TemplateId": "TPL-PAYROLL-003",
+      "QuestCategory": "Payroll",
+      "QuestType": "Main",
+      "RuleCode": "CreatePayrollComponent",
+      "EvaluationTriggers": [
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Configure Tax Deduction",
+      "DescriptionTemplate": "Create a tax deduction payroll component before the first payroll run.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 2800,
+      "CashRewardMax": 4200,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 2,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "componentName": "Income Tax",
+        "componentType": "Deduction",
+        "calculationType": "percentage",
+        "componentCode": "IncomeTax"
+      }
+    },
+    {
+      "TemplateId": "TPL-PAYROLL-004",
+      "QuestCategory": "Payroll",
+      "QuestType": "Side",
+      "RuleCode": "CreatePayrollComponent",
+      "EvaluationTriggers": [
+        "PayrollComponentChanged"
+      ],
+      "TitleTemplate": "Create Performance Bonus Component",
+      "DescriptionTemplate": "Set up a seasonal payroll component for performance-based bonuses.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 2000,
+      "CashRewardMax": 3000,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "componentName": "Performance Bonus",
+        "componentType": "Seasonal",
+        "requiresApproval": true,
+        "componentCode": "PerformanceBonus"
+      }
+    },
+    {
+      "TemplateId": "TPL-PAYROLL-005",
+      "QuestCategory": "Payroll",
+      "QuestType": "Main",
+      "RuleCode": "CreatePayrollComponent",
+      "EvaluationTriggers": [
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Finalize Payroll Components",
+      "DescriptionTemplate": "All mandatory payroll components must be created before the contract ends.",
+      "TargetValueMin": 4,
+      "TargetValueMax": 4,
+      "CashRewardMin": 4800,
+      "CashRewardMax": 7200,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "requiredComponents": [
+          "Basic Salary",
+          "Income Tax",
+          "Overtime Pay",
+          "Attendance Deduction"
+        ],
+        "mustCompleteBeforeContractEnd": true,
+        "requiredComponentCodes": [
+          "BasicSalary",
+          "IncomeTax",
+          "OvertimePay",
+          "AttendanceDeduction"
+        ]
+      }
+    },
+    {
+      "TemplateId": "TPL-ATT-PAY-001",
+      "QuestCategory": "Attendance",
+      "QuestType": "Main",
+      "RuleCode": "CreatePayrollComponentIfAttendanceStatusExists",
+      "EvaluationTriggers": [
+        "AttendanceGenerated",
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Create Late Deduction Rule",
+      "DescriptionTemplate": "If late attendance records exist, create a payroll deduction component for late arrivals.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 2400,
+      "CashRewardMax": 3600,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "attendanceStatus": "Late",
+        "componentName": "Late Deduction",
+        "componentType": "Deduction",
+        "requiredIfStatusExists": true,
+        "componentCode": "LateDeduction"
+      }
+    },
+    {
+      "TemplateId": "TPL-ATT-PAY-002",
+      "QuestCategory": "Attendance",
+      "QuestType": "Side",
+      "RuleCode": "CreatePayrollComponentIfAttendanceStatusExists",
+      "EvaluationTriggers": [
+        "AttendanceGenerated",
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Create Overtime Pay Rule",
+      "DescriptionTemplate": "Create an overtime pay component when attendance records indicate overtime work.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 2400,
+      "CashRewardMax": 3600,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "attendanceCondition": "OvertimeDetected",
+        "componentName": "Overtime Pay",
+        "componentType": "Additional",
+        "requiredIfStatusExists": true,
+        "componentCode": "OvertimePay"
+      }
+    },
+    {
+      "TemplateId": "TPL-ATT-PAY-003",
+      "QuestCategory": "Attendance",
+      "QuestType": "Main",
+      "RuleCode": "CreatePayrollComponentIfAttendanceStatusExists",
+      "EvaluationTriggers": [
+        "AttendanceGenerated",
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Create Absence Deduction Rule",
+      "DescriptionTemplate": "Create a deduction component if absent attendance records are generated.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 2800,
+      "CashRewardMax": 4200,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "attendanceStatus": "Absent",
+        "componentName": "Absence Deduction",
+        "componentType": "Deduction",
+        "requiredIfStatusExists": true,
+        "componentCode": "AbsenceDeduction"
+      }
+    },
+    {
+      "TemplateId": "TPL-ATT-PAY-004",
+      "QuestCategory": "Attendance",
+      "QuestType": "Side",
+      "RuleCode": "CreatePayrollComponentIfAttendanceStatusExists",
+      "EvaluationTriggers": [
+        "AttendanceGenerated",
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Map Sick Leave Payroll Handling",
+      "DescriptionTemplate": "Create or verify payroll handling for sick leave attendance status.",
+      "TargetValueMin": 1,
+      "TargetValueMax": 1,
+      "CashRewardMin": 1600,
+      "CashRewardMax": 2400,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "attendanceStatus": "Sick",
+        "componentName": "Sick Leave Adjustment",
+        "componentType": "Seasonal",
+        "requiredIfStatusExists": true,
+        "componentCode": "SickLeaveAdjustment"
+      }
+    },
+    {
+      "TemplateId": "TPL-ATT-PAY-005",
+      "QuestCategory": "Attendance",
+      "QuestType": "Main",
+      "RuleCode": "CreatePayrollComponentIfAttendanceStatusExists",
+      "EvaluationTriggers": [
+        "AttendanceGenerated",
+        "PayrollComponentChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Complete Attendance-Based Payroll Rules",
+      "DescriptionTemplate": "All attendance-based payroll components must be configured before contract completion.",
+      "TargetValueMin": 3,
+      "TargetValueMax": 3,
+      "CashRewardMin": 4000,
+      "CashRewardMax": 6000,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 2,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "requiredAttendanceStatuses": [
+          "Late",
+          "Absent",
+          "MissingClockOut"
+        ],
+        "componentType": "Deduction",
+        "mustCompleteBeforeContractEnd": true,
+        "skipIfConditionNeverHappens": true
+      }
+    },
+    {
+      "TemplateId": "TPL-MOOD-001",
+      "QuestCategory": "Mood",
+      "QuestType": "Main",
+      "RuleCode": "AverageEmployeeMoodAbove",
+      "EvaluationTriggers": [
+        "DailyCheck",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Keep Team Mood Above 70",
+      "DescriptionTemplate": "Maintain an average employee mood score above 70 for the active contract period.",
+      "TargetValueMin": 70,
+      "TargetValueMax": 70,
+      "CashRewardMin": 3200,
+      "CashRewardMax": 4800,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "scope": "allEmployees",
+        "checkFrequency": "daily",
+        "minimumAverageMoodScore": 70
+      }
+    },
+    {
+      "TemplateId": "TPL-MOOD-002",
+      "QuestCategory": "Mood",
+      "QuestType": "Side",
+      "RuleCode": "AverageEmployeeMoodAbove",
+      "EvaluationTriggers": [
+        "DailyCheck",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Achieve Positive Weekly Mood",
+      "DescriptionTemplate": "Reach a weekly average employee mood score above 80.",
+      "TargetValueMin": 80,
+      "TargetValueMax": 80,
+      "CashRewardMin": 2000,
+      "CashRewardMax": 3000,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 3,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "scope": "weeklyAverage",
+        "requiredDays": 5,
+        "minimumAverageMoodScore": 80
+      }
+    },
+    {
+      "TemplateId": "TPL-MOOD-003",
+      "QuestCategory": "Mood",
+      "QuestType": "EmployeeRequest",
+      "RuleCode": "AverageEmployeeMoodAbove",
+      "EvaluationTriggers": [
+        "DailyCheck",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Collect Daily Mood Check-ins",
+      "DescriptionTemplate": "Ask employees to submit daily mood check-ins and keep the average above target.",
+      "TargetValueMin": 75,
+      "TargetValueMax": 75,
+      "CashRewardMin": 1600,
+      "CashRewardMax": 2400,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.35,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 7,
+      "RulePayload": {
+        "requiresDailySubmission": true,
+        "minimumParticipationPercentage": 80,
+        "minimumAverageMoodScore": 75
+      }
+    },
+    {
+      "TemplateId": "TPL-MOOD-004",
+      "QuestCategory": "Mood",
+      "QuestType": "Main",
+      "RuleCode": "AllEmployeeMoodAbove",
+      "EvaluationTriggers": [
+        "DailyCheck",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "End Contract With Healthy Team Mood",
+      "DescriptionTemplate": "The contract must end with all employee mood scores above the required threshold.",
+      "TargetValueMin": 70,
+      "TargetValueMax": 70,
+      "CashRewardMin": 3600,
+      "CashRewardMax": 5400,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "minimumMoodScore": 70,
+        "scope": "contractEndSnapshot",
+        "allowBelowThreshold": false
+      }
+    },
+    {
+      "TemplateId": "TPL-MOOD-005",
+      "QuestCategory": "Mood",
+      "QuestType": "Side",
+      "RuleCode": "AverageEmployeeMoodAbove",
+      "EvaluationTriggers": [
+        "Manual",
+        "DailyCheck",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Run Employee Satisfaction Pulse",
+      "DescriptionTemplate": "Run a manual employee satisfaction pulse and keep the score above the target.",
+      "TargetValueMin": 85,
+      "TargetValueMax": 85,
+      "CashRewardMin": 1200,
+      "CashRewardMax": 1800,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 3,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "minimumMoodScore": 85,
+        "surveyType": "pulse",
+        "manualReviewRequired": true
+      }
+    },
+    {
+      "TemplateId": "TPL-RETENTION-001",
+      "QuestCategory": "EmployeeHelp",
+      "QuestType": "Main",
+      "RuleCode": "NoEmployeeResign",
+      "EvaluationTriggers": [
+        "EmployeeStatusChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Prevent Employee Resignation",
+      "DescriptionTemplate": "Keep all assigned employees active without resignation during the contract period.",
+      "TargetValueMin": 0,
+      "TargetValueMax": 0,
+      "CashRewardMin": 4800,
+      "CashRewardMax": 7200,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "disallowedStatus": "Resigned",
+        "scope": "assignedEmployees",
+        "contractPeriodOnly": true
+      }
+    },
+    {
+      "TemplateId": "TPL-RETENTION-002",
+      "QuestCategory": "EmployeeHelp",
+      "QuestType": "Side",
+      "RuleCode": "NoEmployeeResign",
+      "EvaluationTriggers": [
+        "EmployeeStatusChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Complete Contract With Full Retention",
+      "DescriptionTemplate": "Finish the contract without any assigned employee resigning.",
+      "TargetValueMin": 0,
+      "TargetValueMax": 0,
+      "CashRewardMin": 4000,
+      "CashRewardMax": 6000,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "disallowedStatus": "Resigned",
+        "evaluateAtContractEnd": true
+      }
+    },
+    {
+      "TemplateId": "TPL-RETENTION-003",
+      "QuestCategory": "EmployeeHelp",
+      "QuestType": "Main",
+      "RuleCode": "NoEmployeeResign",
+      "EvaluationTriggers": [
+        "EmployeeStatusChanged",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Maintain Critical Staff Retention",
+      "DescriptionTemplate": "No critical employee should resign while the contract is active.",
+      "TargetValueMin": 0,
+      "TargetValueMax": 0,
+      "CashRewardMin": 5600,
+      "CashRewardMax": 8400,
+      "IsRequiredDefault": true,
+      "RequiredChance": 1.0,
+      "MinDifficulty": 3,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "disallowedStatus": "Resigned",
+        "criticalOnly": true,
+        "roles": [
+          "Programmer",
+          "Admin",
+          "Support"
+        ]
+      }
+    },
+    {
+      "TemplateId": "TPL-RETENTION-004",
+      "QuestCategory": "EmployeeHelp",
+      "QuestType": "EmployeeRequest",
+      "RuleCode": "ResolveEmployeeSupportRequests",
+      "EvaluationTriggers": [
+        "DailyCheck",
+        "EmployeeSupportRequestResolved",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Resolve Employee Support Requests",
+      "DescriptionTemplate": "Monitor employee support requests to reduce resignation risk during the contract.",
+      "TargetValueMin": 10,
+      "TargetValueMax": 10,
+      "CashRewardMin": 2000,
+      "CashRewardMax": 3000,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.35,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 7,
+      "RulePayload": {
+        "relatedRule": "NoEmployeeResign",
+        "minimumResolvedRequests": 10,
+        "riskStatus": "Resigned"
+      }
+    },
+    {
+      "TemplateId": "TPL-RETENTION-005",
+      "QuestCategory": "EmployeeHelp",
+      "QuestType": "Side",
+      "RuleCode": "ReviewAtRiskEmployees",
+      "EvaluationTriggers": [
+        "Manual",
+        "DailyCheck",
+        "ContractEnded"
+      ],
+      "TitleTemplate": "Perform Retention Review",
+      "DescriptionTemplate": "Perform a manual retention review for employees with low mood or attendance issues.",
+      "TargetValueMin": 15,
+      "TargetValueMax": 15,
+      "CashRewardMin": 2400,
+      "CashRewardMax": 3600,
+      "IsRequiredDefault": false,
+      "RequiredChance": 0.25,
+      "MinDifficulty": 1,
+      "MaxDifficulty": 5,
+      "Weight": 10,
+      "RulePayload": {
+        "relatedRule": "NoEmployeeResign",
+        "reviewEmployeesWith": [
+          "lowMood",
+          "frequentLate",
+          "absentRecords"
+        ],
+        "manualReviewRequired": true
+      }
+    }
+  ]
+}
