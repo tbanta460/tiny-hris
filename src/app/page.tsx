@@ -1,5 +1,5 @@
-import AgencyGame from "@/Containers/AgencyGame";
+import GuildDashboardContainer from "@/Containers/GuildDashboard";
 
 export default function HomePage() {
-  return <AgencyGame view="dashboard" />;
+  return <GuildDashboardContainer />;
 }

@@ -1,0 +1,90 @@
+"use client";
+import { useCallback } from "react";
+import { ArrowRight, UsersRound } from "lucide-react";
+import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
+import {
+  Badge,
+  Button,
+  Drawer,
+  JobLabel,
+  Meter,
+  Portrait,
+} from "@/Components/GuildUI";
+import type { Attribute } from "@/Types/guild";
+
+export default function ApplicantReview({
+  applicantId,
+  onClose,
+}: {
+  applicantId: string;
+  onClose: () => void;
+}) {
+  const state = useGuildPrototypeStore();
+  const applicant = state.applicants.find((entry) => entry.id === applicantId);
+  const close = useCallback(onClose, [onClose]);
+  if (!applicant) return null;
+  return (
+    <Drawer
+      title={applicant.member.name}
+      eyebrow={applicant.source.toUpperCase()}
+      onClose={close}
+    >
+      <div className="g-application-profile" style={{ marginBottom: 22 }}>
+        <Portrait member={applicant.member} size="hero" />
+        <div>
+          <JobLabel member={applicant.member} />
+          <p className="g-section-note">
+            {applicant.member.age} tahun · {applicant.member.origin}
+          </p>
+          <div className="g-traits">
+            {applicant.member.traits.map((trait) => (
+              <Badge key={trait}>{trait}</Badge>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="g-body-copy">{applicant.member.bio}</p>
+      <div className="g-ambition">“{applicant.member.ambition}”</div>
+      <h3 className="g-section-label">KEMAMPUAN AWAL</h3>
+      <div className="g-attribute-grid" style={{ padding: 0, gap: 10 }}>
+        {(Object.keys(applicant.member.attributes) as Attribute[]).map(
+          (key) => (
+            <div className="g-attribute" key={key}>
+              <span>{ATTRIBUTE_LABELS[key]}</span>
+              <strong>{applicant.member.attributes[key]}</strong>
+              <Meter
+                value={applicant.member.attributes[key]}
+                label={ATTRIBUTE_LABELS[key]}
+              />
+            </div>
+          ),
+        )}
+      </div>
+      <div className="g-callout">
+        <UsersRound size={19} />
+        <p>
+          Penerimaan membutuhkan {applicant.fee} G. Kebutuhan anggota bertambah
+          18 G per hari. Tersedia {state.capacity - state.members.length} tempat
+          di penginapan guild.
+        </p>
+      </div>
+      <div className="g-drawer-actions">
+        <Button variant="secondary" onClick={close}>
+          Pertimbangkan dulu
+        </Button>
+        <Button
+          disabled={
+            state.members.length >= state.capacity || state.gold < applicant.fee
+          }
+          onClick={() => {
+            if (state.recruit(applicant.id)) close();
+          }}
+        >
+          Terima menjadi anggota
+          <ArrowRight size={14} />
+        </Button>
+      </div>
+    </Drawer>
+  );
+}

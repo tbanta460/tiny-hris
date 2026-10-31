@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Main from "./main";
 import "./globals.css";
 
@@ -13,9 +14,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const guildSerif = localFont({
+  src: "./fonts/guild-serif.ttf",
+  variable: "--font-guild-serif",
+  weight: "400 700",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "TinyHRIS — HR Agency Simulator",
-  description: "Run your HR agency, manage company contracts, employees, attendance, and payroll.",
+  title: "Silverbranch — Guild Chronicles",
+  description:
+    "Kelola guild petualang, bangun tim, dan tulis kisah mereka melalui setiap keputusan.",
 };
 
 export default function RootLayout({
@@ -25,13 +34,12 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="id"
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable} ${guildSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Main>
-          {children}
-        </Main>
+        <Main>{children}</Main>
       </body>
     </html>
   );
