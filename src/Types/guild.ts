@@ -105,7 +105,17 @@ export interface GuildReport {
   gold?: number;
   memberIds?: string[];
   unread: boolean;
+  areas?: CommunityArea[];
+  arcId?: "western-river";
+  chapterId?: string;
 }
+export type CommunityArea =
+  | "food"
+  | "health"
+  | "safety"
+  | "access"
+  | "livelihood";
+export type GuildNotice = { text: string; tone: "success" | "error" };
 export interface Applicant {
   id: string;
   member: Adventurer;
@@ -113,12 +123,26 @@ export interface Applicant {
   fee: number;
   motivation: string;
 }
+export interface CommunityState {
+  grainDays: number;
+  reserveOpened: boolean;
+}
+export interface WesternArc {
+  phase: "village" | "gate" | "recovery" | "resolved";
+  riverDay: number | null;
+  outbreakDay: number | null;
+  outbreakLinked: boolean;
+}
+
 export interface GuildState {
   guildName: string;
   day: number;
   gold: number;
   publicTrust: number;
   regionalThreat: number;
+  community: CommunityState;
+  westernArc: WesternArc;
+  storyStarted: Record<string, number>;
   capacity: number;
   members: Adventurer[];
   requests: GuildRequest[];

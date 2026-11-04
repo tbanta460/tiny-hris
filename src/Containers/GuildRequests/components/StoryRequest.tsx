@@ -1,6 +1,7 @@
-import { ArrowRight, ScrollText, Infinity } from "lucide-react";
+import { ArrowRight, Infinity } from "lucide-react";
 import { Badge, Button } from "@/Components/GuildUI";
 import type { GuildRequest } from "@/Types/guild";
+import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 
 export default function StoryRequest({
   request,
@@ -9,6 +10,9 @@ export default function StoryRequest({
   request?: GuildRequest;
   onSelect: (id: string) => void;
 }) {
+  const started = useGuildPrototypeStore((state) =>
+    request ? state.storyStarted[request.id] !== undefined : false,
+  );
   return (
     <section className="g-story-card">
       <div>
@@ -27,6 +31,8 @@ export default function StoryRequest({
           </Badge>{" "}
           {request?.status === "active" ? (
             <Badge>Tim sedang menyelidiki</Badge>
+          ) : request ? (
+            <Badge>{started ? "Bab dimulai" : "Belum dimulai"}</Badge>
           ) : null}
         </div>
         {request ? (

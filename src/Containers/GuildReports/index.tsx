@@ -10,7 +10,9 @@ export default function GuildReportsContainer() {
   const { reports, readReports } = useGuildPrototypeStore();
   const [filter, setFilter] = useState("all");
   const visible = reports.filter(
-    (report) => filter === "all" || report.type === filter,
+    (report) =>
+      filter === "all" ||
+      (report.chapterId ? filter === "story" : report.type === filter),
   );
   return (
     <GuildShell section="Buku Laporan">
@@ -37,6 +39,8 @@ export default function GuildReportsContainer() {
             ["expedition", "Ekspedisi"],
             ["academy", "Pendidikan"],
             ["health", "Kesehatan"],
+            ["world", "Kronik Wilayah"],
+            ["story", "Main Story"],
             ["guild", "Keuangan"],
           ].map(([value, label]) => (
             <button

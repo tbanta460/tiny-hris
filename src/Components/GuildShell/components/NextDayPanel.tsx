@@ -99,10 +99,9 @@ export default function NextDayPanel({
           Kembali mengelola
         </Button>
         <Button
-          onClick={() => {
-            state.nextDay();
-            close();
-            onAdvanced();
+          disabled={state.busy}
+          onClick={async () => {
+            if (await state.nextDay()) onAdvanced();
           }}
         >
           Lanjut ke hari {state.day + 1}

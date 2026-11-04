@@ -75,10 +75,12 @@ export default function ApplicantReview({
         </Button>
         <Button
           disabled={
-            state.members.length >= state.capacity || state.gold < applicant.fee
+            state.busy ||
+            state.members.length >= state.capacity ||
+            state.gold < applicant.fee
           }
-          onClick={() => {
-            if (state.recruit(applicant.id)) close();
+          onClick={async () => {
+            if (await state.recruit(applicant.id)) close();
           }}
         >
           Terima menjadi anggota

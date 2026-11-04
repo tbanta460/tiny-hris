@@ -84,10 +84,9 @@ export default function GuildProfileContainer() {
                 aria-label="Nama guild baru"
               />
               <Button
-                disabled={!name.trim()}
-                onClick={() => {
-                  state.rename(name);
-                  setName("");
+                disabled={!name.trim() || state.busy}
+                onClick={async () => {
+                  if (await state.rename(name)) setName("");
                 }}
               >
                 <Feather size={14} />

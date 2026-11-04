@@ -2,6 +2,8 @@
 import { useCallback, useState } from "react";
 import { Clock3, MapPin, ShieldCheck, ArrowRight, Info } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { priorityLabel, requestPriority } from "@/Data/community";
+import { isChapterReady } from "@/Data/story";
 import {
   canDeploy,
   formatGold,
@@ -31,6 +33,9 @@ export default function DispatchDrawer({
   const close = useCallback(onClose, [onClose]);
   const request = state.requests.find((entry) => entry.id === requestId);
   if (!request) return null;
+  const priority = requestPriority(request, state);
+  const storyReady =
+    request.kind !== "story" || isChapterReady(state, request.id);
   const members = state.members.filter((member) =>
     selected.includes(member.id),
   );
@@ -56,6 +61,13 @@ export default function DispatchDrawer({
           <Clock3 size={10} />
           {request.duration} hari
         </Badge>
+        {priority ? (
+          <Badge
+            tone={priority === 3 ? "rust" : priority === 2 ? "gold" : "neutral"}
+          >
+            {priorityLabel[priority]}
+          </Badge>
+        ) : null}
         <Badge tone={request.kind === "story" ? "green" : "neutral"}>
           {request.kind === "story"
             ? "Selalu tersedia"
@@ -85,7 +97,23 @@ export default function DispatchDrawer({
           <strong>{request.duration} hari perjalanan</strong>
         </div>
       </div>
-      {request.status === "open" ? (
+      {request.status === "open" && !storyReady ? (
+        <div className="g-callout">
+          <Info size={18} />
+          {state.storyStarted[request.id] === undefined ? (
+            <Button
+              disabled={state.busy}
+              onClick={() => state.startChapter(request.id)}
+            >
+              Mulai Bab
+            </Button>
+          ) : (
+            <p>
+              Bab sudah dimulai. Lanjutkan hari untuk menerima kabar pertama.
+            </p>
+          )}
+        </div>
+      ) : request.status === "open" ? (
         <>
           <h3 className="g-section-label">
             SUSUN TIM · PILIH {request.partySize}–4 ANGGOTA
@@ -175,10 +203,12 @@ export default function DispatchDrawer({
             </Button>
             <Button
               disabled={
-                selected.length < request.partySize || state.gold < request.cost
+                state.busy ||
+                selected.length < request.partySize ||
+                state.gold < request.cost
               }
-              onClick={() => {
-                if (state.dispatch(request.id, selected)) close();
+              onClick={async () => {
+                if (await state.dispatch(request.id, selected)) close();
               }}
             >
               Utus {selected.length || ""} petualang

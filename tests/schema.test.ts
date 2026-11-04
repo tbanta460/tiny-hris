@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createDatabase } from '../src/server/db';
+import { createGuildSave, getGuildSave, updateGuildSave } from '../src/server/guild/save';
 import { createPlayer, GameService } from '../src/server/game/service';
 
 // Scalar field inventory captured from the ten original C# models, including enum fields.
@@ -41,11 +42,17 @@ test('save survives database close/reopen and migrations are repeatable', async 
     const taken = await game.takeContract(player.id, offerings[0].id);
     await game.generateAttendanceDay(player.id, taken.contract.id, 1);
     const expected = await game.snapshot(player.id);
+    const guild = await createGuildSave(first, 'persistent-guild');
+    const guildDay = await updateGuildSave(first, 'persistent-guild', guild.revision, ['nextDay']);
+    assert.ok(guildDay?.ok);
+    const expectedGuild = await getGuildSave(first, 'persistent-guild');
     await first.close();
     const second = await createDatabase(undefined, data);
     try {
       assert.deepEqual(await new GameService(second).snapshot(player.id), expected);
-      assert.equal((await second.query<{ version: number }>('SELECT * FROM "SchemaMigrations"')).length, 1);
+      assert.deepEqual(await getGuildSave(second, 'persistent-guild'), expectedGuild);
+      const applied = await second.query<{ version: number }>('SELECT "version" FROM "SchemaMigrations" ORDER BY "version"');
+      assert.deepEqual(applied.map(({ version }) => version), [1, 2]);
     } finally { await second.close(); }
   } finally {
     // Only this exact test-created directory is removed; never a user-selected data path.

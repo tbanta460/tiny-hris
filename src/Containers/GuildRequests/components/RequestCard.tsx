@@ -10,6 +10,8 @@ import {
 import { Badge, Button, Gold } from "@/Components/GuildUI";
 import { formatGold, KIND_LABELS } from "@/Data/guildPrototype";
 import type { GuildRequest } from "@/Types/guild";
+import { priorityLabel, requestPriority } from "@/Data/community";
+import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 
 export default function RequestCard({
   request,
@@ -18,6 +20,9 @@ export default function RequestCard({
   request: GuildRequest;
   onSelect: (id: string) => void;
 }) {
+  const priority = useGuildPrototypeStore((state) =>
+    requestPriority(request, state),
+  );
   const Icon =
     request.kind === "hunt"
       ? Pickaxe
@@ -54,6 +59,13 @@ export default function RequestCard({
       </div>
       <div className="g-request-card-main">
         <span className="g-eyebrow">{KIND_LABELS[request.kind]}</span>
+        {priority && request.status === "open" ? (
+          <Badge
+            tone={priority === 3 ? "rust" : priority === 2 ? "gold" : "neutral"}
+          >
+            {priorityLabel[priority]}
+          </Badge>
+        ) : null}
         <h3>{request.title}</h3>
         <p className="g-request-location">
           <MapPin size={11} />

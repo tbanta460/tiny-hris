@@ -101,4 +101,10 @@ CREATE TABLE "PlayerSessions" (
  "tokenHash" TEXT PRIMARY KEY, "playerId" INTEGER NOT NULL REFERENCES "Players"("id") ON DELETE CASCADE,
  "expiresAt" TIMESTAMPTZ NOT NULL
 );
+` }, { version: 2, sql: `
+CREATE TABLE "GuildSaves" (
+  "tokenHash" TEXT PRIMARY KEY,
+  "state" JSONB NOT NULL,
+  "revision" INTEGER NOT NULL DEFAULT 0
+);
 ` }];

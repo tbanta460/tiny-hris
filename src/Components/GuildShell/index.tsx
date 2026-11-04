@@ -29,6 +29,7 @@ import { Badge, Button, Drawer, GuildEmblem } from "@/Components/GuildUI";
 import NextDayPanel from "./components/NextDayPanel";
 import DaySummary from "./components/DaySummary";
 import "./guild.css";
+import "./medieval.css";
 
 const navigation = [
   { href: "/dashboard", label: "Beranda Guild", icon: LayoutGrid },
@@ -39,7 +40,6 @@ const navigation = [
   { href: "/inventory", label: "Perlengkapan", icon: Backpack },
   { href: "/reports", label: "Buku Laporan", icon: BookOpen },
 ];
-let hydrated = false;
 export default function GuildShell({
   children,
   section = "Beranda Guild",
@@ -54,10 +54,7 @@ export default function GuildShell({
   const close = useCallback(() => setPanel(null), []);
   const summary = useCallback(() => setPanel("summary"), []);
   useEffect(() => {
-    if (!hydrated) {
-      hydrated = true;
-      void useGuildPrototypeStore.persist.rehydrate();
-    }
+    void useGuildPrototypeStore.getState().load();
   }, []);
   useEffect(() => {
     if (!state.notice) return;
@@ -158,7 +155,7 @@ export default function GuildShell({
     </>
   );
   return (
-    <div className="guild-app">
+    <div className="guild-app guild-medieval">
       <aside className="g-sidebar">{sidebar}</aside>
       {mobile ? (
         <div className="g-mobile-nav">
@@ -221,20 +218,32 @@ export default function GuildShell({
             <span>Bulan Amberfall · Tahun I</span>
             <Badge tone="gold">Musim Gugur</Badge>
           </div>
-          <button onClick={() => setPanel("next")}>
+          <button
+            disabled={state.busy || state.revision === null}
+            onClick={() => setPanel("next")}
+          >
             Lanjut Hari
             <ArrowRight size={15} />
           </button>
         </div>
-        <main className="g-content">{children}</main>
+        <main className="g-content">
+          {state.revision !== null ? (
+            children
+          ) : (
+            <div className="g-panel g-save-loading" role="status">
+              <h2>{state.loadError ?? "Membuka arsip guild…"}</h2>
+              {state.loadError ? (
+                <Button onClick={state.load}>Coba lagi</Button>
+              ) : null}
+            </div>
+          )}
+        </main>
         <footer className="g-footer">
           <span>
             <GuildEmblem small />
             Setiap keputusan membentuk kisah guild Anda.
           </span>
-          <span>
-            Silverbranch Chronicles <i /> Prototype UI
-          </span>
+          <span>Silverbranch Chronicles</span>
         </footer>
       </div>
       {state.notice ? (
@@ -262,9 +271,8 @@ export default function GuildShell({
           onClose={close}
         >
           <p className="g-body-copy">
-            Ini adalah gambaran awal UI dan alur pengelolaan guild fantasy.
-            Skenario contoh tersimpan di browser ini, terpisah dari data backend
-            HR sebelumnya.
+            Kabar wilayah, catatan bab, dan penugasan tersimpan di arsip guild.
+            Gunakan browser ini untuk kembali ke simpanan yang sama.
           </p>
           <ol className="g-guide-steps">
             <li>
@@ -292,15 +300,20 @@ export default function GuildShell({
             </p>
           </div>
           <p className="g-body-copy">
-            Angka biaya, perkembangan, dan hasil penugasan adalah simulasi awal
-            untuk mengevaluasi desain. Mekanisme dunia, penyakit, dan
-            keseimbangan game akan dikembangkan berikutnya.
+            Kronik wilayah mencatat akibat pilihan guild. Bab cerita utama
+            dimulai saat Anda memilih Mulai Bab.
           </p>
           <Button
             variant="secondary"
-            onClick={() => {
-              state.reset();
-              close();
+            disabled={state.busy || state.revision === null}
+            onClick={async () => {
+              if (
+                window.confirm(
+                  "Mulai ulang simpanan guild ini? Seluruh progresnya akan diganti.",
+                ) &&
+                (await state.reset())
+              )
+                close();
             }}
           >
             <RotateCcw size={15} />

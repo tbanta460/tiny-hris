@@ -94,9 +94,9 @@ export default function GuildServiceDrawer({
               Tutup
             </Button>
             <Button
-              disabled={state.gold < 70}
-              onClick={() => {
-                if (state.repair()) close();
+              disabled={state.busy || state.gold < 70}
+              onClick={async () => {
+                if (await state.repair()) close();
               }}
             >
               Rawat perlengkapan
@@ -164,12 +164,13 @@ export default function GuildServiceDrawer({
             </Button>
             <Button
               disabled={
+                state.busy ||
                 !selected ||
                 used >= institution.capacity ||
                 state.gold < institution.price
               }
-              onClick={() => {
-                if (state.schedule(selected, institution.id)) close();
+              onClick={async () => {
+                if (await state.schedule(selected, institution.id)) close();
               }}
             >
               {institution.type === "academy"
