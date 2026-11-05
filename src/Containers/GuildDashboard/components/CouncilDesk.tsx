@@ -17,6 +17,10 @@ import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import DispatchDrawer from "@/Containers/GuildRequests/components/DispatchDrawer";
 import CouncilMap from "./CouncilMap";
 import RegionChronicle from "./RegionChronicle";
+import LocationDossier from "@/Components/GuildWorld/LocationDossier";
+import RegionSummary from "@/Components/GuildWorld/RegionSummary";
+import { StoryPanel } from "@/Components/GuildStories";
+import { regionalScores } from "@/Data/world";
 import {
   communityAreas,
   readCommunityCases,
@@ -25,15 +29,14 @@ import {
 
 export default function CouncilDesk() {
   const state = useGuildPrototypeStore();
-  const [area, setArea] = useState<Area | "story">("food");
+  const [area, setArea] = useState<Area | "story" | "side-story">("food");
+  const [locationId, setLocationId] = useState<string | null>(null);
+  const scores = regionalScores(state);
   const [requestId, setRequestId] = useState<string | null>(null);
   const cases = readCommunityCases(state);
   const ready = state.members.filter(canDeploy).length;
   const expeditions = state.expeditions.filter(
     (entry) => entry.status === "active",
-  );
-  const story = state.requests.find(
-    (request) => request.kind === "story" && request.status !== "completed",
   );
   const latestReports = state.reports.slice(0, 3);
 
@@ -83,11 +86,7 @@ export default function CouncilDesk() {
             </div>
             <Compass size={26} strokeWidth={1.2} />
           </div>
-          <CouncilMap
-            selected={area === "story" ? null : area}
-            onSelect={setArea}
-            gateThreatened={state.westernArc.phase === "gate"}
-          />
+          <CouncilMap selected={locationId} onSelect={setLocationId} />
           <div
             className="c-area-tabs"
             role="group"
@@ -100,12 +99,15 @@ export default function CouncilDesk() {
                   type="button"
                   key={key}
                   aria-pressed={key === area}
-                  onClick={() => setArea(key)}
+                  onClick={() => {
+                    setLocationId(null);
+                    setArea(key);
+                  }}
                 >
                   <Icon size={18} aria-hidden="true" />
                   <span>{label}</span>
                   <small data-priority={cases[key].priority ?? 0}>
-                    {cases[key].trend}
+                    {scores[key]}/100
                   </small>
                 </button>
               );
@@ -114,22 +116,53 @@ export default function CouncilDesk() {
               type="button"
               className="c-story-tab"
               aria-pressed={area === "story"}
-              onClick={() => setArea("story")}
+              onClick={() => {
+                setLocationId(null);
+                setArea("story");
+              }}
             >
               <BookOpen size={18} aria-hidden="true" />
               <span>Main Story</span>
               <small>
-                {story
-                  ? state.storyStarted[story.id] !== undefined
+                {state.stories.main?.complete
+                  ? "Bab selesai"
+                  : state.stories.main
                     ? "Berlangsung"
-                    : "Siap dimulai"
-                  : "Selesai"}
+                    : "Siap dimulai"}
               </small>
             </button>
+            <button
+              type="button"
+              className="c-story-tab"
+              aria-pressed={area === "side-story"}
+              onClick={() => {
+                setLocationId(null);
+                setArea("side-story");
+              }}
+            >
+              <BookOpen size={18} />
+              <span>Side Story</span>
+              <small>Kisah Rowan</small>
+            </button>
           </div>
+          <RegionSummary
+            metric={area === "story" || area === "side-story" ? "safety" : area}
+            onSelect={setLocationId}
+          />
+          <Link href="/world" className="c-text-link w-atlas-link">
+            Buka atlas dan bestiari <ArrowRight size={14} />
+          </Link>
         </section>
 
-        <RegionChronicle key={area} area={area} onRequest={setRequestId} />
+        {locationId ? (
+          <LocationDossier id={locationId} onRequest={setRequestId} />
+        ) : area === "story" ? (
+          <StoryPanel id="main" />
+        ) : area === "side-story" ? (
+          <StoryPanel id="rowan" />
+        ) : (
+          <RegionChronicle key={area} area={area} onRequest={setRequestId} />
+        )}
       </div>
 
       <div className="c-hall-grid">
@@ -242,17 +275,22 @@ export default function CouncilDesk() {
             </p>
           ) : null}
         </section>
-        {story ? (
+        {
           <section className="c-frame c-hall c-chronicle">
             <p className="c-kicker">
               <ScrollText size={16} /> Cerita utama · Tanpa tenggat
             </p>
-            <h2>{story.title}</h2>
-            <p>{story.description}</p>
+            <h2>Jejak Segel Utara</h2>
+            <p>
+              {state.stories.main?.complete
+                ? "Bab pertama selesai. Chapter yang sudah dibaca tersimpan dalam kronik."
+                : "Buka surat kerajaan, ikuti chapter, dan tentukan kapan guild siap menghadapi kejadian berikutnya."}
+            </p>
             <button
               type="button"
               onClick={() => {
                 setArea("story");
+                setLocationId(null);
                 document
                   .getElementById("c-atlas-title")
                   ?.scrollIntoView({ block: "start" });
@@ -261,7 +299,7 @@ export default function CouncilDesk() {
               Buka kronik <ArrowRight size={15} />
             </button>
           </section>
-        ) : null}
+        }
       </div>
 
       {requestId ? (

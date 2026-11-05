@@ -1,4 +1,5 @@
 import type { Adventurer, GuildRequest, GuildState } from "@/Types/guild";
+import { encounterAdvantage } from "@/Data/monsters";
 
 export const JOB_LABELS = {
   Warrior: "Warrior",
@@ -62,7 +63,10 @@ export function teamReadiness(members: Adventurer[], request: GuildRequest) {
     Math.min(
       98,
       Math.round(
-        score + variety - Math.max(0, request.partySize - members.length) * 22,
+        score +
+          variety +
+          encounterAdvantage(members, request) -
+          Math.max(0, request.partySize - members.length) * 22,
       ),
     ),
   );

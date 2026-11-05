@@ -30,9 +30,12 @@ import NextDayPanel from "./components/NextDayPanel";
 import DaySummary from "./components/DaySummary";
 import "./guild.css";
 import "./medieval.css";
+import "@/Components/GuildWorld/world.css";
+import "@/Components/GuildWorld/atlas.css";
 
 const navigation = [
   { href: "/dashboard", label: "Beranda Guild", icon: LayoutGrid },
+  { href: "/world", label: "Atlas & Bestiari", icon: BookOpen },
   { href: "/requests", label: "Papan Permintaan", icon: ScrollText },
   { href: "/adventurers", label: "Anggota Guild", icon: UsersRound },
   { href: "/recruitment", label: "Pendaftaran", icon: UserRoundPlus },
@@ -55,7 +58,7 @@ export default function GuildShell({
   const summary = useCallback(() => setPanel("summary"), []);
   useEffect(() => {
     void useGuildPrototypeStore.getState().load();
-  }, []);
+  }, [state.revision]);
   useEffect(() => {
     if (!state.notice) return;
     const timeout = window.setTimeout(
@@ -96,8 +99,13 @@ export default function GuildShell({
             (href === "/adventurers" && path.startsWith("/adventurers/"));
           const count =
             href === "/requests"
-              ? state.requests.filter((request) => request.status === "open")
-                  .length
+              ? state.requests.filter(
+                  (request) =>
+                    request.kind !== "story" &&
+                    request.status === "open" &&
+                    (!request.locationId ||
+                      state.world.discovered[request.locationId] !== undefined),
+                ).length
               : href === "/recruitment"
                 ? state.applicants.length
                 : href === "/reports"
@@ -300,8 +308,8 @@ export default function GuildShell({
             </p>
           </div>
           <p className="g-body-copy">
-            Kronik wilayah mencatat akibat pilihan guild. Bab cerita utama
-            dimulai saat Anda memilih Mulai Bab.
+            Kronik wilayah mencatat akibat pilihan guild. Main Story dan Side
+            Story dimulai lewat Play. Lanjut Chapter memajukan cerita.
           </p>
           <Button
             variant="secondary"

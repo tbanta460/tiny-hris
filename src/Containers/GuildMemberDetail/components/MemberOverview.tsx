@@ -2,10 +2,33 @@ import { Sparkles } from "lucide-react";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
 import { Badge, Meter, Panel } from "@/Components/GuildUI";
 import type { Adventurer, Attribute } from "@/Types/guild";
+import { adventurerBattleStats, battleLabels } from "@/Data/monsters";
 
 export default function MemberOverview({ member }: { member: Adventurer }) {
   return (
     <div className="g-stack">
+      <Panel title="Status tempur" eyebrow="PERSIAPAN PENUGASAN">
+        <div className="w-member-battle">
+          <dl className="w-battle-stats">
+            {Object.entries(battleLabels).map(([key, label]) => (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd>
+                  {
+                    adventurerBattleStats(member)[
+                      key as keyof typeof battleLabels
+                    ]
+                  }
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            Dihitung dari atribut, job, level, dan rank. Susunan job serta
+            pertahanan monster ikut memengaruhi kesiapan tim.
+          </p>
+        </div>
+      </Panel>
       <Panel title="Di balik nama seorang petualang" eyebrow="LATAR BELAKANG">
         <div className="g-bio">
           <p>{member.bio}</p>

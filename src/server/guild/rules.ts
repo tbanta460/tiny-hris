@@ -5,11 +5,14 @@ import type {
   GuildState,
   GuildNotice,
 } from "@/Types/guild";
-import { isChapterReady } from "@/Data/story";
 import { createGuildPrototype } from "./seed";
 import { advanceCommunity } from "./community";
 import { advanceWesternArc } from "./westernArc";
 import { advanceStory } from "./story";
+import { advanceNarrative } from "./narratives";
+import { handleWorldDay } from "./world";
+import { locationById } from "@/Data/world";
+import type { StoryId } from "@/Types/guild";
 
 type RulesState = GuildState & { notice: GuildNotice | null };
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
@@ -23,6 +26,18 @@ export function guildRules(
     return false;
   };
   const success = (text: string) => set({ notice: { text, tone: "success" } });
+  const storyAction = (id: string, play: boolean) => {
+    if (id !== "main" && id !== "rowan") return fail("Cerita tidak ditemukan.");
+    const next = advanceNarrative(get(), id as StoryId, play);
+    if (!next) return fail("Chapter ini sudah dibaca atau belum tersedia.");
+    set(next);
+    success(
+      play
+        ? "Cerita dimulai. Chapter pertama telah dibuka."
+        : "Chapter berikutnya dibuka. Kondisi dunia diperbarui.",
+    );
+    return true;
+  };
   return {
     dispatch: (requestId: string, ids: string[]) => {
       const state = get();
@@ -31,8 +46,13 @@ export function guildRules(
       const members = state.members.filter((member) =>
         memberIds.includes(member.id),
       );
-      if (request?.kind === "story" && !isChapterReady(state, request.id))
-        return fail("Mulai bab dan lanjutkan hari sebelum mengirim tim.");
+      if (request?.kind === "story")
+        return fail("Buka cerita melalui Play dan Lanjut Chapter.");
+      if (
+        request?.locationId &&
+        state.world.discovered[request.locationId] === undefined
+      )
+        return fail("Jalur menuju lokasi ini belum terbuka.");
       if (
         !request ||
         request.status !== "open" ||
@@ -303,19 +323,37 @@ export function guildRules(
           unread: false,
         })),
       }),
-    startChapter: (id: string) => {
+    startChapter: (_id: string) => storyAction("main", true),
+    playStory: (id: string) => storyAction(id, true),
+    nextStory: (id: string) => storyAction(id, false),
+    coverLocation: (id: string) => {
       const state = get();
-      const chapter = state.requests.find(
-        (request) => request.kind === "story" && request.status !== "completed",
-      );
+      const place = locationById(id);
       if (
-        !chapter ||
-        chapter.id !== id ||
-        Object.hasOwn(state.storyStarted, id)
+        !place?.weights ||
+        state.world.discovered[id] === undefined ||
+        state.world.serviceAreas.includes(id)
       )
-        return fail("Bab ini sudah dimulai atau belum tersedia.");
-      set({ storyStarted: { ...state.storyStarted, [id]: state.day } });
-      success("Bab dimulai. Kabar pertama tiba saat hari berganti.");
+        return fail("Wilayah ini belum bisa ditambahkan ke cakupan guild.");
+      set({
+        world: {
+          ...state.world,
+          serviceAreas: [...state.world.serviceAreas, id],
+        },
+        reports: [
+          {
+            id: `coverage-${id}`,
+            day: state.day,
+            title: `Layanan guild meluas ke ${place.name}`,
+            body: "Permukiman ini kini masuk ringkasan kebutuhan masyarakat dan cakupan bantuan guild.",
+            type: "guild",
+            unread: true,
+            locationIds: [id],
+          },
+          ...state.reports,
+        ],
+      });
+      success(`${place.name} masuk cakupan layanan guild.`);
       return true;
     },
     nextDay: () => {
@@ -497,6 +535,19 @@ export function guildRules(
               : request,
       );
       requests.push(...community.requests, ...arc.requests);
+      const worldDay = handleWorldDay(
+        {
+          ...state,
+          community: community.community,
+          westernArc: arc.arc,
+          requests,
+        },
+        day,
+        completedRequests,
+        requests,
+      );
+      additions.push(...worldDay.reports);
+      requests.push(...worldDay.requests);
       if (
         completedRequests.has("story-1") &&
         !requests.some((request) => request.id === "story-2")
@@ -581,6 +632,7 @@ export function guildRules(
         publicTrust: trust,
         regionalThreat: threat,
         community: community.community,
+        world: worldDay.world,
         westernArc: arc.arc,
         reports: [...additions, ...state.reports],
         lastSummaryDay: day,

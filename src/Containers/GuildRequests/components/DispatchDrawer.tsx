@@ -4,6 +4,7 @@ import { Clock3, MapPin, ShieldCheck, ArrowRight, Info } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { priorityLabel, requestPriority } from "@/Data/community";
 import { isChapterReady } from "@/Data/story";
+import { monsterById, encounterAdvantage } from "@/Data/monsters";
 import {
   canDeploy,
   formatGold,
@@ -34,6 +35,7 @@ export default function DispatchDrawer({
   const request = state.requests.find((entry) => entry.id === requestId);
   if (!request) return null;
   const priority = requestPriority(request, state);
+  const monster = request.encounter && monsterById(request.encounter.monsterId);
   const storyReady =
     request.kind !== "story" || isChapterReady(state, request.id);
   const members = state.members.filter((member) =>
@@ -77,6 +79,27 @@ export default function DispatchDrawer({
         </Badge>
       </div>
       <p className="g-body-copy">{request.briefing}</p>
+      {monster ? (
+        <div className="w-matchup">
+          <h3>
+            {monster.name} ×{request.encounter!.count}
+          </h3>
+          <p>
+            {monster.grouping} · {monster.element} ·{" "}
+            {monster.remains === "corpse"
+              ? "Meninggalkan bangkai"
+              : "Menjadi kristal"}
+          </p>
+          <p>{monster.weakness}</p>
+          {members.length ? (
+            <p>
+              Penyesuaian kesiapan dari lawan dan susunan tim{" "}
+              {encounterAdvantage(members, request) > 0 ? "+" : ""}
+              {encounterAdvantage(members, request)} poin.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="g-detail-info">
         <div>
           <span>Pemberi permintaan</span>

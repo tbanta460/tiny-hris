@@ -5,21 +5,23 @@ import GuildShell from "@/Components/GuildShell";
 import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import RequestCard from "./components/RequestCard";
-import StoryRequest from "./components/StoryRequest";
+import StoryShelf from "@/Components/GuildStories";
 import DispatchDrawer from "./components/DispatchDrawer";
 
 export default function GuildRequestsContainer() {
-  const requests = useGuildPrototypeStore((state) => state.requests);
+  const { requests, world } = useGuildPrototypeStore();
   const [filter, setFilter] = useState("open");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const close = useCallback(() => setSelected(null), []);
-  const story = requests.find(
-    (request) => request.kind === "story" && request.status !== "completed",
-  );
-  const visible = requests.filter(
+  const boardRequests = requests.filter(
     (request) =>
       request.kind !== "story" &&
+      (!request.locationId ||
+        world.discovered[request.locationId] !== undefined),
+  );
+  const visible = boardRequests.filter(
+    (request) =>
       (filter === "all" || request.status === filter) &&
       `${request.title} ${request.location}`
         .toLowerCase()
@@ -40,13 +42,14 @@ export default function GuildRequestsContainer() {
           <Badge tone="gold">
             <ScrollText size={11} />
             {
-              requests.filter((request) => request.status === "open").length
+              boardRequests.filter((request) => request.status === "open")
+                .length
             }{" "}
             permintaan tersedia
           </Badge>
         </div>
       </header>
-      <StoryRequest request={story} onSelect={setSelected} />
+      <StoryShelf />
       <div className="g-toolbar">
         <div className="g-tabs" role="tablist" aria-label="Status permintaan">
           {[
@@ -66,10 +69,8 @@ export default function GuildRequestsContainer() {
               {label}
               <span>
                 {
-                  requests.filter(
-                    (request) =>
-                      request.kind !== "story" &&
-                      (value === "all" || request.status === value),
+                  boardRequests.filter(
+                    (request) => value === "all" || request.status === value,
                   ).length
                 }
               </span>

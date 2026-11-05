@@ -3,7 +3,17 @@ export type GuildCommand =
   | ["schedule", string, string]
   | ["equip", string, string | null]
   | [
-      "recruit" | "rest" | "examine" | "partner" | "rename" | "startChapter",
+      (
+        | "recruit"
+        | "rest"
+        | "examine"
+        | "partner"
+        | "rename"
+        | "startChapter"
+        | "playStory"
+        | "nextStory"
+        | "coverLocation"
+      ),
       string,
     ]
   | ["repair" | "expand" | "readReports" | "nextDay" | "reset"];
@@ -43,7 +53,11 @@ function isCommand(input: unknown): input is GuildCommand {
     case "examine":
     case "partner":
     case "startChapter":
+    case "coverLocation":
       return input.length === 2 && isId(first);
+    case "playStory":
+    case "nextStory":
+      return input.length === 2 && (first === "main" || first === "rowan");
     case "repair":
     case "expand":
     case "readReports":

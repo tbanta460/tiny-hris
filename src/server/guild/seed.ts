@@ -1,6 +1,7 @@
 import { openingChronicle } from "./westernArc";
 import type { Adventurer, GuildRequest, GuildState } from "@/Types/guild";
 import { initialCommunity, openingCommunityRequests } from "./community";
+import { initialWorld } from "@/Data/world";
 
 const attributes = (
   strength: number,
@@ -24,6 +25,8 @@ export const createGuildPrototype = (): GuildState => ({
     outbreakLinked: false,
   },
   storyStarted: {},
+  world: initialWorld(18),
+  stories: {},
   capacity: 8,
   members: [
     {

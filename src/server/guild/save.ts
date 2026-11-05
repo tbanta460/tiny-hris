@@ -3,6 +3,7 @@ import type { GuildNotice, GuildState } from "@/Types/guild";
 import type { GuildCommand } from "./commands";
 import { guildRules } from "./rules";
 import { createGuildPrototype } from "./seed";
+import { normalizeWorld } from "./world";
 
 type Save = { state: GuildState; revision: number };
 
@@ -11,14 +12,14 @@ export async function getGuildSave(db: Database, tokenHash: string) {
     'SELECT "state", "revision" FROM "GuildSaves" WHERE "tokenHash" = $1',
     [tokenHash],
   );
-  return save;
+  return save ? { ...save, state: normalizeWorld(save.state) } : save;
 }
 
 export async function createGuildSave(
   db: Database,
   tokenHash: string,
 ): Promise<Save> {
-  const state = createGuildPrototype();
+  const state = normalizeWorld(createGuildPrototype());
   await db.query(
     'INSERT INTO "GuildSaves" ("tokenHash", "state") VALUES ($1, $2::jsonb)',
     [tokenHash, JSON.stringify(state)],
@@ -38,6 +39,7 @@ export async function updateGuildSave(
       [tokenHash],
     );
     if (!save) return null;
+    save.state = normalizeWorld(save.state);
     if (save.revision !== revision) {
       return {
         ...save,
@@ -84,10 +86,20 @@ export async function updateGuildSave(
       case "startChapter":
         actions.startChapter(command[1]);
         break;
+      case "playStory":
+        actions.playStory(command[1]);
+        break;
+      case "nextStory":
+        actions.nextStory(command[1]);
+        break;
+      case "coverLocation":
+        actions.coverLocation(command[1]);
+        break;
       default:
         actions[command[0]]();
     }
-    const { notice, ...next } = state;
+    const { notice, ...payload } = state;
+    const next = normalizeWorld(payload);
     if (notice?.tone === "error") return { ...save, ok: false, notice };
     const nextRevision = revision + 1;
     await sql.query(

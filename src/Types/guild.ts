@@ -62,6 +62,10 @@ export interface GuildRequest {
   deadline?: number;
   status: "open" | "active" | "completed" | "expired";
   threatReduction: number;
+  locationId?: string;
+  encounter?: { monsterId: string; count: number };
+  resolveIncidentIds?: string[];
+  remainsId?: string;
 }
 export interface Expedition {
   id: string;
@@ -108,6 +112,8 @@ export interface GuildReport {
   areas?: CommunityArea[];
   arcId?: "western-river";
   chapterId?: string;
+  locationIds?: string[];
+  storyId?: "main" | "rowan";
 }
 export type CommunityArea =
   | "food"
@@ -143,6 +149,8 @@ export interface GuildState {
   community: CommunityState;
   westernArc: WesternArc;
   storyStarted: Record<string, number>;
+  world: WorldState;
+  stories: Partial<Record<StoryId, StoryProgress>>;
   capacity: number;
   members: Adventurer[];
   requests: GuildRequest[];
@@ -152,4 +160,44 @@ export interface GuildState {
   applicants: Applicant[];
   reports: GuildReport[];
   lastSummaryDay: number | null;
+}
+
+export type StoryId = "main" | "rowan";
+export interface StoryProgress {
+  chapter: number;
+  startedDay: number;
+  complete: boolean;
+}
+export interface BattleStats {
+  hp: number;
+  attack: number;
+  defense: number;
+  magic: number;
+  resistance: number;
+  speed: number;
+}
+export type WorldIncident = {
+  id: string;
+  locationId: string;
+  source: string;
+  kind: "assault" | "poison" | "disease";
+  severity: number;
+  openedDay: number;
+  resolvedDay?: number;
+};
+export interface MonsterRemains {
+  id: string;
+  monsterId: string;
+  count: number;
+  locationId: string;
+  day: number;
+  handledDay?: number;
+}
+export interface WorldState {
+  version: 1;
+  discovered: Record<string, number>;
+  serviceAreas: string[];
+  incidents: WorldIncident[];
+  remains: MonsterRemains[];
+  prosperity: Record<string, number>;
 }

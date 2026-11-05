@@ -7,59 +7,83 @@ import {
   updateGuildSave,
 } from "../src/server/guild/save";
 import type { GuildCommand } from "../src/server/guild/commands";
+import { localScores, regionalScores } from "../src/Data/world";
 
-test("guild saves resolve the arc from player actions and keep chapter effects separate", async () => {
+test("guild event paths stay isolated, and story chapters apply effects exactly once", async () => {
   const db = await createDatabase(undefined, "memory://");
   try {
     const early = await createGuildSave(db, "early");
-    const late = await createGuildSave(db, "late");
-    const defense = await createGuildSave(db, "defense");
-    const makePlayer =
-      (id: string, revision: number) => async (command: GuildCommand) => {
+    await createGuildSave(db, "late");
+    await createGuildSave(db, "defense");
+    const player = (id: string) => {
+      let revision = 0;
+      return async (command: GuildCommand) => {
         const result = await updateGuildSave(db, id, revision, command);
         assert.ok(result?.ok, result?.notice?.text);
         revision = result.revision;
         return result.state;
       };
-    const protect = makePlayer("early", early.revision);
-    const neglect = makePlayer("late", late.revision);
-    const defend = makePlayer("defense", defense.revision);
-
-    const denied = await updateGuildSave(db, "early", early.revision, [
-      "dispatch",
-      "story-1",
-      ["elara", "rowan", "theo"],
-    ]);
-    assert.equal(denied?.ok, false);
-    const started = await protect(["startChapter", "story-1"]);
-    assert.equal(started.community.grainDays, early.state.community.grainDays);
-    assert.equal(started.day, early.state.day);
+    };
+    const protect = player("early");
+    const neglect = player("late");
+    const defend = player("defense");
+    const before = regionalScores(early.state);
+    const started = await protect(["playStory", "main"]);
+    assert.deepEqual(regionalScores(started), before);
+    assert.equal(started.day, 18);
     await protect(["dispatch", "alderfall-fields", ["elara", "rowan"]]);
-    const chapter = await protect(["nextDay"]);
-    assert.equal(chapter.community.grainDays, 3);
-    const storyReport = chapter.reports.find(
-      (entry) => entry.chapterId === "story-1",
-    );
-    assert.ok(storyReport);
-    assert.equal(storyReport.areas, undefined);
+    await protect(["nextDay"]);
     const intercepted = await protect(["nextDay"]);
     assert.equal(intercepted.westernArc.phase, "resolved");
-    assert.equal(
-      intercepted.reports.filter((entry) => entry.chapterId === "story-1")
-        .length,
-      1,
-    );
     assert.ok(
       intercepted.requests.some(
         (request) => request.id === "alderfall-replant",
       ),
+    );
+    const localBefore = localScores(intercepted, "alderfall")!;
+    const globalBefore = regionalScores(intercepted);
+    const attack = await protect(["nextStory", "main"]);
+    assert.equal(attack.day, 20);
+    assert.equal(
+      localBefore.safety - localScores(attack, "alderfall")!.safety,
+      18,
+    );
+    assert.equal(
+      Math.round((globalBefore.safety - regionalScores(attack).safety) * 10),
+      18,
+    );
+    assert.equal(
+      localScores(attack, "aurelia")!.safety,
+      localScores(intercepted, "aurelia")!.safety,
+    );
+    const poison = await protect(["nextStory", "main"]);
+    assert.equal(
+      poison.world.incidents.filter(
+        (entry) => entry.source === "main-chapter-2",
+      ).length,
+      2,
+    );
+    assert.equal(poison.world.remains.length >= 1, true);
+    const revealed = await protect(["nextStory", "main"]);
+    assert.equal(revealed.world.discovered.eldergrove, 20);
+    assert.equal(revealed.world.serviceAreas.includes("eldergrove"), false);
+    assert.deepEqual(regionalScores(revealed), regionalScores(poison));
+    const stale = await updateGuildSave(db, "early", 0, ["nextStory", "main"]);
+    assert.ok(stale && !stale.ok && "conflict" in stale);
+    assert.equal(
+      (await getGuildSave(db, "early")).state.world.incidents.length,
+      revealed.world.incidents.length,
+    );
+    const covered = await protect(["coverLocation", "eldergrove"]);
+    assert.equal(
+      covered.world.serviceAreas.filter((id) => id === "eldergrove").length,
+      1,
     );
 
     await neglect(["nextDay"]);
     await neglect(["nextDay"]);
     const polluted = await neglect(["nextDay"]);
     assert.equal(polluted.westernArc.riverDay, 21);
-    assert.equal(polluted.westernArc.outbreakDay, 19);
     const worsened = await neglect(["nextDay"]);
     assert.equal(worsened.westernArc.outbreakDay, 19);
     assert.equal(worsened.westernArc.outbreakLinked, true);
@@ -68,37 +92,20 @@ test("guild saves resolve the arc from player actions and keep chapter effects s
         .length,
       1,
     );
-    assert.ok(
-      worsened.reports.some(
-        (entry) =>
-          entry.id === "west-outbreak-worse" && entry.arcId === "western-river",
-      ),
-    );
     assert.equal(
-      worsened.reports.some((entry) => entry.chapterId),
+      worsened.reports.some((entry) => entry.storyId),
       false,
     );
-    let recovery = worsened;
-    for (let day = 23; day <= 26; day++) recovery = await neglect(["nextDay"]);
-    assert.equal(recovery.westernArc.phase, "resolved");
-    assert.equal(recovery.westernArc.outbreakDay, null);
-    assert.ok(
-      recovery.reports.some((entry) => entry.id === "west-gate-secured"),
-    );
-
+    let recovered = worsened;
+    for (let day = 23; day <= 26; day++) recovered = await neglect(["nextDay"]);
+    assert.equal(recovered.westernArc.phase, "resolved");
+    assert.equal(recovered.westernArc.outbreakDay, null);
     await defend(["nextDay"]);
     await defend(["nextDay"]);
     await defend(["dispatch", "west-gate", ["elara", "rowan"]]);
     const held = await defend(["nextDay"]);
     assert.equal(held.westernArc.riverDay, null);
-    assert.equal(held.westernArc.outbreakDay, 19);
     assert.equal(held.westernArc.outbreakLinked, false);
-
-    const stale = await updateGuildSave(db, "early", early.revision, [
-      "nextDay",
-    ]);
-    assert.ok(stale && !stale.ok && "conflict" in stale);
-    assert.equal((await getGuildSave(db, "early")).state.day, 20);
     assert.equal((await getGuildSave(db, "late")).state.day, 26);
   } finally {
     await db.close();

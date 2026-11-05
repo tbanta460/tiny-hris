@@ -1,7 +1,7 @@
 import { ArrowRight, BookOpen, Feather, ScrollText } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { priorityLabel, requestPriority } from "@/Data/community";
-import { isChapterReady } from "@/Data/story";
+import { regionalScores } from "@/Data/world";
 import {
   communityAreas,
   readCommunityCases,
@@ -12,97 +12,73 @@ export default function RegionChronicle({
   area,
   onRequest,
 }: {
-  area: Area | "story";
+  area: Area;
   onRequest: (id: string) => void;
 }) {
   const state = useGuildPrototypeStore();
-  const storyTab = area === "story";
-  const story = state.requests.find(
-    (request) => request.kind === "story" && request.status !== "completed",
+  const chronicle = state.reports.filter(
+    (report) => !report.chapterId && report.areas?.includes(area),
   );
-  const chronicle = state.reports.filter((report) =>
-    storyTab ? !!report.chapterId : report.areas?.includes(area),
-  );
-  const latest =
-    storyTab && story
-      ? chronicle.find((entry) => entry.chapterId === story.id)
-      : chronicle[0];
-  const local = storyTab ? null : readCommunityCases(state)[area];
-  const options = state.requests.filter(
-    (request) =>
-      local?.requestIds.includes(request.id) &&
-      (request.status === "open" || request.status === "active"),
-  );
-  const started = story && state.storyStarted[story.id] !== undefined;
-  const ready = story && isChapterReady(state, story.id);
-  const arcReports =
-    !storyTab && ["food", "safety", "access", "health"].includes(area)
-      ? state.reports.filter((entry) => entry.arcId === "western-river")
-      : [];
-  const arcStage = {
+  const latest = chronicle[0];
+  const local = readCommunityCases(state)[area];
+  const value = regionalScores(state)[area];
+  const options = state.requests.filter((request) => {
+    const linked = request.resolveIncidentIds?.some((id) => {
+      const incident = state.world.incidents.find((entry) => entry.id === id);
+      return (
+        incident &&
+        (area === "health" ||
+          (incident.kind === "assault" &&
+            ["safety", "access", "livelihood"].includes(area)) ||
+          (incident.kind === "poison" && area === "food"))
+      );
+    });
+    return (
+      (local.requestIds.includes(request.id) ||
+        linked ||
+        (request.remainsId && area === "health")) &&
+      (request.status === "open" || request.status === "active")
+    );
+  });
+  const events = ["food", "safety", "access", "health"].includes(area)
+    ? state.reports.filter((entry) => entry.arcId === "western-river")
+    : [];
+  const stage = {
     village: "Serangan di desa",
     gate: "Gerbang terancam",
     recovery: "Pemulihan",
     resolved: "Ancaman reda",
   }[state.westernArc.phase];
-
   return (
     <section className="c-letter" aria-labelledby="c-letter-title">
       <div className="c-letter-heading">
         <p className="c-kicker">
-          <Feather size={15} />{" "}
-          {storyTab
-            ? "Main Story"
-            : `Kronik Wilayah · ${communityAreas[area].label}`}
+          <Feather size={15} /> Kronik Wilayah · {communityAreas[area].label}
         </p>
         <h2 id="c-letter-title">
-          {storyTab
-            ? (story?.title ?? "Kronik kerajaan")
-            : (latest?.title ?? communityAreas[area].place)}
+          {latest?.title ?? communityAreas[area].place}
         </h2>
         <p>
           {latest
-            ? `Hari ${latest.day} · Kabar terakhir`
-            : storyTab
-              ? "Bab kerajaan · Tanpa tenggat"
-              : "Belum ada kabar"}
+            ? "Hari " + latest.day + " · Kabar terakhir"
+            : "Belum ada kabar"}
         </p>
       </div>
-      {local ? (
-        <div className="c-letter-status">
-          <strong data-priority={local.priority ?? 0}>{local.trend}</strong>
-          <span>Kondisi saat ini · {local.condition}</span>
-        </div>
-      ) : null}
+      <div className="c-letter-status">
+        <strong>
+          {value < 50
+            ? "Perlu bantuan"
+            : value < 75
+              ? "Terganggu"
+              : "Terkendali"}
+        </strong>
+        <span>
+          Valenwood {value}/100 · {local.condition}
+        </span>
+      </div>
       <p className="c-narrative">
-        {latest?.body ??
-          story?.description ??
-          "Kabar berikutnya akan tiba melalui surat guild."}
+        {latest?.body ?? "Kabar berikutnya akan tiba melalui surat guild."}
       </p>
-
-      {storyTab && story ? (
-        <div className="c-case-actions">
-          {!started ? (
-            <button
-              type="button"
-              disabled={state.busy}
-              onClick={() => state.startChapter(story.id)}
-            >
-              Mulai Bab <ArrowRight size={16} />
-            </button>
-          ) : ready ? (
-            <button type="button" onClick={() => onRequest(story.id)}>
-              {story.status === "active"
-                ? "Lihat penugasan bab"
-                : "Susun tim untuk bab ini"}{" "}
-              <ArrowRight size={16} />
-            </button>
-          ) : (
-            <p>Bab dimulai. Kabar pertama tiba setelah Lanjut Hari.</p>
-          )}
-        </div>
-      ) : null}
-
       {options.length ? (
         <details className="c-fold">
           <summary>
@@ -122,23 +98,25 @@ export default function RegionChronicle({
                     <small>
                       {request.status === "active"
                         ? "Dalam penugasan"
-                        : `${priority ? priorityLabel[priority] + " · " : ""}Rank ${request.rank}`}
+                        : (priority ? priorityLabel[priority] + " · " : "") +
+                          "Rank " +
+                          request.rank}
                     </small>
                   </span>
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <ArrowRight size={16} />
                 </button>
               );
             })}
           </div>
         </details>
       ) : null}
-      {arcReports.length ? (
+      {events.length ? (
         <details className="c-fold">
           <summary>
-            <BookOpen size={15} /> Arc Sungai Barat · {arcStage}
+            <BookOpen size={15} /> Event Serbuan Barat · {stage}
           </summary>
           <ol className="c-arc-entries">
-            {arcReports.map((entry) => (
+            {events.map((entry) => (
               <li key={entry.id}>
                 <small>Hari {entry.day}</small>
                 <strong>{entry.title}</strong>
@@ -148,21 +126,19 @@ export default function RegionChronicle({
           </ol>
         </details>
       ) : null}
-      {chronicle.some((entry) => entry.id !== latest?.id) ? (
+      {chronicle.length > 1 ? (
         <details className="c-fold">
           <summary>
             <BookOpen size={15} /> Kabar sebelumnya
           </summary>
           <ol className="c-arc-entries">
-            {chronicle
-              .filter((entry) => entry.id !== latest?.id)
-              .map((entry) => (
-                <li key={entry.id}>
-                  <small>Hari {entry.day}</small>
-                  <strong>{entry.title}</strong>
-                  <p>{entry.body}</p>
-                </li>
-              ))}
+            {chronicle.slice(1).map((entry) => (
+              <li key={entry.id}>
+                <small>Hari {entry.day}</small>
+                <strong>{entry.title}</strong>
+                <p>{entry.body}</p>
+              </li>
+            ))}
           </ol>
         </details>
       ) : null}

@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import type { GuildNotice, GuildState } from "@/Types/guild";
 import type { GuildCommand } from "@/server/guild/commands";
+import type { StoryId } from "@/Types/guild";
+import { initialWorld } from "@/Data/world";
 
 type Action = Promise<boolean>;
 type GuildClient = GuildState & {
@@ -24,6 +26,9 @@ type GuildClient = GuildState & {
   expand: () => Action;
   readReports: () => Action;
   startChapter: (id: string) => Action;
+  playStory: (id: StoryId) => Action;
+  nextStory: (id: StoryId) => Action;
+  coverLocation: (id: string) => Action;
   nextDay: () => Action;
   reset: () => Action;
 };
@@ -89,6 +94,8 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
       outbreakLinked: false,
     },
     storyStarted: {},
+    world: initialWorld(18),
+    stories: {},
     capacity: 0,
     lastSummaryDay: null,
     members: [],
@@ -129,6 +136,9 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     expand: () => send(["expand"]),
     readReports: () => send(["readReports"]),
     startChapter: (id) => send(["startChapter", id]),
+    playStory: (id) => send(["playStory", id]),
+    nextStory: (id) => send(["nextStory", id]),
+    coverLocation: (id) => send(["coverLocation", id]),
     nextDay: () => send(["nextDay"]),
     reset: () => send(["reset"]),
   };
