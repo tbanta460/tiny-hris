@@ -1,4 +1,11 @@
+import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
+
 export type GuildCommand =
+  | ["adminAttack", AttackRegion, string, AttackTier]
+  | ["adminResolveAttack", string]
+  | ["adminSetGuildLevel", number]
+  | ["adminSetSchedule", boolean]
+  | ["requestRelief", AttackRegion]
   | ["dispatch", string, string[]]
   | ["schedule", string, string]
   | ["equip", string, string | null]
@@ -26,6 +33,29 @@ function isCommand(input: unknown): input is GuildCommand {
   if (!Array.isArray(input)) return false;
   const [action, first, second] = input;
   switch (action) {
+    case "adminAttack":
+      return (
+        input.length === 4 &&
+        ["aurelia", "alderfall", "willowmere"].includes(first as string) &&
+        isId(second) &&
+        ["low", "medium", "high"].includes(input[3] as string)
+      );
+    case "adminResolveAttack":
+      return input.length === 2 && isId(first);
+    case "adminSetGuildLevel":
+      return (
+        input.length === 2 &&
+        Number.isSafeInteger(first) &&
+        (first as number) >= 1 &&
+        (first as number) <= 10
+      );
+    case "adminSetSchedule":
+      return input.length === 2 && typeof first === "boolean";
+    case "requestRelief":
+      return (
+        input.length === 2 &&
+        ["aurelia", "alderfall", "willowmere"].includes(first as string)
+      );
     case "dispatch":
       return (
         input.length === 3 &&

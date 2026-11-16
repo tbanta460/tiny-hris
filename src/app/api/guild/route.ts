@@ -10,6 +10,8 @@ import {
 } from "@/server/guild/save";
 
 export const runtime = "nodejs";
+import { guildDebugEnabled } from "@/server/guild/debug";
+
 const cookie = "silverbranch-session";
 const headers = { "Cache-Control": "private, no-store" };
 
@@ -22,11 +24,18 @@ export async function GET(request: NextRequest) {
   const db = await getDatabase();
   const hash = tokenHash(request);
   const existing = hash ? await getGuildSave(db, hash) : null;
-  if (existing) return NextResponse.json(existing, { headers });
+  if (existing)
+    return NextResponse.json(
+      { ...existing, adminEnabled: guildDebugEnabled() },
+      { headers },
+    );
 
   const token = randomBytes(32).toString("hex");
   const save = await createGuildSave(db, hashToken(token));
-  const response = NextResponse.json(save, { headers });
+  const response = NextResponse.json(
+    { ...save, adminEnabled: guildDebugEnabled() },
+    { headers },
+  );
   response.cookies.set(cookie, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -77,14 +86,18 @@ export async function POST(request: NextRequest) {
     hash,
     revision,
     command,
+    { allowDebug: guildDebugEnabled() },
   );
   if (!result)
     return NextResponse.json(
       { error: "Simpanan guild tidak ditemukan." },
       { status: 401, headers },
     );
-  return NextResponse.json(result, {
-    status: "conflict" in result ? 409 : result.ok ? 200 : 422,
-    headers,
-  });
+  return NextResponse.json(
+    { ...result, adminEnabled: guildDebugEnabled() },
+    {
+      status: "conflict" in result ? 409 : result.ok ? 200 : 422,
+      headers,
+    },
+  );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { calendarLabel } from "@/Data/calendar";
 import { useCallback } from "react";
 import {
   ArrowRight,
@@ -9,7 +10,7 @@ import {
 } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { dailyUpkeep, formatGold } from "@/Data/guildPrototype";
-import { Badge, Button, Drawer, Gold } from "@/Components/GuildUI";
+import { Button, Drawer, Gold } from "@/Components/GuildUI";
 
 export default function NextDayPanel({
   onClose,
@@ -19,7 +20,7 @@ export default function NextDayPanel({
   onAdvanced: () => void;
 }) {
   const state = useGuildPrototypeStore();
-  const close = useCallback(onClose, [onClose]);
+  const close = useCallback(() => onClose(), [onClose]);
   const due = state.members.filter(
     (member) => member.availableDay === state.day + 1,
   );
@@ -33,17 +34,12 @@ export default function NextDayPanel({
       eyebrow={`CATATAN GUILD · HARI ${state.day}`}
       onClose={close}
     >
-      <p className="g-body-copy">
-        Semua penugasan, pendidikan, dan pemulihan bergerak satu hari. Pastikan
-        anggota guild mendapat perhatian yang mereka butuhkan.
-      </p>
       <div className="g-next-date">
         <CalendarDays size={24} />
         <div>
           <small>Hari berikutnya</small>
-          <strong>Hari {state.day + 1} · Musim Gugur</strong>
+          <strong>{calendarLabel(state.day + 1)}</strong>
         </div>
-        <Badge tone="gold">Musim monster</Badge>
       </div>
       <h3 className="g-section-label">YANG DIPERKIRAKAN BESOK</h3>
       <div className="g-summary-row">

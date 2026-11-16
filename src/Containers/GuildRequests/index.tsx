@@ -1,7 +1,7 @@
 "use client";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
-import { Search, Filter, RefreshCw, ScrollText } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
+import { Search, Filter, ScrollText } from "lucide-react";
 import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import RequestCard from "./components/RequestCard";
@@ -10,10 +10,25 @@ import DispatchDrawer from "./components/DispatchDrawer";
 
 export default function GuildRequestsContainer() {
   const { requests, world } = useGuildPrototypeStore();
-  const [filter, setFilter] = useState("open");
+  const router = useRouter();
+  const params = useSearchParams();
+  const candidate = params.get("status") ?? "open";
+  const filter = ["open", "active", "completed", "all"].includes(candidate)
+    ? candidate
+    : "open";
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
-  const close = useCallback(() => setSelected(null), []);
+  const selected = params.get("request");
+  const setFilter = (value: string) =>
+    router.push(`/requests?status=${value}`, { scroll: false });
+  const setSelected = (id: string) =>
+    router.push(
+      `/requests?status=${filter}&request=${encodeURIComponent(id)}`,
+      { scroll: false },
+    );
+  const close = useCallback(
+    () => router.replace(`/requests?status=${filter}`, { scroll: false }),
+    [router, filter],
+  );
   const boardRequests = requests.filter(
     (request) =>
       request.kind !== "story" &&
@@ -28,7 +43,7 @@ export default function GuildRequestsContainer() {
         .includes(search.toLowerCase()),
   );
   return (
-    <GuildShell section="Papan Permintaan">
+    <>
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">PEKERJAAN MENUNGGU SEBUAH KEPUTUSAN</span>
@@ -107,14 +122,10 @@ export default function GuildRequestsContainer() {
           />
         </div>
       )}
-      <p className="g-board-footer">
-        <RefreshCw size={12} />
-        Slot permintaan biasa yang kosong diisi saat hari berganti. Cerita utama
-        tidak kedaluwarsa.
-      </p>
+
       {selected ? (
         <DispatchDrawer requestId={selected} onClose={close} />
       ) : null}
-    </GuildShell>
+    </>
   );
 }

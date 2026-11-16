@@ -69,7 +69,7 @@ const gate = {
   kind: "hunt",
   rank: "II",
   location: "Gerbang Ibu Kota",
-  issuer: "Garnisun Kerajaan Aurel",
+  issuer: "Garnisun Kerajaan Valencia",
   description: "Bantu penjaga memukul mundur kawanan sebelum hujan tiba.",
   briefing:
     "Gerbang barat bertahan. Satu tim bisa membantu garnisun menghalau kawanan dan mengamankan lereng di atas Sungai Barat sebelum hujan.",

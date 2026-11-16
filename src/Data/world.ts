@@ -1,3 +1,5 @@
+import { profileFor, siteCapacity, siteKey } from "./monsterAttack";
+import type { AttackRegion } from "@/Types/monsterAttack";
 import type { CommunityArea, GuildState, WorldState } from "@/Types/guild";
 
 export const needLabels: Record<CommunityArea, string> = {
@@ -20,7 +22,11 @@ export interface WorldLocation {
   production: string[];
   dependencies: string[];
   strategic: string;
-  sites: { id: string; name: string; purpose: string }[];
+  sites: {
+    id: string;
+    name: string;
+    purpose: string;
+  }[];
   weights?: Scores;
   baseline?: Scores;
   connects?: string[];
@@ -52,6 +58,11 @@ export const worldLocations: WorldLocation[] = [
     weights: { food: 30, health: 75, safety: 70, access: 50, livelihood: 60 },
     baseline: { food: 92, health: 94, safety: 96, access: 94, livelihood: 94 },
     sites: [
+      {
+        id: "food-storehouse",
+        name: "Gudang Pangan Aurelia",
+        purpose: "Penyimpanan cadangan pangan ibu kota",
+      },
       {
         id: "guildhall",
         name: "Balai Silverbranch",
@@ -148,6 +159,16 @@ export const worldLocations: WorldLocation[] = [
     baseline: { food: 92, health: 93, safety: 95, access: 96, livelihood: 93 },
     sites: [
       {
+        id: "fish-market",
+        name: "Pasar Ikan",
+        purpose: "Pasokan pangan dan perdagangan hasil sungai",
+      },
+      {
+        id: "storehouse",
+        name: "Gudang Willowmere",
+        purpose: "Cadangan pangan desa",
+      },
+      {
         id: "willow-square",
         name: "Pusat Desa",
         purpose: "Pasar kecil dan rumah penduduk",
@@ -175,8 +196,7 @@ export const worldLocations: WorldLocation[] = [
     kind: "bridge",
     initial: true,
     position: [48, 64],
-    description:
-      "Jembatan kayu di atas Sungai Barat yang sedang membutuhkan lintasan sementara.",
+    description: "Penyeberangan utama di atas Sungai Barat menuju Willowmere.",
     role: "Penyeberangan utama",
     production: [],
     dependencies: ["Tukang Willowmere"],
@@ -347,40 +367,61 @@ export function localScores(state: GuildState, id: string): Scores | null {
   const place = locationById(id);
   if (!place?.baseline) return null;
   const scores = { ...place.baseline };
-  const bridgeFixed = complete(state, "willowmere-bridge");
-  if (id === "alderfall") {
-    scores.food = Math.min(scores.food, state.community.grainDays * 10);
-    if (state.community.grainDays === 0) {
-      scores.health -= 22;
-      scores.livelihood -= 25;
+  if (state.simulationMode !== "foundation") {
+    const bridgeFixed = complete(state, "willowmere-bridge");
+    if (id === "alderfall") {
+      scores.food = Math.min(scores.food, state.community.grainDays * 10);
+      if (state.community.grainDays === 0) {
+        scores.health -= 22;
+        scores.livelihood -= 25;
+      }
+      if (state.westernArc.phase === "village") {
+        scores.safety -= 35;
+        scores.livelihood -= 28;
+      }
     }
-    if (state.westernArc.phase === "village") {
-      scores.safety -= 35;
-      scores.livelihood -= 28;
+    if (id === "aurelia") {
+      if (state.westernArc.phase === "gate") {
+        scores.safety -= 28;
+        scores.access -= 30;
+        scores.health -= 8;
+      }
+      if (state.community.grainDays < 3) scores.food -= 12;
+      if (!complete(state, "mine")) scores.livelihood -= 15;
     }
-  }
-  if (id === "aurelia") {
-    if (state.westernArc.phase === "gate") {
-      scores.safety -= 28;
-      scores.access -= 30;
-      scores.health -= 8;
+    if (
+      state.westernArc.riverDay !== null &&
+      ["aurelia", "willowmere"].includes(id)
+    )
+      scores.food -= id === "willowmere" ? 32 : 14;
+    if (id === "willowmere" && state.westernArc.outbreakDay !== null)
+      scores.health -= state.westernArc.outbreakLinked ? 35 : 18;
+    if (!bridgeFixed && id === "willowmere") {
+      scores.access -= 45;
+      scores.livelihood -= 15;
     }
-    if (state.community.grainDays < 3) scores.food -= 12;
-    if (!complete(state, "mine")) scores.livelihood -= 15;
+    if (!bridgeFixed && id === "aurelia") scores.access -= 12;
   }
-  if (
-    state.westernArc.riverDay !== null &&
-    ["aurelia", "willowmere"].includes(id)
-  )
-    scores.food -= id === "willowmere" ? 32 : 14;
-  if (id === "willowmere" && state.westernArc.outbreakDay !== null)
-    scores.health -= state.westernArc.outbreakLinked ? 35 : 18;
-  if (!bridgeFixed && id === "willowmere") {
-    scores.access -= 45;
-    scores.livelihood -= 15;
+  if (state.eventSystem && profileFor(id)) {
+    const system = state.eventSystem;
+    const profile = profileFor(id)!;
+    const sites = Object.entries(system.sites)
+      .filter(([key]) => key.startsWith(id + "/"))
+      .map(([, site]) => site);
+    const occupied = sites.filter((site) => site.occupiedBy).length;
+    const damage =
+      sites.reduce((sum, site) => sum + site.damage, 0) /
+      Math.max(place.sites.length, 1);
+    const supplies = system.supplies[id as AttackRegion];
+    scores.food = Math.min(scores.food, supplies.foodScore);
+    scores.safety -= occupied * 15 + damage * 0.3;
+    scores.access -=
+      (1 - siteCapacity(system.sites[siteKey(id, profile.accessSite)])) * 65;
+    scores.health -= supplies.shortageDays * 5;
+    scores.livelihood -=
+      occupied * 8 + damage * 0.4 + supplies.shortageDays * 3;
   }
-  if (!bridgeFixed && id === "aurelia") scores.access -= 12;
-  for (const incident of state.world.incidents) {
+  for (const incident of state.eventSystem ? [] : state.world.incidents) {
     if (incident.locationId !== id || incident.resolvedDay !== undefined)
       continue;
     if (incident.kind === "assault") {
@@ -424,6 +465,10 @@ export function prosperity(state: GuildState, id: string) {
 }
 
 export function infrastructureState(state: GuildState, id: string) {
+  if (state.simulationMode === "foundation")
+    return id === "river"
+      ? "Titik pengambilan air dapat diakses"
+      : "Jalur dan lokasi dapat diakses";
   if (id === "bridge")
     return complete(state, "willowmere-bridge")
       ? "Lintasan sementara dibuka"

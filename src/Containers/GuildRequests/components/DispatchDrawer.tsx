@@ -4,7 +4,11 @@ import { Clock3, MapPin, ShieldCheck, ArrowRight, Info } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { priorityLabel, requestPriority } from "@/Data/community";
 import { isChapterReady } from "@/Data/story";
-import { monsterById, encounterAdvantage } from "@/Data/monsters";
+import {
+  monsterById,
+  encounterSkillProfile,
+  battleLabels,
+} from "@/Data/monsters";
 import {
   canDeploy,
   formatGold,
@@ -31,7 +35,7 @@ export default function DispatchDrawer({
 }) {
   const state = useGuildPrototypeStore();
   const [selected, setSelected] = useState<string[]>([]);
-  const close = useCallback(onClose, [onClose]);
+  const close = useCallback(() => onClose(), [onClose]);
   const request = state.requests.find((entry) => entry.id === requestId);
   if (!request) return null;
   const priority = requestPriority(request, state);
@@ -42,6 +46,10 @@ export default function DispatchDrawer({
     selected.includes(member.id),
   );
   const readiness = teamReadiness(members, request);
+  const matchup =
+    monster && members.length
+      ? encounterSkillProfile(monster, request.encounter!.count, members)
+      : null;
   const expedition = state.expeditions.find(
     (entry) => entry.requestId === requestId && entry.status === "active",
   );
@@ -61,7 +69,7 @@ export default function DispatchDrawer({
         </Badge>
         <Badge>
           <Clock3 size={10} />
-          {request.duration} hari
+          Estimasi {request.duration} hari
         </Badge>
         {priority ? (
           <Badge
@@ -78,26 +86,46 @@ export default function DispatchDrawer({
               : "Tanpa tenggat penerimaan"}
         </Badge>
       </div>
-      <p className="g-body-copy">{request.briefing}</p>
+      <p className="g-body-copy">{request.description}</p>
+      <details className="c-fold">
+        <summary>Surat lengkap</summary>
+        <p className="g-body-copy">{request.briefing}</p>
+      </details>
       {monster ? (
         <div className="w-matchup">
           <h3>
             {monster.name} ×{request.encounter!.count}
           </h3>
-          <p>
-            {monster.grouping} · {monster.element} ·{" "}
-            {monster.remains === "corpse"
-              ? "Meninggalkan bangkai"
-              : "Menjadi kristal"}
-          </p>
           <p>{monster.weakness}</p>
-          {members.length ? (
-            <p>
-              Penyesuaian kesiapan dari lawan dan susunan tim{" "}
-              {encounterAdvantage(members, request) > 0 ? "+" : ""}
-              {encounterAdvantage(members, request)} poin.
-            </p>
-          ) : null}
+          <details className="c-fold">
+            <summary>Stat dan kemampuan lawan</summary>
+            <dl className="w-battle-stats">
+              {Object.entries(battleLabels).map(([key, label]) => (
+                <div key={key}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {
+                      (matchup?.stats ?? monster.stats)[
+                        key as keyof typeof battleLabels
+                      ]
+                    }
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <ul className="w-matchup-skills">
+              {monster.skills.map((skill) => (
+                <li key={skill.id}>
+                  <strong>{skill.name}:</strong> {skill.description}
+                </li>
+              ))}
+            </ul>
+            {matchup?.notes
+              .filter((note) => note.countered)
+              .map((note) => (
+                <p key={note.skillId}>{note.text}</p>
+              ))}
+          </details>
         </div>
       ) : null}
       <div className="g-detail-info">
@@ -110,14 +138,6 @@ export default function DispatchDrawer({
           <strong>
             <Gold amount={formatGold(request.reward)} />
           </strong>
-        </div>
-        <div>
-          <span>Biaya persiapan</span>
-          <strong>{request.cost} G</strong>
-        </div>
-        <div>
-          <span>Waktu yang diperlukan</span>
-          <strong>{request.duration} hari perjalanan</strong>
         </div>
       </div>
       {request.status === "open" && !storyReady ? (
@@ -244,7 +264,11 @@ export default function DispatchDrawer({
           <Info size={18} />
           <p>
             {expedition
-              ? `Tim sedang menjalankan permintaan ini dan diperkirakan kembali pada hari ${expedition.returnDay}. Lanjutkan hari untuk mengikuti perkembangannya.`
+              ? expedition.outcome === "success"
+                ? `Tujuan di lokasi telah selesai. Tim sedang pulang dan tiba di guild pada hari ${expedition.returnDay}.`
+                : expedition.outcome === "cancelled"
+                  ? `Penugasan telah ditutup. Tim kembali pada hari ${expedition.returnDay}.`
+                  : `Tim sedang menjalankan permintaan ini dan diperkirakan kembali pada hari ${expedition.returnDay}. Lanjutkan hari untuk mengikuti perkembangannya.`
               : request.status === "completed"
                 ? "Permintaan telah diselesaikan. Laporan hasilnya tersedia di Buku Laporan."
                 : "Pemberi permintaan telah menutup penerimaan untuk pekerjaan ini."}

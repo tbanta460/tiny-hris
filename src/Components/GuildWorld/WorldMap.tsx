@@ -8,6 +8,7 @@ import {
   Landmark,
   LockKeyhole,
 } from "lucide-react";
+import { worldRoutes } from "@/Data/travel";
 import { worldLocations } from "@/Data/world";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 
@@ -177,36 +178,32 @@ export default function GuildWorldMap({
           strokeWidth="2.2"
           strokeDasharray="5 5"
         />
-        {worldLocations
-          .filter((place) => discovered[place.id] !== undefined)
-          .flatMap((place) =>
-            (place.connects ?? []).flatMap((id) => {
-              const target = worldLocations.find(
-                (candidate) => candidate.id === id,
-              );
-              return target && discovered[id] !== undefined ? (
-                <path
-                  key={place.id + id}
-                  d={
-                    "M" +
-                    place.position[0] * 6.4 +
-                    " " +
-                    place.position[1] * 3.6 +
-                    " L" +
-                    target.position[0] * 6.4 +
-                    " " +
-                    target.position[1] * 3.6
-                  }
-                  fill="none"
-                  stroke="#6d4f31"
-                  strokeWidth="1.4"
-                  strokeDasharray="3 4"
-                />
-              ) : (
-                []
-              );
-            }),
-          )}
+        {worldRoutes
+          .filter(
+            (route) =>
+              discovered[route.from] !== undefined &&
+              discovered[route.to] !== undefined,
+          )
+          .map((route) => {
+            const from = worldLocations.find(
+              (place) => place.id === route.from,
+            )!;
+            const to = worldLocations.find((place) => place.id === route.to)!;
+            return (
+              <path
+                key={route.id}
+                d={`M${from.position[0] * 6.4} ${from.position[1] * 3.6} L${to.position[0] * 6.4} ${to.position[1] * 3.6}`}
+                fill="none"
+                stroke="#6d4f31"
+                strokeWidth="1.4"
+                strokeDasharray="3 4"
+              >
+                <title>
+                  {from.name}–{to.name}: {route.distanceKm} km
+                </title>
+              </path>
+            );
+          })}
         {woods.map(([x, y]) => (
           <use key={x} href="#c-wood" transform={`translate(${x} ${y})`} />
         ))}

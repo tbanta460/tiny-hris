@@ -2,7 +2,13 @@ import type { Database } from "@/server/db";
 import type { GuildNotice, GuildState } from "@/Types/guild";
 import type { GuildCommand } from "./commands";
 import { guildRules } from "./rules";
-import { createGuildPrototype } from "./seed";
+import { createGuildStart } from "./seed";
+import { seedFromString, xpForLevel } from "@/Data/monsterAttack";
+import {
+  adminResolveAttack,
+  requestRelief,
+  triggerMonsterAttack,
+} from "./monsterAttack";
 import { normalizeWorld } from "./world";
 
 type Save = { state: GuildState; revision: number };
@@ -12,14 +18,17 @@ export async function getGuildSave(db: Database, tokenHash: string) {
     'SELECT "state", "revision" FROM "GuildSaves" WHERE "tokenHash" = $1',
     [tokenHash],
   );
-  return save ? { ...save, state: normalizeWorld(save.state) } : save;
+  return save
+    ? { ...save, state: normalizeWorld(save.state, seedFromString(tokenHash)) }
+    : save;
 }
 
 export async function createGuildSave(
   db: Database,
   tokenHash: string,
+  initialState: GuildState = createGuildStart(),
 ): Promise<Save> {
-  const state = normalizeWorld(createGuildPrototype());
+  const state = normalizeWorld(initialState, seedFromString(tokenHash));
   await db.query(
     'INSERT INTO "GuildSaves" ("tokenHash", "state") VALUES ($1, $2::jsonb)',
     [tokenHash, JSON.stringify(state)],
@@ -32,6 +41,7 @@ export async function updateGuildSave(
   tokenHash: string,
   revision: number,
   command: GuildCommand,
+  context: { allowDebug?: boolean } = {},
 ) {
   return db.transaction(async (sql) => {
     const [save] = await sql.query<Save>(
@@ -39,7 +49,7 @@ export async function updateGuildSave(
       [tokenHash],
     );
     if (!save) return null;
-    save.state = normalizeWorld(save.state);
+    save.state = normalizeWorld(save.state, seedFromString(tokenHash));
     if (save.revision !== revision) {
       return {
         ...save,
@@ -51,6 +61,15 @@ export async function updateGuildSave(
         },
       } as const;
     }
+    if (command[0].startsWith("admin") && !context.allowDebug)
+      return {
+        ...save,
+        ok: false,
+        notice: {
+          tone: "error",
+          text: "Panel admin debugging tidak aktif pada server ini.",
+        },
+      } as const;
     let state = { ...save.state, notice: null as GuildNotice | null };
     const actions = guildRules(
       () => state,
@@ -59,6 +78,73 @@ export async function updateGuildSave(
       },
     );
     switch (command[0]) {
+      case "adminAttack": {
+        if (!state.eventSystem) {
+          state.notice = {
+            tone: "error",
+            text: "Mulai ulang ke mode fondasi sebelum menguji event.",
+          };
+          break;
+        }
+        const error = triggerMonsterAttack(
+          state,
+          command[1],
+          command[2],
+          command[3],
+          true,
+        );
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ??
+            "Serangan dipicu melalui admin; syarat jadwal dan level dilewati.",
+        };
+        break;
+      }
+      case "adminResolveAttack": {
+        const error = state.eventSystem
+          ? adminResolveAttack(state, command[1])
+          : "Sistem event belum aktif.";
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ??
+            "Serangan dihentikan untuk pengujian. Kerusakan tersisa akan pulih; EXP tidak diberikan.",
+        };
+        break;
+      }
+      case "adminSetGuildLevel":
+        if (state.eventSystem) {
+          state.eventSystem.guildXp = xpForLevel(command[1]);
+          state.notice = {
+            tone: "success",
+            text: "Level uji diubah. Jadwal musim yang sudah tersimpan tetap dipertahankan.",
+          };
+        }
+        break;
+      case "adminSetSchedule":
+        if (state.eventSystem) {
+          state.eventSystem.schedulingEnabled = command[1];
+          state.notice = {
+            tone: "success",
+            text: command[1]
+              ? "Pemicu jadwal diaktifkan."
+              : "Pemicu jadwal dijeda; serangan aktif tetap berjalan.",
+          };
+        }
+        break;
+      case "requestRelief": {
+        const error = state.eventSystem
+          ? requestRelief(state, command[1])
+          : "Sistem event belum aktif.";
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ??
+            "Permintaan pengawalan pangan impor masuk ke papan permintaan.",
+        };
+        break;
+      }
       case "dispatch":
         actions.dispatch(command[1], command[2]);
         break;
@@ -99,7 +185,7 @@ export async function updateGuildSave(
         actions[command[0]]();
     }
     const { notice, ...payload } = state;
-    const next = normalizeWorld(payload);
+    const next = normalizeWorld(payload, seedFromString(tokenHash));
     if (notice?.tone === "error") return { ...save, ok: false, notice };
     const nextRevision = revision + 1;
     await sql.query(

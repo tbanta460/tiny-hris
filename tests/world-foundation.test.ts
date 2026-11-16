@@ -1,3 +1,4 @@
+import { createGuildPrototype } from "../src/server/guild/seed";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDatabase } from "../src/server/db";
@@ -13,7 +14,7 @@ import { monsterById } from "../src/Data/monsters";
 test("remains from victories create work, delayed bodies affect health, and cleanup clears its own source", async () => {
   const db = await createDatabase(undefined, "memory://");
   try {
-    await createGuildSave(db, "remains");
+    await createGuildSave(db, "remains", createGuildPrototype());
     let revision = 0;
     const act = async (command: GuildCommand) => {
       const result = await updateGuildSave(db, "remains", revision, command);

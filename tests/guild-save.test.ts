@@ -1,3 +1,4 @@
+import { createGuildPrototype } from "../src/server/guild/seed";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDatabase } from "../src/server/db";
@@ -12,9 +13,9 @@ import { localScores, regionalScores } from "../src/Data/world";
 test("guild event paths stay isolated, and story chapters apply effects exactly once", async () => {
   const db = await createDatabase(undefined, "memory://");
   try {
-    const early = await createGuildSave(db, "early");
-    await createGuildSave(db, "late");
-    await createGuildSave(db, "defense");
+    const early = await createGuildSave(db, "early", createGuildPrototype());
+    await createGuildSave(db, "late", createGuildPrototype());
+    await createGuildSave(db, "defense", createGuildPrototype());
     const player = (id: string) => {
       let revision = 0;
       return async (command: GuildCommand) => {

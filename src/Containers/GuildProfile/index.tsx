@@ -7,7 +7,6 @@ import {
   Handshake,
   Feather,
 } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import { Badge, Button, GuildEmblem, Panel } from "@/Components/GuildUI";
 import { dailyUpkeep, formatGold } from "@/Data/guildPrototype";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -17,7 +16,7 @@ export default function GuildProfileContainer() {
   const state = useGuildPrototypeStore();
   const [name, setName] = useState("");
   return (
-    <GuildShell section="Profil Guild">
+    <>
       <section className="g-guild-banner">
         <GuildEmblem />
         <div>
@@ -122,6 +121,6 @@ export default function GuildProfileContainer() {
           </div>
         </div>
       </div>
-    </GuildShell>
+    </>
   );
 }

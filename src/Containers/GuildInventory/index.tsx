@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { Hammer, Backpack } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import { Badge, Button, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import EquipmentCard from "./components/EquipmentCard";
@@ -15,7 +14,7 @@ export default function GuildInventoryContainer() {
       (filter === "stock" ? !entry.holderId : !!entry.holderId),
   );
   return (
-    <GuildShell section="Perlengkapan">
+    <>
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">
@@ -75,6 +74,6 @@ export default function GuildInventoryContainer() {
         Perlengkapan yang dibawa dalam ekspedisi tidak dapat dipindahkan hingga
         tim kembali. Bonus perlengkapan masih berupa rancangan UI.
       </p>
-    </GuildShell>
+    </>
   );
 }

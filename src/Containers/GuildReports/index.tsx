@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { CheckCheck, BookOpen } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import { Button, EmptyState, Panel } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import ReportEntry from "./components/ReportEntry";
@@ -15,7 +14,7 @@ export default function GuildReportsContainer() {
       (report.chapterId ? filter === "story" : report.type === filter),
   );
   return (
-    <GuildShell section="Buku Laporan">
+    <>
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">
@@ -72,6 +71,6 @@ export default function GuildReportsContainer() {
           ) : null}
         </div>
       </Panel>
-    </GuildShell>
+    </>
   );
 }

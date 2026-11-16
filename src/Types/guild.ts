@@ -1,3 +1,5 @@
+import type { GuildEventSystem, AttackTier } from "./monsterAttack";
+
 export type AdventurerJob = "Warrior" | "Archer" | "Mage" | "Priest";
 export type AdventurerStatus =
   | "ready"
@@ -54,6 +56,9 @@ export interface GuildRequest {
   briefing: string;
   reward: number;
   duration: number;
+  workDays?: number;
+  /** Compatibility with previously saved prototype requests. */
+  workHours?: number;
   cost: number;
   recommended: number;
   partySize: number;
@@ -66,6 +71,11 @@ export interface GuildRequest {
   encounter?: { monsterId: string; count: number };
   resolveIncidentIds?: string[];
   remainsId?: string;
+  siteId?: string;
+  eventId?: string;
+  eventAction?: "hunt" | "relief";
+  eventPriority?: AttackTier;
+  guildXpReward?: number;
 }
 export interface Expedition {
   id: string;
@@ -74,6 +84,9 @@ export interface Expedition {
   departedDay: number;
   returnDay: number;
   readiness: number;
+  objectiveDay?: number;
+  objectiveResolvedDay?: number;
+  outcome?: "success" | "failure" | "cancelled";
   status: "active" | "completed";
 }
 export interface Institution {
@@ -114,6 +127,7 @@ export interface GuildReport {
   chapterId?: string;
   locationIds?: string[];
   storyId?: "main" | "rowan";
+  eventId?: string;
 }
 export type CommunityArea =
   | "food"
@@ -141,6 +155,9 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  simulationMode?: "foundation";
+  legacyScenario?: boolean;
+  eventSystem?: GuildEventSystem;
   guildName: string;
   day: number;
   gold: number;

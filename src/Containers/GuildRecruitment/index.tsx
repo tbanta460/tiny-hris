@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
 import { UserRoundPlus, TrendingUp, Info } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import ApplicantCard from "./components/ApplicantCard";
@@ -13,7 +12,7 @@ export default function GuildRecruitmentContainer() {
   const [selected, setSelected] = useState<string | null>(null);
   const close = useCallback(() => setSelected(null), []);
   return (
-    <GuildShell section="Pendaftaran">
+    <>
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">SEBUAH AWAL UNTUK KISAH YANG BARU</span>
@@ -68,6 +67,6 @@ export default function GuildRecruitmentContainer() {
       {selected ? (
         <ApplicantReview applicantId={selected} onClose={close} />
       ) : null}
-    </GuildShell>
+    </>
   );
 }

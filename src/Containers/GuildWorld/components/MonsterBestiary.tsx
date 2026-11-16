@@ -1,6 +1,6 @@
 import { battleLabels, monsterById, monsters } from "@/Data/monsters";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
-import { locationById } from "@/Data/world";
+import { locationById, needLabels } from "@/Data/world";
 import { Badge } from "@/Components/GuildUI";
 import { Gem, Skull, Swords } from "lucide-react";
 
@@ -20,7 +20,22 @@ export default function MonsterBestiary() {
                 <h2>{monster.name}</h2>
               </div>
             </div>
+            <p>
+              <Badge tone="gold">Data dummy</Badge> {monster.role}
+            </p>
             <p>{monster.behavior}</p>
+            <p>
+              <strong>Sifat:</strong> {monster.traits.join(" · ")}
+              <br />
+              <strong>Habitat:</strong>{" "}
+              {monster.habitats
+                .map((id) => locationById(id)?.name ?? id)
+                .join(", ")}
+              <br />
+              <strong>Dorongan:</strong> {monster.temperament.motivation}
+              <br />
+              <strong>Pendekatan:</strong> {monster.temperament.approach}
+            </p>
             <dl className="w-battle-stats">
               {Object.entries(battleLabels).map(([key, label]) => (
                 <div key={key}>
@@ -29,11 +44,33 @@ export default function MonsterBestiary() {
                 </div>
               ))}
             </dl>
-            <div className="w-monster-skills">
-              {monster.skills.map((skill) => (
-                <Badge key={skill}>{skill}</Badge>
-              ))}
-            </div>
+            <details className="w-monster-details" open>
+              <summary>Skill dan penanganan</summary>
+              <ul>
+                {monster.skills.map((skill) => (
+                  <li key={skill.id}>
+                    <strong>{skill.name}</strong>
+                    <p>{skill.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <details className="w-monster-details">
+              <summary>Potensi dampak ke masyarakat</summary>
+              <ul>
+                {monster.worldEffects.map((effect) => (
+                  <li key={effect.id}>
+                    <strong>{effect.name}</strong>
+                    <p>
+                      {effect.affectedNeeds
+                        .map((area) => needLabels[area])
+                        .join(" · ")}
+                    </p>
+                    <p>{effect.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <p>
               <strong>Pertimbangan tim</strong>
               <br />
@@ -50,9 +87,11 @@ export default function MonsterBestiary() {
                   ? "Meninggalkan bangkai"
                   : "Berubah menjadi kristal"}
                 <small>
-                  {monster.diseaseRisk
-                    ? "Risiko penyakit setelah 3 hari terlantar"
+                  {monster.aftermath.hazard
+                    ? `Risiko penyakit setelah ${monster.aftermath.hazard.delayDays} hari terlantar`
                     : "Penanganan sisa pertempuran tersedia lewat permintaan"}
+                  <br />
+                  {monster.aftermath.cleanup}
                 </small>
               </span>
             </div>

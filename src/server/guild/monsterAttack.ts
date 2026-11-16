@@ -1,0 +1,601 @@
+import type { GuildReport, GuildRequest, GuildState } from "@/Types/guild";
+import type {
+  AttackRegion,
+  AttackTier,
+  MonsterAttack,
+} from "@/Types/monsterAttack";
+import { attackAreas } from "@/Types/monsterAttack";
+import {
+  attackProfiles,
+  attackTiers,
+  emptySite,
+  generateSeasonSchedule,
+  guildLevel,
+  newEventSystem,
+  profileFor,
+  siteCapacity,
+  siteKey,
+} from "@/Data/monsterAttack";
+import { localScores, locationById } from "@/Data/world";
+
+const round = (value: number) => Math.round(value * 10) / 10;
+const clamp = (value: number) => Math.max(0, Math.min(100, value));
+const placeName = (region: string) => locationById(region)?.name ?? region;
+const siteName = (region: string, site: string) =>
+  locationById(region)?.sites.find((entry) => entry.id === site)?.name ?? site;
+const population = (region: AttackRegion) => locationById(region)!.population!;
+
+export function initializeMonsterEvents(state: GuildState, seed: number) {
+  if (state.legacyScenario && state.simulationMode !== "foundation")
+    return state;
+  if (state.eventSystem) return state;
+  const next = structuredClone(state);
+  next.simulationMode = "foundation";
+  next.legacyScenario = false;
+  next.westernArc = {
+    phase: "resolved",
+    riverDay: null,
+    outbreakDay: null,
+    outbreakLinked: false,
+  };
+  next.world.incidents = next.world.incidents.map((incident) => ({
+    ...incident,
+    resolvedDay: incident.resolvedDay ?? next.day,
+  }));
+  next.world.remains = next.world.remains.map((remains) => ({
+    ...remains,
+    handledDay: remains.handledDay ?? next.day,
+  }));
+  // Archive old demo work instead of silently deleting a player's save.
+  next.requests = next.requests.map((request) =>
+    !request.id.startsWith("visit-") && request.status === "open"
+      ? { ...request, status: "expired" }
+      : request,
+  );
+  next.eventSystem = newEventSystem(
+    seed,
+    {
+      aurelia: population("aurelia"),
+      alderfall: population("alderfall"),
+      willowmere: population("willowmere"),
+    },
+    next.day,
+  );
+  return next;
+}
+
+function report(
+  state: GuildState,
+  day: number,
+  id: string,
+  title: string,
+  body: string,
+  region: AttackRegion,
+  eventId?: string,
+  areas = attackAreas,
+) {
+  if (state.reports.some((entry) => entry.id === id)) return;
+  const entry: GuildReport = {
+    id,
+    day,
+    title,
+    body,
+    type: "world",
+    unread: true,
+    areas,
+    locationIds: [region],
+    ...(eventId ? { eventId } : {}),
+  };
+  state.reports.unshift(entry);
+}
+
+export function awardGuildXp(
+  state: GuildState,
+  source: string,
+  amount: number,
+  event = false,
+  day = state.day,
+) {
+  const system = state.eventSystem!;
+  const rewarded = event ? system.rewardedEvents : system.rewardedRequests;
+  if (rewarded.includes(source)) return;
+  rewarded.push(source);
+  const previous = guildLevel(system.guildXp);
+  system.guildXp += amount;
+  const level = guildLevel(system.guildXp);
+  if (level > previous)
+    state.reports.unshift({
+      id: `guild-level-${source}`,
+      day,
+      title: `Guild mencapai level ${level}`,
+      body: `Pengalaman guild bertambah ${amount} EXP. Level guild memengaruhi anggaran serta batas tingkat jadwal musim berikutnya.`,
+      type: "guild",
+      unread: true,
+    });
+}
+
+function addDamage(
+  state: GuildState,
+  region: AttackRegion,
+  siteId: string,
+  amount: number,
+) {
+  const system = state.eventSystem!;
+  const condition = (system.sites[siteKey(region, siteId)] ??= emptySite());
+  const previous = condition.damage;
+  condition.damage = clamp(previous + amount);
+  if (
+    profileFor(region)!.storageSite === siteId &&
+    condition.damage > previous &&
+    previous < 100
+  ) {
+    // Damage only destroys the newly lost fraction of storage, never the same
+    // percentage of the entire reserve again on every tick.
+    system.supplies[region].stock *=
+      (100 - condition.damage) / (100 - previous);
+  }
+}
+
+function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
+  const id = `hunt-${attack.id}-${siteId}`;
+  const existing = state.requests.find((request) => request.id === id);
+  if (existing && existing.status !== "open") return;
+  const config = attackTiers[attack.tier];
+  const reinforcements = attack.stage;
+  const request: GuildRequest = {
+    id,
+    title: `Rebut kembali ${siteName(attack.regionId, siteId)}`,
+    kind: "hunt",
+    rank: reinforcements >= 2 ? "III" : config.rank,
+    location: `${siteName(attack.regionId, siteId)}, ${placeName(attack.regionId)}`,
+    locationId: attack.regionId,
+    siteId,
+    eventId: attack.id,
+    eventAction: "hunt",
+    issuer: `Petugas ${placeName(attack.regionId)}`,
+    description:
+      "Monster menguasai tempat ini. Hentikan pendudukan agar warga dapat memulihkannya.",
+    briefing: `${attackTiers[attack.tier].label}: ${config.count + reinforcements * 2} Serigala Duri dilaporkan di lokasi. ${reinforcements ? "Kawanan tambahan telah memperkuat serangan." : "Cegat kawanan sebelum menyebar."} Rank adalah rekomendasi; kemampuan dan susunan tim menentukan kesiapan.`,
+    encounter: {
+      monsterId: "thorn-wolf",
+      count: config.count + reinforcements * 2,
+    },
+    reward: 240 + config.count * 30 + reinforcements * 50,
+    cost: 20 + config.count * 5 + reinforcements * 10,
+    duration: 3,
+    workDays: 1,
+    recommended: Math.min(88, config.readiness + reinforcements * 5),
+    partySize: Math.min(4, config.partySize + (reinforcements >= 2 ? 1 : 0)),
+    traits: ["Pengamatan", "Pertahanan"],
+    postedDay: existing?.postedDay ?? state.day,
+    status: "open",
+    threatReduction: 0,
+    eventPriority: reinforcements >= 2 ? "high" : attack.tier,
+    guildXpReward: 25,
+  };
+  if (existing) Object.assign(existing, request);
+  else state.requests.push(request);
+}
+
+export function triggerMonsterAttack(
+  state: GuildState,
+  regionId: AttackRegion,
+  siteId: string,
+  tier: AttackTier,
+  forced: boolean,
+) {
+  const system = state.eventSystem!;
+  const place = locationById(regionId);
+  if (!profileFor(regionId) || !place?.sites.some((site) => site.id === siteId))
+    return "Tempat sasaran tidak ditemukan.";
+  const key = siteKey(regionId, siteId);
+  if (system.sites[key]?.occupiedBy)
+    return "Tempat ini sudah dikuasai kawanan. Pilih tempat lain atau tuntaskan serangannya.";
+  if (
+    !forced &&
+    system.attacks.some(
+      (attack) =>
+        attack.regionId === regionId &&
+        (attack.status === "active" || state.day - attack.startDay < 10),
+    )
+  )
+    return "Serangan ditunda oleh konflik wilayah atau jeda 10 hari.";
+  const path = [
+    siteId,
+    ...profileFor(regionId)!.path.filter((id) => id !== siteId),
+  ];
+  const attack: MonsterAttack = {
+    id: `attack-${++system.serial}`,
+    kind: "monster-assault",
+    effectGroup: "destruction",
+    regionId,
+    tier,
+    startDay: state.day,
+    path,
+    stage: 0,
+    nextSpreadDay: state.day + 2,
+    status: "active",
+    forced,
+    resolvedDay: null,
+  };
+  system.attacks.push(attack);
+  const condition = (system.sites[key] ??= emptySite());
+  condition.occupiedBy = attack.id;
+  condition.clearedDay = null;
+  addDamage(state, regionId, siteId, attackTiers[tier].initialDamage);
+  huntRequest(state, attack, siteId);
+  report(
+    state,
+    state.day,
+    `${attack.id}-start`,
+    `Monster menyerang ${siteName(regionId, siteId)}`,
+    `Kawanan ganas menyerang ${siteName(regionId, siteId)} di ${placeName(regionId)}. Warga menghentikan kegiatan di lokasi. Guild menerima permintaan penanganan.`,
+    regionId,
+    attack.id,
+  );
+  return null;
+}
+
+function finishIfCleared(
+  state: GuildState,
+  attack: MonsterAttack,
+  day: number,
+  reward: boolean,
+) {
+  const system = state.eventSystem!;
+  if (Object.values(system.sites).some((site) => site.occupiedBy === attack.id))
+    return;
+  attack.status = "resolved";
+  attack.resolvedDay = day;
+  for (const item of system.schedule)
+    if (item.attackId === attack.id) item.status = "done";
+  if (reward)
+    awardGuildXp(state, attack.id, attackTiers[attack.tier].eventXp, true, day);
+  report(
+    state,
+    day,
+    `${attack.id}-resolved`,
+    `Serangan di ${placeName(attack.regionId)} dihentikan`,
+    "Seluruh lokasi yang dikuasai kawanan telah dibebaskan. Kerusakan fisik dipulihkan bertahap oleh pengelola setempat; tidak ada wabah atau racun tambahan dari event ini.",
+    attack.regionId,
+    attack.id,
+  );
+}
+
+export function adminResolveAttack(state: GuildState, id: string) {
+  const attack = state.eventSystem!.attacks.find(
+    (entry) => entry.id === id && entry.status === "active",
+  );
+  if (!attack) return "Serangan aktif tidak ditemukan.";
+  for (const site of Object.values(state.eventSystem!.sites))
+    if (site.occupiedBy === id) {
+      site.occupiedBy = null;
+      site.clearedDay = state.day;
+    }
+  for (const request of state.requests)
+    if (request.eventId === id && ["open", "active"].includes(request.status))
+      request.status = "expired";
+  for (const expedition of state.expeditions)
+    if (
+      expedition.status === "active" &&
+      state.requests.some(
+        (request) =>
+          request.id === expedition.requestId && request.eventId === id,
+      )
+    ) {
+      expedition.outcome = "cancelled";
+      expedition.objectiveResolvedDay = state.day;
+    }
+  finishIfCleared(state, attack, state.day, false);
+  return null;
+}
+
+export function requestRelief(state: GuildState, regionId: AttackRegion) {
+  if (!profileFor(regionId)) return "Wilayah tidak ditemukan.";
+  if (
+    state.requests.some(
+      (request) =>
+        request.locationId === regionId &&
+        request.eventAction === "relief" &&
+        ["open", "active"].includes(request.status),
+    )
+  )
+    return "Permintaan bantuan pangan untuk wilayah ini masih berjalan.";
+  const system = state.eventSystem!;
+  const id = `relief-${regionId}-${++system.serial}`;
+  state.requests.push({
+    id,
+    title: `Kawal pangan impor ke ${placeName(regionId)}`,
+    kind: "escort",
+    rank: "I",
+    location: placeName(regionId),
+    locationId: regionId,
+    eventAction: "relief",
+    issuer: "Dewan Valencia & Serikat Pedagang",
+    description: "Kiriman pangan luar Valencia akan menambah cadangan wilayah.",
+    briefing:
+      "Dewan membiayai pangan. Guild menyiapkan pengawal; empat hari pengerjaan mencakup persiapan serta pengawalan kiriman. Pasokan diterima setelah tim mencapai tujuan dan menyelesaikan pekerjaan, sebelum perjalanan pulang.",
+    cost: 30,
+    reward: 300,
+    recommended: 35,
+    partySize: 1,
+    duration: 6,
+    workDays: 4,
+    traits: ["Pertahanan", "Dukungan"],
+    postedDay: state.day,
+    status: "open",
+    threatReduction: 0,
+    guildXpReward: 15,
+    eventPriority:
+      system.supplies[regionId].stock < population(regionId) * 3
+        ? "high"
+        : "medium",
+  });
+  return null;
+}
+
+// Resolve work at its destination. Return travel remains a separate period.
+export function resolveEventObjectives(
+  previous: GuildState,
+  day: number,
+): GuildState {
+  const state = structuredClone(previous);
+  if (!state.eventSystem) return state;
+  for (const expedition of state.expeditions) {
+    if (
+      expedition.status !== "active" ||
+      expedition.objectiveResolvedDay !== undefined ||
+      expedition.objectiveDay === undefined ||
+      expedition.objectiveDay > day
+    )
+      continue;
+    const request = state.requests.find(
+      (entry) => entry.id === expedition.requestId,
+    );
+    if (!request?.eventAction) continue;
+    expedition.objectiveResolvedDay = day;
+    if (request.status === "expired") {
+      expedition.outcome = "cancelled";
+      continue;
+    }
+    const good = expedition.readiness >= request.recommended;
+    expedition.outcome = good ? "success" : "failure";
+    if (!good) {
+      report(
+        state,
+        day,
+        `${expedition.id}-objective`,
+        `Penanganan ${request.title} belum berhasil`,
+        "Tim belum mampu menuntaskan tujuan di lokasi dan bersiap kembali. Ancaman masih berlangsung; anggota dapat dipersiapkan ulang setelah pulang.",
+        request.locationId as AttackRegion,
+        request.eventId,
+      );
+      continue;
+    }
+    if (request.eventAction === "hunt") {
+      const condition =
+        state.eventSystem.sites[siteKey(request.locationId!, request.siteId!)];
+      const attack = state.eventSystem.attacks.find(
+        (entry) => entry.id === request.eventId,
+      );
+      if (
+        !attack ||
+        attack.status !== "active" ||
+        condition?.occupiedBy !== attack.id
+      ) {
+        expedition.outcome = "cancelled";
+        request.status = "expired";
+        continue;
+      }
+      condition.occupiedBy = null;
+      condition.clearedDay = day;
+      report(
+        state,
+        day,
+        `${expedition.id}-objective`,
+        `${siteName(attack.regionId, request.siteId!)} dibebaskan`,
+        `Monster telah dibasmi. Kerusakan tersisa ${condition.damage}%; pemulihan dimulai pada hari berikutnya. Anggota masih harus menempuh perjalanan pulang.`,
+        attack.regionId,
+        attack.id,
+      );
+      finishIfCleared(state, attack, day, true);
+    } else {
+      const region = request.locationId as AttackRegion;
+      const profile = profileFor(region)!;
+      const access = siteCapacity(
+        state.eventSystem.sites[siteKey(region, profile.accessSite)],
+      );
+      // An alternate route keeps relief possible even if the main gate falls.
+      const deliveredDays = 5 * Math.max(0.5, access);
+      state.eventSystem.supplies[region].stock +=
+        population(region) * deliveredDays;
+      report(
+        state,
+        day,
+        `${expedition.id}-objective`,
+        `Kiriman pangan tiba di ${placeName(region)}`,
+        `Kiriman menambah cadangan setara ${round(deliveredDays)} hari konsumsi. ${access < 1 ? "Jalur utama terganggu; sebagian kiriman menggunakan jalur alternatif." : "Kiriman mencapai gudang melalui jalur utama."} Kondisi warga pulih bertahap; anggota masih dalam perjalanan pulang.`,
+        region,
+        undefined,
+        ["food", "access"],
+      );
+    }
+    request.status = "completed";
+  }
+  return state;
+}
+
+export function advanceMonsterWorld(
+  state: GuildState,
+  completed: ReadonlySet<string>,
+) {
+  const system = state.eventSystem!;
+  const day = state.day;
+  generateSeasonSchedule(system, day);
+  for (const id of completed) {
+    const request = state.requests.find((entry) => entry.id === id);
+    awardGuildXp(state, id, request?.guildXpReward ?? 20);
+  }
+  if (system.schedulingEnabled)
+    for (const entry of system.schedule) {
+      if (entry.status !== "scheduled" || entry.plannedDay > day) continue;
+      if (day > entry.windowEnd) {
+        entry.status = "skipped";
+        entry.reason = "Rentang waktu berakhir sebelum wilayah siap.";
+        continue;
+      }
+      const reason = triggerMonsterAttack(
+        state,
+        entry.regionId,
+        entry.siteId,
+        entry.tier,
+        false,
+      );
+      if (reason) {
+        entry.reason = reason;
+        continue;
+      }
+      entry.status = "active";
+      entry.reason = null;
+      entry.attackId = system.attacks[system.attacks.length - 1].id;
+    }
+  for (const attack of system.attacks) {
+    if (attack.status !== "active") continue;
+    for (const [key, site] of Object.entries(system.sites))
+      if (site.occupiedBy === attack.id) {
+        if (attack.startDay < day)
+          addDamage(
+            state,
+            attack.regionId,
+            key.split("/")[1],
+            attackTiers[attack.tier].dailyDamage,
+          );
+        huntRequest(state, attack, key.split("/")[1]);
+      }
+    if (day === attack.startDay + 1)
+      report(
+        state,
+        day,
+        `${attack.id}-occupation`,
+        `${siteName(attack.regionId, attack.path[0])} dikuasai monster`,
+        "Warga belum dapat menggunakan tempat tersebut. Pengelola mengandalkan persediaan selama kegiatan terhenti.",
+        attack.regionId,
+        attack.id,
+      );
+    if (day < attack.nextSpreadDay) continue;
+    let next = attack.stage + 1;
+    while (
+      next < attack.path.length &&
+      system.sites[siteKey(attack.regionId, attack.path[next])]?.occupiedBy
+    )
+      next++;
+    if (next >= attack.path.length) continue;
+    attack.stage = next;
+    attack.nextSpreadDay = day + 2;
+    const siteId = attack.path[next];
+    const condition = (system.sites[siteKey(attack.regionId, siteId)] ??=
+      emptySite());
+    condition.occupiedBy = attack.id;
+    condition.clearedDay = null;
+    addDamage(
+      state,
+      attack.regionId,
+      siteId,
+      attackTiers[attack.tier].initialDamage,
+    );
+    huntRequest(state, attack, siteId);
+    report(
+      state,
+      day,
+      `${attack.id}-spread-${next}`,
+      `Serangan merembet ke ${siteName(attack.regionId, siteId)}`,
+      "Kawanan tambahan tiba dan memperluas pendudukan. Kebutuhan tim serta biaya penanganan meningkat. Lokasi yang telah dibebaskan tetap dapat dipulihkan selama aman.",
+      attack.regionId,
+      attack.id,
+    );
+  }
+  for (const [key, site] of Object.entries(system.sites))
+    if (
+      !site.occupiedBy &&
+      site.damage > 0 &&
+      site.clearedDay !== null &&
+      site.clearedDay < day
+    ) {
+      site.damage = Math.max(0, site.damage - 50);
+      if (site.damage === 0) {
+        const [region, siteId] = key.split("/");
+        report(
+          state,
+          day,
+          `recovery-${key}-${site.clearedDay}`,
+          `${siteName(region, siteId)} pulih`,
+          "Pengelola setempat menyelesaikan pemulihan fisik. Tempat ini kembali berfungsi penuh.",
+          region as AttackRegion,
+        );
+      }
+    }
+  for (const profile of attackProfiles) {
+    const supply = system.supplies[profile.id];
+    const demand = population(profile.id);
+    const incoming =
+      demand *
+      siteCapacity(system.sites[siteKey(profile.id, profile.foodSite)]);
+    const available = supply.stock + incoming;
+    const deficit = Math.max(0, demand - available);
+    supply.stock = Math.max(0, available - demand);
+    const previousShortage = supply.shortageDays;
+    if (deficit > 0) {
+      supply.shortageDays++;
+      supply.foodScore = Math.max(
+        0,
+        supply.foodScore - Math.max(10, (25 * deficit) / demand),
+      );
+      report(
+        state,
+        day,
+        `food-${profile.id}-${day}`,
+        `${placeName(profile.id)} kekurangan pangan`,
+        "Pasokan dan cadangan belum mencukupi kebutuhan warga. Penanganan serangan serta bantuan pangan diperlukan. Kekurangan berkepanjangan mulai mengganggu kesehatan dan kegiatan bekerja.",
+        profile.id,
+        undefined,
+        ["food", "health", "livelihood"],
+      );
+    } else {
+      supply.shortageDays = Math.max(0, supply.shortageDays - 1);
+      supply.foodScore = Math.min(
+        locationById(profile.id)!.baseline!.food,
+        supply.foodScore + 10,
+      );
+      if (previousShortage > 0)
+        report(
+          state,
+          day,
+          `food-recovery-${profile.id}-${day}`,
+          `Pembagian pangan ${placeName(profile.id)} kembali cukup`,
+          "Kebutuhan makan hari ini terpenuhi. Kondisi masyarakat berangsur pulih; pemulihan produksi tetap dibutuhkan.",
+          profile.id,
+          undefined,
+          ["food", "health"],
+        );
+    }
+  }
+  state.community.grainDays = round(
+    system.supplies.alderfall.stock / population("alderfall"),
+  );
+  for (const profile of attackProfiles) {
+    const scores = localScores(state, profile.id)!;
+    const target =
+      Object.values(scores).reduce((sum, score) => sum + score, 0) / 5;
+    const previous = state.world.prosperity[profile.id] ?? target;
+    state.world.prosperity[profile.id] = round(
+      previous + (target - previous) * 0.25,
+    );
+  }
+  state.regionalThreat = Math.min(
+    100,
+    system.attacks
+      .filter((attack) => attack.status === "active")
+      .reduce((sum, attack) => sum + attackTiers[attack.tier].readiness / 3, 0),
+  );
+  return state;
+}

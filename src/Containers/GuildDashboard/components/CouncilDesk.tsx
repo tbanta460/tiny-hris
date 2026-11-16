@@ -15,6 +15,7 @@ import { Portrait, JobLabel, MemberStatus } from "@/Components/GuildUI";
 import { canDeploy } from "@/Data/guildPrototype";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import DispatchDrawer from "@/Containers/GuildRequests/components/DispatchDrawer";
+import { GuildEventOverview } from "@/Components/GuildWorld/AttackStatus";
 import CouncilMap from "./CouncilMap";
 import RegionChronicle from "./RegionChronicle";
 import LocationDossier from "@/Components/GuildWorld/LocationDossier";
@@ -45,7 +46,7 @@ export default function CouncilDesk() {
       <header className="c-desk-heading">
         <div>
           <p className="c-kicker">
-            <Compass size={15} /> Kerajaan Aurel <span>◆</span> Valenwood
+            <Compass size={15} /> Kerajaan Valencia <span>◆</span> Valenwood
           </p>
           <h1>Beranda Guild</h1>
           <p className="c-heading-note">
@@ -77,6 +78,7 @@ export default function CouncilDesk() {
         </div>
       </header>
 
+      <GuildEventOverview onLocation={setLocationId} />
       <div className="c-council-grid">
         <section className="c-atlas c-frame" aria-labelledby="c-atlas-title">
           <div className="c-panel-heading">
@@ -112,38 +114,42 @@ export default function CouncilDesk() {
                 </button>
               );
             })}
-            <button
-              type="button"
-              className="c-story-tab"
-              aria-pressed={area === "story"}
-              onClick={() => {
-                setLocationId(null);
-                setArea("story");
-              }}
-            >
-              <BookOpen size={18} aria-hidden="true" />
-              <span>Main Story</span>
-              <small>
-                {state.stories.main?.complete
-                  ? "Bab selesai"
-                  : state.stories.main
-                    ? "Berlangsung"
-                    : "Siap dimulai"}
-              </small>
-            </button>
-            <button
-              type="button"
-              className="c-story-tab"
-              aria-pressed={area === "side-story"}
-              onClick={() => {
-                setLocationId(null);
-                setArea("side-story");
-              }}
-            >
-              <BookOpen size={18} />
-              <span>Side Story</span>
-              <small>Kisah Rowan</small>
-            </button>
+            {!state.eventSystem ? (
+              <>
+                <button
+                  type="button"
+                  className="c-story-tab"
+                  aria-pressed={area === "story"}
+                  onClick={() => {
+                    setLocationId(null);
+                    setArea("story");
+                  }}
+                >
+                  <BookOpen size={18} aria-hidden="true" />
+                  <span>Main Story</span>
+                  <small>
+                    {state.stories.main?.complete
+                      ? "Bab selesai"
+                      : state.stories.main
+                        ? "Berlangsung"
+                        : "Siap dimulai"}
+                  </small>
+                </button>
+                <button
+                  type="button"
+                  className="c-story-tab"
+                  aria-pressed={area === "side-story"}
+                  onClick={() => {
+                    setLocationId(null);
+                    setArea("side-story");
+                  }}
+                >
+                  <BookOpen size={18} />
+                  <span>Side Story</span>
+                  <small>Kisah Rowan</small>
+                </button>
+              </>
+            ) : null}
           </div>
           <RegionSummary
             metric={area === "story" || area === "side-story" ? "safety" : area}

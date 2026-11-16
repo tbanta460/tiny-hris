@@ -73,7 +73,7 @@ export default function GuildOverview() {
           <div className="g-welcome-meta">
             <span>
               <MapPin size={12} />
-              Valenwood, Kerajaan Aurel
+              Valenwood, Kerajaan Valencia
             </span>
             <Badge tone="green" dot>
               Guild beroperasi

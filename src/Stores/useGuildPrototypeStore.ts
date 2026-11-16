@@ -8,6 +8,9 @@ import { initialWorld } from "@/Data/world";
 
 type Action = Promise<boolean>;
 type GuildClient = GuildState & {
+  adminEnabled: boolean;
+  runCommand: (command: GuildCommand) => Action;
+  resetGeneration: number;
   revision: number | null;
   busy: boolean;
   loadError: string | null;
@@ -35,6 +38,7 @@ type GuildClient = GuildState & {
 
 type SaveResponse = {
   state: GuildState;
+  adminEnabled?: boolean;
   revision: number;
   ok?: boolean;
   notice?: GuildNotice | null;
@@ -56,6 +60,7 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
       if (result.state) {
         set({
           ...result.state,
+          adminEnabled: result.adminEnabled ?? false,
           revision: result.revision,
           notice: result.notice ?? null,
         });
@@ -81,6 +86,8 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     }
   };
   return {
+    adminEnabled: false,
+    runCommand: send,
     guildName: "Silverbranch",
     day: 0,
     gold: 0,
@@ -105,6 +112,7 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     equipment: [],
     applicants: [],
     reports: [],
+    resetGeneration: 0,
     revision: null,
     busy: false,
     loadError: null,
@@ -116,7 +124,11 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
         const response = await fetch("/api/guild", { cache: "no-store" });
         if (!response.ok) throw new Error("Save request failed");
         const result: SaveResponse = await response.json();
-        set({ ...result.state, revision: result.revision });
+        set({
+          ...result.state,
+          revision: result.revision,
+          adminEnabled: result.adminEnabled ?? false,
+        });
       } catch {
         set({ loadError: "Simpanan guild belum dapat dimuat." });
       } finally {
@@ -140,6 +152,10 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     nextStory: (id) => send(["nextStory", id]),
     coverLocation: (id) => send(["coverLocation", id]),
     nextDay: () => send(["nextDay"]),
-    reset: () => send(["reset"]),
+    reset: async () => {
+      const ok = await send(["reset"]);
+      if (ok) set({ resetGeneration: get().resetGeneration + 1 });
+      return ok;
+    },
   };
 });

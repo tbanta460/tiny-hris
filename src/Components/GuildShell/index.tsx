@@ -1,102 +1,110 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
-  LayoutGrid,
-  ScrollText,
-  UsersRound,
-  UserRoundPlus,
-  Building2,
-  Backpack,
-  BookOpen,
-  ChevronRight,
-  Leaf,
-  Coins,
-  Bell,
-  Menu,
-  X,
-  ArrowUpRight,
-  CircleHelp,
-  RotateCcw,
-  Sun,
   ArrowRight,
+  Backpack,
+  Bell,
+  BookOpen,
+  Building2,
+  ChevronRight,
+  CircleHelp,
+  Coins,
+  LayoutGrid,
+  Menu,
+  RotateCcw,
+  ScrollText,
+  UserRoundPlus,
+  UsersRound,
+  X,
 } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { guildLevel, xpForLevel } from "@/Data/monsterAttack";
 import { formatGold } from "@/Data/guildPrototype";
-import { Badge, Button, Drawer, GuildEmblem } from "@/Components/GuildUI";
+import { calendarLabel } from "@/Data/calendar";
+import { Button, Drawer, GuildEmblem } from "@/Components/GuildUI";
 import NextDayPanel from "./components/NextDayPanel";
 import DaySummary from "./components/DaySummary";
 import "./guild.css";
 import "./medieval.css";
 import "@/Components/GuildWorld/world.css";
 import "@/Components/GuildWorld/atlas.css";
+import "@/Components/GuildWorld/attacks.css";
+import "./compact.css";
 
 const navigation = [
   { href: "/dashboard", label: "Beranda Guild", icon: LayoutGrid },
-  { href: "/world", label: "Atlas & Bestiari", icon: BookOpen },
   { href: "/requests", label: "Papan Permintaan", icon: ScrollText },
   { href: "/adventurers", label: "Anggota Guild", icon: UsersRound },
   { href: "/recruitment", label: "Pendaftaran", icon: UserRoundPlus },
+  { href: "/world", label: "Peta Wilayah", icon: BookOpen },
   { href: "/institutions", label: "Relasi & Lembaga", icon: Building2 },
   { href: "/inventory", label: "Perlengkapan", icon: Backpack },
   { href: "/reports", label: "Buku Laporan", icon: BookOpen },
 ];
-export default function GuildShell({
-  children,
-  section = "Beranda Guild",
-}: {
-  children: ReactNode;
-  section?: string;
-}) {
+
+export default function GuildShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const state = useGuildPrototypeStore();
   const [mobile, setMobile] = useState(false);
-  const [panel, setPanel] = useState<"next" | "summary" | "guide" | null>(null);
+  const [panel, setPanel] = useState<
+    "next" | "summary" | "settings" | "reset" | null
+  >(null);
   const close = useCallback(() => setPanel(null), []);
   const summary = useCallback(() => setPanel("summary"), []);
   useEffect(() => {
     void useGuildPrototypeStore.getState().load();
-  }, [state.revision]);
+  }, []);
   useEffect(() => {
     if (!state.notice) return;
-    const timeout = window.setTimeout(
+    const timer = window.setTimeout(
       () => useGuildPrototypeStore.getState().dismissNotice(),
       6500,
     );
-    return () => window.clearTimeout(timeout);
+    return () => window.clearTimeout(timer);
   }, [state.notice]);
   const unread = state.reports.filter((report) => report.unread).length;
+  const level = state.eventSystem ? guildLevel(state.eventSystem.guildXp) : 1;
+  const xp = state.eventSystem
+    ? state.eventSystem.guildXp - xpForLevel(level)
+    : 0;
+  const needed = xpForLevel(level + 1) - xpForLevel(level);
+  const navigate = () => {
+    setMobile(false);
+    setPanel(null);
+  };
   const sidebar = (
     <>
-      <Link
-        className="g-brand"
-        href="/dashboard"
-        onClick={() => setMobile(false)}
-      >
+      <Link href="/dashboard" className="g-brand" onClick={navigate}>
         <span className="g-brand-crest">
-          <GuildEmblem />
+          <GuildEmblem small />
         </span>
         <span>
           <strong>{state.guildName}</strong>
-          <small>ADVENTURERS’ GUILD</small>
+          <small>VALENWOOD</small>
         </span>
       </Link>
-      <div className="g-guild-level">
-        <span className="g-guild-level-icon">II</span>
-        <div>
-          <strong>Guild tingkat perak</strong>
-          <small>Valenwood · Kerajaan Aurel</small>
-        </div>
-      </div>
-      <p className="g-nav-label">MEJA GUILDMASTER</p>
+      <Link
+        href="/guild"
+        onClick={navigate}
+        className="shell-progress"
+        aria-label={`Guild level ${level}, ${xp} dari ${needed} EXP`}
+      >
+        <span>
+          <strong>Level {level}</strong>
+          <small>
+            {xp}/{needed} EXP
+          </small>
+        </span>
+        <progress value={xp} max={needed} aria-label="Pengalaman guild" />
+      </Link>
       <nav aria-label="Navigasi guild">
         {navigation.map(({ href, label, icon: Icon }) => {
           const active =
             path === href ||
             (href === "/dashboard" && path === "/") ||
-            (href === "/adventurers" && path.startsWith("/adventurers/"));
+            path.startsWith(href + "/");
           const count =
             href === "/requests"
               ? state.requests.filter(
@@ -117,7 +125,7 @@ export default function GuildShell({
               href={href}
               className={`g-nav-item ${active ? "is-active" : ""}`}
               aria-current={active ? "page" : undefined}
-              onClick={() => setMobile(false)}
+              onClick={navigate}
             >
               <Icon size={18} strokeWidth={1.6} />
               <span>{label}</span>
@@ -126,50 +134,50 @@ export default function GuildShell({
           );
         })}
       </nav>
-      <div className="g-sidebar-bottom">
-        <div className="g-season-card">
-          <Leaf size={22} strokeWidth={1.3} />
-          <span className="g-eyebrow">KONDISI MUSIM</span>
-          <strong>Musim monster</strong>
-          <p>
-            Aktivitas monster meningkat.
-            <br />
-            Lembah membutuhkan bantuan.
-          </p>
-          <Link href="/requests">
-            Lihat permintaan
-            <ArrowUpRight size={13} />
-          </Link>
-        </div>
+      <div className="g-sidebar-bottom shell-bottom">
         <Link
           href="/guild"
-          className={`g-guild-profile-link ${path === "/guild" ? "is-active" : ""}`}
+          className={`g-nav-item ${path === "/guild" ? "is-active" : ""}`}
+          onClick={navigate}
         >
-          <span>
-            <GuildEmblem small />
-          </span>
-          <span>
-            <strong>Profil {state.guildName}</strong>
-            <small>Fasilitas & identitas guild</small>
-          </span>
-          <ChevronRight size={15} />
+          <GuildEmblem small />
+          <span>Profil Guild</span>
+          <ChevronRight size={14} />
         </Link>
-        <button className="g-guide-link" onClick={() => setPanel("guide")}>
+        {state.adminEnabled ? (
+          <Link
+            href="/admin"
+            className={`g-nav-item shell-admin ${path === "/admin" ? "is-active" : ""}`}
+            onClick={navigate}
+          >
+            <CircleHelp size={16} />
+            <span>Admin · Uji Event</span>
+          </Link>
+        ) : null}
+        <button
+          type="button"
+          className="shell-settings"
+          onClick={() => {
+            setMobile(false);
+            setPanel("settings");
+          }}
+        >
           <CircleHelp size={15} />
-          Panduan & skenario demo
-          <ArrowUpRight size={13} />
+          Panduan & pengaturan
         </button>
       </div>
     </>
   );
   return (
-    <div className="guild-app guild-medieval">
-      <aside className="g-sidebar">{sidebar}</aside>
+    <div className="guild-app guild-medieval" data-testid="guild-shell">
+      <aside className="g-sidebar" data-testid="guild-sidebar">
+        {sidebar}
+      </aside>
       {mobile ? (
         <div className="g-mobile-nav">
           <button
-            aria-label="Tutup navigasi"
             className="g-mobile-scrim"
+            aria-label="Tutup navigasi"
             onClick={() => setMobile(false)}
           />
           <aside>
@@ -185,23 +193,32 @@ export default function GuildShell({
         </div>
       ) : null}
       <div className="g-main">
-        <header className="g-topbar">
-          <div className="g-breadcrumb">
+        <header className="g-topbar shell-topbar">
+          <div className="shell-date">
             <button
+              type="button"
               className="g-icon-button g-mobile-menu"
               aria-label="Buka menu"
               onClick={() => setMobile(true)}
             >
               <Menu size={21} />
             </button>
-            <GuildEmblem small />
-            <span>{state.guildName}</span>
-            <ChevronRight size={12} />
-            <strong>{section}</strong>
+            <span>{calendarLabel(state.day)}</span>
           </div>
           <div className="g-topbar-actions">
+            {path === "/admin" ? (
+              <button
+                type="button"
+                className="g-reset-button"
+                disabled={state.busy || state.revision === null}
+                onClick={() => setPanel("reset")}
+              >
+                <RotateCcw size={13} />
+                Reset Data
+              </button>
+            ) : null}
             <span className="g-topbar-gold">
-              <Coins size={15} />
+              <Coins size={16} />
               {formatGold(state.gold)}
               <small>G</small>
             </span>
@@ -210,31 +227,21 @@ export default function GuildShell({
               className="g-notification"
               aria-label={`${unread} laporan belum dibaca`}
             >
-              <Bell size={18} />
+              <Bell size={17} />
               {unread ? <i /> : null}
             </Link>
-            <span className="g-guildmaster-avatar">G</span>
+            <button
+              type="button"
+              className="shell-next"
+              disabled={state.busy || state.revision === null}
+              onClick={() => setPanel("next")}
+            >
+              Lanjut Hari
+              <ArrowRight size={15} />
+            </button>
           </div>
         </header>
-        <div className="g-daybar">
-          <div>
-            <span className="g-day-icon">
-              <Sun size={17} />
-            </span>
-            <strong>Hari {state.day}</strong>
-            <span className="g-daybar-divider" />
-            <span>Bulan Amberfall · Tahun I</span>
-            <Badge tone="gold">Musim Gugur</Badge>
-          </div>
-          <button
-            disabled={state.busy || state.revision === null}
-            onClick={() => setPanel("next")}
-          >
-            Lanjut Hari
-            <ArrowRight size={15} />
-          </button>
-        </div>
-        <main className="g-content">
+        <main className="g-content" key={state.resetGeneration}>
           {state.revision !== null ? (
             children
           ) : (
@@ -246,13 +253,6 @@ export default function GuildShell({
             </div>
           )}
         </main>
-        <footer className="g-footer">
-          <span>
-            <GuildEmblem small />
-            Setiap keputusan membentuk kisah guild Anda.
-          </span>
-          <span>Silverbranch Chronicles</span>
-        </footer>
       </div>
       {state.notice ? (
         <div
@@ -261,6 +261,7 @@ export default function GuildShell({
         >
           <span>{state.notice.text}</span>
           <button
+            type="button"
             aria-label="Tutup pemberitahuan"
             onClick={state.dismissNotice}
           >
@@ -272,61 +273,50 @@ export default function GuildShell({
         <NextDayPanel onClose={close} onAdvanced={summary} />
       ) : panel === "summary" ? (
         <DaySummary onClose={close} />
-      ) : panel === "guide" ? (
-        <Drawer
-          title="Selamat datang, Guildmaster."
-          eyebrow="PROTOTYPE INTERAKTIF"
-          onClose={close}
-        >
-          <p className="g-body-copy">
-            Kabar wilayah, catatan bab, dan penugasan tersimpan di arsip guild.
-            Gunakan browser ini untuk kembali ke simpanan yang sama.
-          </p>
-          <ol className="g-guide-steps">
-            <li>
-              Pilih pekerjaan dari Papan Permintaan, baca briefing, lalu susun
-              tim.
-            </li>
-            <li>
-              Periksa kondisi anggota. Anda dapat menjadwalkan istirahat,
-              pendidikan, atau perawatan.
-            </li>
-            <li>
-              Tekan Lanjut Hari untuk melihat ekspedisi kembali dan kegiatan
-              berkembang.
-            </li>
-            <li>
-              Rekrut anggota sesuai kemampuan dana dan kapasitas guild. Baca
-              laporan untuk memahami akibat keputusan.
-            </li>
-          </ol>
-          <div className="g-callout">
-            <ScrollText size={20} />
+      ) : panel === "settings" ? (
+        <Drawer title="Panduan & pengaturan" onClose={close}>
+          <div className="shell-help">
+            <h3>Kelola guild</h3>
             <p>
-              Cerita utama selalu tersedia. Permintaan khusus memiliki batas
-              penerimaan yang ditampilkan jelas.
+              Terima permintaan, susun tim, dan lanjutkan hari untuk mengikuti
+              hasil penugasan.
             </p>
+            <h3>Catatan wilayah</h3>
+            <p>
+              Buka Peta Wilayah untuk meninjau kondisi tempat, perjalanan, dan
+              kebutuhan setempat.
+            </p>
+            <hr />
+            <Button
+              variant="secondary"
+              disabled={state.busy}
+              onClick={() => setPanel("reset")}
+            >
+              <RotateCcw size={14} />
+              Reset Data
+            </Button>
           </div>
+        </Drawer>
+      ) : panel === "reset" ? (
+        <Drawer title="Mulai kembali dari awal?" onClose={close}>
           <p className="g-body-copy">
-            Kronik wilayah mencatat akibat pilihan guild. Main Story dan Side
-            Story dimulai lewat Play. Lanjut Chapter memajukan cerita.
+            Seluruh progres guild ini akan diganti. Permainan dimulai kembali
+            pada Hari 1 Musim Semi, Tahun 1.
           </p>
-          <Button
-            variant="secondary"
-            disabled={state.busy || state.revision === null}
-            onClick={async () => {
-              if (
-                window.confirm(
-                  "Mulai ulang simpanan guild ini? Seluruh progresnya akan diganti.",
-                ) &&
-                (await state.reset())
-              )
-                close();
-            }}
-          >
-            <RotateCcw size={15} />
-            Ulangi skenario demo
-          </Button>
+          <div className="g-drawer-actions">
+            <Button variant="secondary" disabled={state.busy} onClick={close}>
+              Batal
+            </Button>
+            <Button
+              disabled={state.busy || state.revision === null}
+              onClick={async () => {
+                if (await state.reset()) close();
+              }}
+            >
+              <RotateCcw size={15} />
+              {state.busy ? "Mereset…" : "Reset dan mulai dari awal"}
+            </Button>
+          </div>
         </Drawer>
       ) : null}
     </div>

@@ -4,6 +4,8 @@ import {
   locationById,
   worldLocations,
 } from "@/Data/world";
+import { initializeMonsterEvents } from "./monsterAttack";
+import { requestTravel } from "@/Data/travel";
 import { monsterById } from "@/Data/monsters";
 import type {
   GuildReport,
@@ -45,7 +47,11 @@ export function locateRequest(request: GuildRequest): GuildRequest {
   };
 }
 
-export function normalizeWorld(state: GuildState): GuildState {
+export function normalizeWorld(state: GuildState, seed = 1): GuildState {
+  state = initializeMonsterEvents(
+    { ...state, world: state.world ?? initialWorld(state.day) },
+    seed,
+  );
   const world = state.world ?? initialWorld(state.day);
   const discovered = {
     ...initialWorld(state.day).discovered,
@@ -86,7 +92,14 @@ export function normalizeWorld(state: GuildState): GuildState {
             },
           }
         : {}),
-    requests: state.requests.map(locateRequest),
+    requests: state.requests.map((entry) => {
+      const request = locateRequest(entry);
+      const travel =
+        state.simulationMode === "foundation" && request.status === "open"
+          ? requestTravel(request, Object.keys(discovered))
+          : null;
+      return travel ? { ...request, duration: travel.durationDays } : request;
+    }),
   };
 }
 
@@ -121,6 +134,7 @@ export function handleWorldDay(
   const reports: GuildReport[] = [];
   const added: GuildRequest[] = [];
   if (
+    state.simulationMode !== "foundation" &&
     day === 19 &&
     !requests.some((request) => request.id === "mistwood-spores")
   ) {
@@ -217,7 +231,7 @@ export function handleWorldDay(
           : "Kumpulkan kristal sisa pertempuran untuk dibawa ke guild.",
       briefing:
         monster.remains === "corpse"
-          ? `${request.encounter.count} bangkai tertinggal. ${monster.diseaseRisk ? "Petugas memperingatkan risiko penyakit jika dibiarkan tiga hari." : "Warga meminta bantuan agar lokasi kembali bersih."}`
+          ? `${request.encounter.count} bangkai tertinggal. ${monster.aftermath.hazard ? `Petugas memperingatkan risiko penyakit jika dibiarkan ${monster.aftermath.hazard.delayDays} hari.` : "Warga meminta bantuan agar lokasi kembali bersih."}`
           : "Tubuh monster telah mengkristal. Petugas meminta tim mengangkut kristal dari lokasi.",
       reward: monster.remains === "corpse" ? 130 : 180,
       duration: 1,
@@ -244,12 +258,14 @@ export function handleWorldDay(
   }
   for (const remains of world.remains) {
     const monster = monsterById(remains.monsterId);
+    const hazard = monster?.aftermath.hazard;
     const incidentId = `rot-${remains.id}`;
     if (
       remains.handledDay !== undefined ||
-      !monster?.diseaseRisk ||
+      !monster ||
+      !hazard ||
       monster.remains !== "corpse" ||
-      day < remains.day + 3 ||
+      day < remains.day + hazard.delayDays ||
       world.incidents.some((entry) => entry.id === incidentId)
     )
       continue;
@@ -262,15 +278,15 @@ export function handleWorldDay(
       id: incidentId,
       locationId: settlement,
       source: remains.id,
-      kind: "disease",
-      severity: 12,
+      kind: hazard.kind,
+      severity: hazard.severity,
       openedDay: day,
     });
     reports.push({
       id: incidentId,
       day,
       title: "Petugas memperingatkan penyakit bangkai",
-      body: `Bangkai ${monster.name} di ${place?.name} belum ditangani selama tiga hari. Petugas membatasi lokasi dan melaporkan keluhan kesehatan. Permintaan penanganan masih tersedia.`,
+      body: `Bangkai ${monster.name} di ${place?.name} belum ditangani selama ${hazard.delayDays} hari. Petugas membatasi lokasi dan melaporkan keluhan kesehatan. Permintaan penanganan masih tersedia.`,
       areas: ["health"],
       locationIds: [settlement, remains.locationId],
       type: "world",

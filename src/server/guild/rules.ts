@@ -5,7 +5,10 @@ import type {
   GuildState,
   GuildNotice,
 } from "@/Types/guild";
-import { createGuildPrototype } from "./seed";
+import { createGuildStart } from "./seed";
+import { advanceMonsterWorld, resolveEventObjectives } from "./monsterAttack";
+import { calendarAt } from "@/Data/calendar";
+import { requestTravel } from "@/Data/travel";
 import { advanceCommunity } from "./community";
 import { advanceWesternArc } from "./westernArc";
 import { advanceStory } from "./story";
@@ -28,6 +31,10 @@ export function guildRules(
   const success = (text: string) => set({ notice: { text, tone: "success" } });
   const storyAction = (id: string, play: boolean) => {
     if (id !== "main" && id !== "rowan") return fail("Cerita tidak ditemukan.");
+    if (get().eventSystem)
+      return fail(
+        "Cerita demo dinonaktifkan selama pengujian satu event serangan monster.",
+      );
     const next = advanceNarrative(get(), id as StoryId, play);
     if (!next) return fail("Chapter ini sudah dibaca atau belum tersedia.");
     set(next);
@@ -69,8 +76,16 @@ export function guildRules(
         );
       if (members.some((member) => !canDeploy(member)))
         return fail("Sebagian anggota sedang tidak tersedia.");
+      if (
+        state.simulationMode === "foundation" &&
+        !requestTravel(request, Object.keys(state.world.discovered))
+      )
+        return fail("Rute menuju lokasi penugasan belum tersedia.");
       if (state.gold < request.cost)
         return fail("Dana guild belum mencukupi biaya persiapan.");
+      const travel = state.eventSystem
+        ? requestTravel(request, Object.keys(state.world.discovered))
+        : null;
       set({
         gold: state.gold - request.cost,
         requests: state.requests.map((entry) =>
@@ -85,6 +100,11 @@ export function guildRules(
             departedDay: state.day,
             returnDay: state.day + request.duration,
             readiness: teamReadiness(members, request),
+            ...(request.eventAction && travel
+              ? {
+                  objectiveDay: state.day + travel.oneWayDays + travel.workDays,
+                }
+              : {}),
             status: "active",
           },
         ],
@@ -323,7 +343,10 @@ export function guildRules(
           unread: false,
         })),
       }),
-    startChapter: (_id: string) => storyAction("main", true),
+    startChapter: (id: string) => {
+      void id;
+      return storyAction("main", true);
+    },
     playStory: (id: string) => storyAction(id, true),
     nextStory: (id: string) => storyAction(id, false),
     coverLocation: (id: string) => {
@@ -357,16 +380,18 @@ export function guildRules(
       return true;
     },
     nextDay: () => {
-      const state = get();
+      let state = get();
       const day = state.day + 1;
+      if (state.eventSystem)
+        state = { ...resolveEventObjectives(state, day), notice: null };
+      const foundation = state.simulationMode === "foundation";
       const cost = dailyUpkeep(state);
       const additions: GuildReport[] = [];
       let income = 0;
       let trust = state.publicTrust;
-      let threat = Math.min(
-        100,
-        state.regionalThreat + (day % 2 === 0 ? 3 : 0),
-      );
+      let threat = foundation
+        ? state.regionalThreat
+        : Math.min(100, state.regionalThreat + (day % 2 === 0 ? 3 : 0));
       let members: Adventurer[] = state.members.map((member) => {
         if (
           member.status === "academy" &&
@@ -454,10 +479,19 @@ export function guildRules(
           (entry) => entry.id === expedition.requestId,
         )!;
         returnedRequests.add(request.id);
-        const good = expedition.readiness >= request.recommended;
-        const reward = good ? request.reward : Math.floor(request.reward * 0.4);
+        const cancelled = expedition.outcome === "cancelled";
+        const good = expedition.outcome
+          ? expedition.outcome === "success"
+          : expedition.readiness >= request.recommended;
+        const reward = cancelled
+          ? 0
+          : good
+            ? request.reward
+            : request.eventAction
+              ? 0
+              : Math.floor(request.reward * 0.4);
         income += reward;
-        trust = clamp(trust + (good ? 2 : -3));
+        trust = clamp(trust + (cancelled ? 0 : good ? 2 : -3));
         if (good) {
           threat = Math.max(0, threat - request.threatReduction);
           completedRequests.add(request.id);
@@ -470,21 +504,26 @@ export function guildRules(
                 activity: "Kembali dari ekspedisi",
                 availableDay: undefined,
                 fatigue: clamp(member.fatigue + 24),
-                mood: clamp(member.mood + (good ? 5 : -7)),
-                xp: Math.min(100, member.xp + (good ? 18 : 8)),
+                mood: clamp(member.mood + (cancelled ? 0 : good ? 5 : -7)),
+                xp: Math.min(100, member.xp + (cancelled ? 0 : good ? 18 : 8)),
                 level: member.level + (good ? 1 : 0),
                 idleDays: 0,
-                health: good ? member.health : Math.max(40, member.health - 20),
+                health:
+                  good || cancelled
+                    ? member.health
+                    : Math.max(40, member.health - 20),
               }
             : member,
         );
         additions.push({
           id: `report-${expedition.id}`,
           day,
-          title: good
-            ? `${request.title} — selesai`
-            : `${request.title} — hasil belum tuntas`,
-          body: `${expedition.memberIds.map((id) => state.members.find((member) => member.id === id)?.name.split(" ")[0]).join(", ")} kembali ke guild. ${good ? "Tujuan penugasan tercapai. Pengalaman anggota dan kepercayaan masyarakat meningkat." : "Tim berhasil kembali, tetapi tujuan belum tercapai sepenuhnya. Permintaan dibuka kembali."}`,
+          title: cancelled
+            ? `${request.title} — ditutup`
+            : good
+              ? `${request.title} — selesai`
+              : `${request.title} — hasil belum tuntas`,
+          body: `${expedition.memberIds.map((id) => state.members.find((member) => member.id === id)?.name.split(" ")[0]).join(", ")} kembali ke guild. ${cancelled ? "Penugasan ditutup selama pengujian. Tim kembali tanpa hadiah penugasan." : good ? "Tujuan penugasan tercapai. Pengalaman anggota dan kepercayaan masyarakat meningkat." : "Tim berhasil kembali, tetapi tujuan belum tercapai sepenuhnya. Permintaan dibuka kembali."}`,
           type: "expedition",
           gold: reward,
           memberIds: expedition.memberIds,
@@ -503,49 +542,62 @@ export function guildRules(
           (request) =>
             request.id === treatmentId && request.status === "completed",
         );
-      const arc = advanceWesternArc(
-        state.westernArc,
-        day,
-        completedRequests,
-        treatmentCompleted,
-      );
-      const community = advanceCommunity(
-        state,
-        day,
-        completedRequests,
-        arc.fieldsSecured,
-        story.grainLoss,
-      );
+      const arc = foundation
+        ? {
+            arc: state.westernArc,
+            reports: [],
+            requests: [],
+            fieldsSecured: false,
+          }
+        : advanceWesternArc(
+            state.westernArc,
+            day,
+            completedRequests,
+            treatmentCompleted,
+          );
+      const community = foundation
+        ? { community: state.community, reports: [], requests: [] }
+        : advanceCommunity(
+            state,
+            day,
+            completedRequests,
+            arc.fieldsSecured,
+            story.grainLoss,
+          );
       additions.push(...story.reports, ...arc.reports, ...community.reports);
       const requests = state.requests.map((request) =>
         completedRequests.has(request.id)
           ? { ...request, status: "completed" as const }
-          : request.status === "active" && returnedRequests.has(request.id)
-            ? {
-                ...request,
-                status: (request.deadline !== undefined &&
-                request.deadline < day
-                  ? "expired"
-                  : "open") as "expired" | "open",
-              }
-            : request.deadline &&
-                request.deadline < day &&
-                request.status === "open"
-              ? { ...request, status: "expired" as const }
-              : request,
+          : request.status === "expired"
+            ? request
+            : request.status === "active" && returnedRequests.has(request.id)
+              ? {
+                  ...request,
+                  status: (request.deadline !== undefined &&
+                  request.deadline < day
+                    ? "expired"
+                    : "open") as "expired" | "open",
+                }
+              : request.deadline &&
+                  request.deadline < day &&
+                  request.status === "open"
+                ? { ...request, status: "expired" as const }
+                : request,
       );
       requests.push(...community.requests, ...arc.requests);
-      const worldDay = handleWorldDay(
-        {
-          ...state,
-          community: community.community,
-          westernArc: arc.arc,
-          requests,
-        },
-        day,
-        completedRequests,
-        requests,
-      );
+      const worldDay = state.eventSystem
+        ? { world: state.world, reports: [], requests: [] }
+        : handleWorldDay(
+            {
+              ...state,
+              community: community.community,
+              westernArc: arc.arc,
+              requests,
+            },
+            day,
+            completedRequests,
+            requests,
+          );
       additions.push(...worldDay.reports);
       requests.push(...worldDay.requests);
       if (
@@ -569,6 +621,7 @@ export function guildRules(
           status: "open",
         });
       if (
+        !foundation &&
         day % 2 === 1 &&
         requests.filter(
           (request) => request.status === "open" && request.kind !== "story",
@@ -614,6 +667,17 @@ export function guildRules(
           mood: clamp(member.mood - 5),
         }));
       }
+      const beforeDate = calendarAt(state.day);
+      const nextDate = calendarAt(day);
+      if (beforeDate.season.id !== nextDate.season.id)
+        additions.push({
+          id: `season-${day}`,
+          day,
+          title: `${nextDate.season.name} tiba`,
+          body: `Hari 1 ${nextDate.season.name}, Tahun ${nextDate.year}. ${nextDate.season.description}`,
+          type: "world",
+          unread: true,
+        });
       additions.push({
         id: `ledger-${day}`,
         day,
@@ -623,7 +687,8 @@ export function guildRules(
         gold: income - cost,
         unread: true,
       });
-      set({
+      const next: GuildState = {
+        ...state,
         day,
         gold: Math.max(0, balance),
         members,
@@ -636,14 +701,20 @@ export function guildRules(
         westernArc: arc.arc,
         reports: [...additions, ...state.reports],
         lastSummaryDay: day,
+      };
+      set({
+        ...(state.eventSystem
+          ? advanceMonsterWorld(next, completedRequests)
+          : next),
         notice: null,
       });
     },
     reset: () =>
       set({
-        ...createGuildPrototype(),
+        ...createGuildStart(),
+        eventSystem: undefined,
         notice: {
-          text: "Skenario demo dikembalikan ke hari ke-18.",
+          text: "Progres guild direset ke Hari 1 Musim Semi, Tahun 1.",
           tone: "success",
         },
       }),

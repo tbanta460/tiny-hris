@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
 import { Handshake, Check } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import GuildServiceDrawer from "@/Components/GuildServiceDrawer";
 import { Button, Panel } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -12,7 +11,7 @@ export default function GuildInstitutionsContainer() {
   const [selected, setSelected] = useState<string | null>(null);
   const close = useCallback(() => setSelected(null), []);
   return (
-    <GuildShell section="Relasi & Lembaga">
+    <>
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">
@@ -105,6 +104,6 @@ export default function GuildInstitutionsContainer() {
       {selected ? (
         <GuildServiceDrawer institutionId={selected} onClose={close} />
       ) : null}
-    </GuildShell>
+    </>
   );
 }

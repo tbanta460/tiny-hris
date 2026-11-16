@@ -80,7 +80,7 @@ export default function RequestCard({
         <div className="g-request-card-meta">
           <span>
             <Clock3 size={12} />
-            {request.duration} hari
+            Estimasi {request.duration} hari
           </span>
           <span>
             <UsersRound size={12} />

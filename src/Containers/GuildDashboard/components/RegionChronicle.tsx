@@ -17,7 +17,13 @@ export default function RegionChronicle({
 }) {
   const state = useGuildPrototypeStore();
   const chronicle = state.reports.filter(
-    (report) => !report.chapterId && report.areas?.includes(area),
+    (report) =>
+      !report.chapterId &&
+      report.areas?.includes(area) &&
+      (!state.eventSystem ||
+        report.eventId ||
+        report.id.startsWith("food-") ||
+        report.id.startsWith("recovery-")),
   );
   const latest = chronicle[0];
   const local = readCommunityCases(state)[area];
@@ -34,15 +40,21 @@ export default function RegionChronicle({
       );
     });
     return (
-      (local.requestIds.includes(request.id) ||
+      ((state.eventSystem &&
+        request.eventAction &&
+        (request.eventAction === "hunt"
+          ? ["safety", "food", "access", "livelihood"].includes(area)
+          : ["food", "access"].includes(area))) ||
+        local.requestIds.includes(request.id) ||
         linked ||
         (request.remainsId && area === "health")) &&
       (request.status === "open" || request.status === "active")
     );
   });
-  const events = ["food", "safety", "access", "health"].includes(area)
-    ? state.reports.filter((entry) => entry.arcId === "western-river")
-    : [];
+  const events =
+    !state.eventSystem && ["food", "safety", "access", "health"].includes(area)
+      ? state.reports.filter((entry) => entry.arcId === "western-river")
+      : [];
   const stage = {
     village: "Serangan di desa",
     gate: "Gerbang terancam",

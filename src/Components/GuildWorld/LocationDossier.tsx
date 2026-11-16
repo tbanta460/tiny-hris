@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, MapPin, UsersRound } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import {
   infrastructureState,
@@ -10,15 +10,19 @@ import {
   needLabels,
   prosperity,
 } from "@/Data/world";
-import { monsterById } from "@/Data/monsters";
+import { profileFor } from "@/Data/monsterAttack";
+import SettlementAttackStatus from "./AttackStatus";
+import LocationJourney from "./LocationJourney";
 import { Meter } from "@/Components/GuildUI";
 
 export default function LocationDossier({
   id,
   onRequest,
+  asPage = false,
 }: {
   id: string;
   onRequest?: (id: string) => void;
+  asPage?: boolean;
 }) {
   const state = useGuildPrototypeStore();
   const place = locationById(id);
@@ -26,125 +30,99 @@ export default function LocationDossier({
   const scores = localScores(state, id);
   const requests = state.requests.filter(
     (request) =>
-      request.locationId === id &&
-      (request.status === "open" || request.status === "active"),
+      request.locationId === id && ["open", "active"].includes(request.status),
   );
-  const reports = state.reports.filter(
-    (report) =>
-      report.locationIds?.includes(id) ||
-      (!report.chapterId &&
-        report.areas?.some((area) => area === "food" && id === "alderfall")),
-  );
+  const reports = state.reports
+    .filter((report) => report.locationIds?.includes(id))
+    .slice(0, 5);
   const covered = state.world.serviceAreas.includes(id);
+  const hasAttackStatus = !!state.eventSystem && !!profileFor(id);
+  const Heading = asPage ? "h1" : "h2";
   return (
-    <section className="c-letter" aria-label={`Profil ${place.name}`}>
-      <div className="c-letter-heading">
-        <p className="c-kicker">
-          <MapPin size={14} /> {locationKinds[place.kind]} · Valenwood
-        </p>
-        <h2>{place.name}</h2>
+    <article className="c-letter" aria-label={`Profil ${place.name}`}>
+      <header className="c-letter-heading">
+        <p className="c-kicker">{locationKinds[place.kind]} · Valenwood</p>
+        <Heading>{place.name}</Heading>
         <p>{place.role}</p>
-      </div>
-      <p className="c-narrative">{place.description}</p>
-      {place.population ? (
-        <p className="w-population">
-          <UsersRound size={15} /> {place.population.toLocaleString("id-ID")}{" "}
-          penduduk · Kemakmuran {prosperity(state, id)}/100
-        </p>
-      ) : null}
-      {scores ? (
-        <div className="w-local-values">
-          {needKeys.map((key) => (
-            <div key={key}>
-              <span>{needLabels[key]}</span>
-              <strong>
-                {scores[key]}
-                <small>/100</small>
-              </strong>
-              <Meter value={scores[key]} label={needLabels[key]} />
-            </div>
-          ))}
-        </div>
+      </header>
+      {hasAttackStatus ? (
+        <SettlementAttackStatus regionId={id} />
       ) : (
-        <div className="c-letter-status">
-          <strong>Kondisi saat ini</strong>
-          <span>{infrastructureState(state, id)}</span>
-        </div>
+        <p className="c-narrative">{infrastructureState(state, id)}</p>
       )}
-      <dl className="w-facts">
-        <div>
-          <dt>Nilai strategis</dt>
-          <dd>{place.strategic}</dd>
-        </div>
-        {place.production.length ? (
-          <div>
-            <dt>Menghasilkan</dt>
-            <dd>{place.production.join(", ")}</dd>
+      {onRequest && requests.length ? (
+        <section className="location-request-list">
+          <h3>Permintaan setempat</h3>
+          <div className="c-case-actions">
+            {requests.map((request) => (
+              <button
+                type="button"
+                key={request.id}
+                onClick={() => onRequest(request.id)}
+              >
+                <span>
+                  {request.title}
+                  <small>
+                    {request.status === "active"
+                      ? "Dalam penugasan"
+                      : `Rank ${request.rank} · Estimasi ${request.duration} hari`}
+                  </small>
+                </span>
+                <ArrowRight size={14} />
+              </button>
+            ))}
           </div>
-        ) : null}
-        <div>
-          <dt>Bergantung pada</dt>
-          <dd>{place.dependencies.join(", ")}</dd>
-        </div>
-        {place.connects ? (
-          <div>
-            <dt>Terhubung ke</dt>
-            <dd>
-              {place.connects.map((key) => locationById(key)?.name).join(", ")}
-            </dd>
-          </div>
-        ) : null}
-        {place.traffic ? (
-          <div>
-            <dt>Arus pasokan pada rute</dt>
-            <dd>
-              {place.traffic}% · {place.alternative}
-            </dd>
-          </div>
-        ) : null}
-        {place.habitat ? (
-          <div>
-            <dt>Habitat monster</dt>
-            <dd>
-              {place.habitat.map((key) => monsterById(key)?.name).join(", ")}
-            </dd>
-          </div>
-        ) : null}
-      </dl>
-      {place.weights ? (
+        </section>
+      ) : null}
+      <LocationJourney destination={id} />
+      {scores ? (
         <details className="c-fold">
-          <summary>Peran dalam ringkasan guild</summary>
-          <p className="g-story-hint">
-            {covered
-              ? "Masuk cakupan layanan guild. Bobot tiap bidang dibandingkan dengan total wilayah layanan."
-              : "Sudah ditemukan. Ringkasan guild akan memasukkannya saat layanan diperluas."}
-          </p>
-          <dl className="w-weights">
+          <summary>Kondisi masyarakat</summary>
+          <div className="w-local-values">
             {needKeys.map((key) => (
               <div key={key}>
-                <dt>{needLabels[key]}</dt>
-                <dd>{place.weights![key]} bobot</dd>
+                <span>{needLabels[key]}</span>
+                <strong>
+                  {scores[key]}
+                  <small>/100</small>
+                </strong>
+                <Meter value={scores[key]} label={needLabels[key]} />
               </div>
             ))}
-          </dl>
+          </div>
         </details>
       ) : null}
-      {place.weights && !covered ? (
-        <div className="c-case-actions">
-          <button
-            type="button"
-            disabled={state.busy}
-            onClick={() => state.coverLocation(id)}
-          >
-            Perluas layanan ke {place.name} <ArrowRight size={15} />
-          </button>
-        </div>
-      ) : null}
-      {place.sites.length ? (
+      <details className="c-fold">
+        <summary>Tentang {place.name}</summary>
+        <p className="c-narrative">{place.description}</p>
+        {place.population ? (
+          <p>
+            {place.population.toLocaleString("id-ID")} penduduk · Kemakmuran{" "}
+            {prosperity(state, id)}/100
+          </p>
+        ) : null}
+        <dl className="w-facts">
+          <div>
+            <dt>Peran</dt>
+            <dd>{place.strategic}</dd>
+          </div>
+          {place.production.length ? (
+            <div>
+              <dt>Menghasilkan</dt>
+              <dd>{place.production.join(", ")}</dd>
+            </div>
+          ) : null}
+          {place.dependencies.length ? (
+            <div>
+              <dt>Bergantung pada</dt>
+              <dd>{place.dependencies.join(", ")}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </details>
+      {!hasAttackStatus && place.sites.length ? (
         <details className="c-fold">
-          <summary>
-            {place.sites.length} tempat di {place.name}
-          </summary>
+          <summary>Tempat di {place.name}</summary>
           <ul className="w-sites">
             {place.sites.map((site) => (
               <li key={site.id}>
@@ -155,28 +133,23 @@ export default function LocationDossier({
           </ul>
         </details>
       ) : null}
-      {onRequest && requests.length ? (
-        <details className="c-fold">
-          <summary>{requests.length} pekerjaan di lokasi ini</summary>
-          <div className="c-case-actions">
-            {requests.map((request) => (
-              <button
-                type="button"
-                key={request.id}
-                onClick={() => onRequest(request.id)}
-              >
-                {request.title}
-                <ArrowRight size={14} />
-              </button>
-            ))}
-          </div>
-        </details>
+      {place.weights && !covered ? (
+        <div className="c-case-actions">
+          <button
+            type="button"
+            disabled={state.busy}
+            onClick={() => state.coverLocation(id)}
+          >
+            Perluas layanan ke {place.name}
+            <ArrowRight size={15} />
+          </button>
+        </div>
       ) : null}
       {reports.length ? (
         <details className="c-fold">
-          <summary>Kronik lokasi</summary>
+          <summary>Kabar terakhir</summary>
           <ol className="c-arc-entries">
-            {reports.slice(0, 8).map((entry) => (
+            {reports.map((entry) => (
               <li key={entry.id}>
                 <small>Hari {entry.day}</small>
                 <strong>{entry.title}</strong>
@@ -186,6 +159,6 @@ export default function LocationDossier({
           </ol>
         </details>
       ) : null}
-    </section>
+    </article>
   );
 }

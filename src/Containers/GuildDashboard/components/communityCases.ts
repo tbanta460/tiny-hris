@@ -1,3 +1,4 @@
+import { regionalScores } from "@/Data/world";
 import { Cross, Pickaxe, Shield, Signpost, Wheat } from "lucide-react";
 import { requestPriority, type CommunityPriority } from "@/Data/community";
 import type { GuildState } from "@/Types/guild";
@@ -52,6 +53,25 @@ type CommunityCase = {
 export function readCommunityCases(
   state: GuildState,
 ): Record<Area, CommunityCase> {
+  if (state.simulationMode === "foundation") {
+    const scores = regionalScores(state);
+    const current = (area: Area): CommunityCase => ({
+      priority: null,
+      trend: scores[area] >= 75 ? "Stabil" : "Perlu ditinjau",
+      condition:
+        scores[area] >= 75
+          ? "Kondisi wilayah normal"
+          : "Periksa kabar wilayah dan penugasan terkait",
+      requestIds: [],
+    });
+    return {
+      food: current("food"),
+      health: current("health"),
+      safety: current("safety"),
+      access: current("access"),
+      livelihood: current("livelihood"),
+    };
+  }
   const { grainDays } = state.community;
   const { phase, riverDay, outbreakDay, outbreakLinked } = state.westernArc;
   const done = (id: string) =>

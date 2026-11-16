@@ -1,0 +1,323 @@
+.guild-home {
+  color: #e9dfcd;
+}
+.home-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.guild-home .home-heading h1 {
+  font-size: 34px;
+  letter-spacing: -0.025em;
+}
+.home-trust {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: #c4b49b;
+}
+.home-trust strong {
+  font-size: 17px;
+  color: #f0d29f;
+}
+.home-trust small {
+  margin-left: 3px;
+  color: #ab9b83;
+  font-size: 11px;
+  font-weight: 400;
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.56fr);
+  gap: 26px;
+  align-items: start;
+}
+.home-section {
+  margin-bottom: 26px;
+}
+.home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 10px;
+}
+.guild-home .home-section-heading h2 {
+  font: 600 19px var(--g-serif);
+  color: #cdb898;
+  letter-spacing: 0;
+}
+.home-section-heading > span,
+.home-section-heading > a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ad9c81;
+  font-size: 11px;
+}
+.home-list {
+  border: 1px solid #534437;
+  background: #28231e;
+}
+.home-row {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 17px 16px;
+  min-height: 75px;
+  color: #efe5d3;
+  transition: background 0.12s;
+}
+.home-row + .home-row {
+  border-top: 1px solid #4a3e33;
+}
+.home-row:hover {
+  background: #342b23;
+}
+.home-row-icon {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  color: #c4a76e;
+  background: #3a3126;
+  border-radius: 5px;
+}
+.home-row-copy {
+  min-width: 0;
+  flex: 1;
+}
+.home-row-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.home-row-copy small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #ad9f8a;
+  line-height: 1.5;
+}
+.home-row-meta {
+  font-size: 11px;
+  color: #d9bb85;
+  white-space: nowrap;
+}
+.home-row-arrow {
+  color: #9b8a70;
+  flex-shrink: 0;
+}
+.home-row.is-urgent {
+  background: #35271f;
+  border-left: 3px solid #ce9c59;
+  padding-left: 13px;
+}
+.home-row.is-urgent .home-row-icon {
+  color: #e7b47f;
+  background: #4b3024;
+}
+.home-row.is-urgent:hover {
+  background: #413025;
+}
+.home-quiet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  color: #b6c3a3;
+  font-size: 12px;
+}
+.home-side .home-row {
+  min-height: 67px;
+  padding: 12px 13px;
+  gap: 10px;
+}
+.home-side .home-row-copy strong {
+  font-size: 12px;
+}
+.home-side .home-row-copy small {
+  font-size: 10px;
+}
+.home-mail-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 2px;
+  color: #c7b696;
+  font-size: 12px;
+  border-top: 1px solid #4d4034;
+}
+.home-mail-link > span {
+  margin-left: auto;
+  color: #aa987c;
+  font-size: 11px;
+}
+@media (max-width: 1080px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 18px;
+  }
+  .home-row-meta {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .home-side > :only-child {
+    grid-column: 1/-1;
+  }
+  .home-mail-link {
+    align-self: end;
+    margin-bottom: 26px;
+  }
+  .home-row-meta {
+    display: inline;
+  }
+}
+@media (max-width: 540px) {
+  .home-heading {
+    display: block;
+    margin-bottom: 20px;
+  }
+  .home-trust {
+    margin-top: 8px;
+  }
+  .guild-home .home-heading h1 {
+    font-size: 29px;
+  }
+  .home-side {
+    display: block;
+  }
+  .home-section {
+    margin-bottom: 22px;
+  }
+  .home-row {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+  .home-row.is-urgent {
+    padding-left: 9px;
+  }
+  .home-row-copy strong {
+    font-size: 12px;
+  }
+  .home-row-meta {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 850px) {
+  .home-side {
+    display: block;
+  }
+}
+
+.home-community {
+  margin: -8px 0 28px;
+}
+.guild-home .home-community h2 {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: #bdad94;
+}
+.home-community-values {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid #534437;
+  border-bottom: 1px solid #534437;
+  background: #28231e;
+}
+.home-community-stat {
+  min-width: 0;
+  padding: 16px 18px;
+  --community-tone: #adc08f;
+}
+.home-community-stat + .home-community-stat {
+  border-left: 1px solid #4a3e33;
+}
+.home-community-stat.is-fair {
+  --community-tone: #e0bb79;
+}
+.home-community-stat.is-low {
+  --community-tone: #e1997e;
+}
+.home-community-stat dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  font-size: 11px;
+  color: #cebea5;
+  line-height: 1.4;
+}
+.home-community-stat dt svg {
+  flex-shrink: 0;
+  color: #c4a76e;
+}
+.home-community-stat dd {
+  margin: 6px 0 10px;
+  color: var(--community-tone);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.home-community-stat dd small {
+  margin-left: 4px;
+  color: #ad9b80;
+  font-size: 11px;
+  font-weight: 400;
+}
+.home-community-track {
+  height: 3px;
+  background: #463b2f;
+}
+.home-community-track span {
+  display: block;
+  height: 100%;
+  background: var(--community-tone);
+}
+@media (max-width: 1000px) {
+  .home-community-stat {
+    padding: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .home-community-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-community-stat + .home-community-stat {
+    border-left: 0;
+  }
+  .home-community-stat:nth-child(even) {
+    border-left: 1px solid #4a3e33;
+  }
+  .home-community-stat:nth-child(n + 3) {
+    border-top: 1px solid #4a3e33;
+  }
+  .home-community-stat:last-child {
+    grid-column: 1/-1;
+  }
+  .home-community-stat dt {
+    min-height: 20px;
+  }
+  .home-community-stat dd {
+    font-size: 21px;
+    margin-top: 3px;
+  }
+}

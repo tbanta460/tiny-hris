@@ -1,5 +1,5 @@
 import { openingChronicle } from "./westernArc";
-import type { Adventurer, GuildRequest, GuildState } from "@/Types/guild";
+import type { GuildState } from "@/Types/guild";
 import { initialCommunity, openingCommunityRequests } from "./community";
 import { initialWorld } from "@/Data/world";
 
@@ -12,6 +12,7 @@ const attributes = (
   perception: number,
 ) => ({ strength, agility, vitality, intelligence, willpower, perception });
 export const createGuildPrototype = (): GuildState => ({
+  legacyScenario: true,
   guildName: "Silverbranch",
   day: 18,
   gold: 2840,
@@ -178,7 +179,7 @@ export const createGuildPrototype = (): GuildState => ({
       kind: "story",
       rank: "II",
       location: "Reruntuhan Northwatch",
-      issuer: "Dewan Kerajaan Aurel",
+      issuer: "Dewan Kerajaan Valencia",
       description:
         "Cahaya asing kembali terlihat di menara yang telah lama ditinggalkan. Cari tahu apa yang terbangun di sana.",
       briefing:
@@ -539,3 +540,106 @@ export const createGuildPrototype = (): GuildState => ({
   ],
   lastSummaryDay: null,
 });
+
+// A quiet start for the location/calendar foundation. The old scenario remains
+// available as an explicit fixture for existing saves and regression tests.
+export function createGuildStart(): GuildState {
+  const prototype = createGuildPrototype();
+  const world = initialWorld(1);
+  world.prosperity = {
+    aurelia: 90,
+    alderfall: 90,
+    willowmere: 90,
+    eldergrove: 82,
+  };
+  return {
+    ...prototype,
+    simulationMode: "foundation",
+    legacyScenario: false,
+    day: 1,
+    regionalThreat: 0,
+    community: { grainDays: 13, reserveOpened: false },
+    westernArc: {
+      phase: "resolved",
+      riverDay: null,
+      outbreakDay: null,
+      outbreakLinked: false,
+    },
+    world,
+    stories: {},
+    storyStarted: {},
+    expeditions: [],
+    lastSummaryDay: null,
+    members: prototype.members.map((member) => {
+      const ready = {
+        ...member,
+        status: "ready" as const,
+        activity: "Siap menerima penugasan",
+        health: 100,
+        fatigue: 0,
+        idleDays: 0,
+      };
+      delete ready.availableDay;
+      delete ready.injury;
+      return ready;
+    }),
+    equipment: prototype.equipment.map((item) => ({ ...item, condition: 100 })),
+    requests: [
+      {
+        id: "visit-alderfall",
+        title: "Antarkan surat ke Alderfall",
+        kind: "escort",
+        rank: "I",
+        location: "Alderfall",
+        locationId: "alderfall",
+        issuer: "Sekretariat Silverbranch",
+        description: "Antarkan surat perkenalan guild ke balai desa.",
+        briefing:
+          "Temui petugas desa, serahkan surat, lalu kembali ke Aurelia. Jalur berada dalam keadaan normal.",
+        reward: 180,
+        duration: 3,
+        workDays: 1,
+        cost: 10,
+        recommended: 0,
+        partySize: 1,
+        traits: ["Dukungan"],
+        postedDay: 1,
+        status: "open",
+        threatReduction: 0,
+      },
+      {
+        id: "visit-willowmere",
+        title: "Catat jalur menuju Willowmere",
+        kind: "exploration",
+        rank: "I",
+        location: "Willowmere",
+        locationId: "willowmere",
+        issuer: "Sekretariat Silverbranch",
+        description:
+          "Catat perjalanan melalui jembatan dan laporkan kondisi jalur.",
+        briefing:
+          "Ikuti jalur Aurelia–Jembatan Willowmere–Willowmere. Luangkan waktu untuk mencatat kondisi perjalanan sebelum kembali.",
+        reward: 180,
+        duration: 3,
+        workDays: 1,
+        cost: 10,
+        recommended: 0,
+        partySize: 1,
+        traits: ["Pengamatan"],
+        postedDay: 1,
+        status: "open",
+        threatReduction: 0,
+      },
+    ],
+    reports: [
+      {
+        id: "foundation-welcome",
+        day: 1,
+        title: "Awal musim semi di Valenwood",
+        body: "Arsip perjalanan Silverbranch dibuka. Tinjau lokasi pada peta, periksa jarak pergi–pulang, lalu jalankan penugasan perkenalan. Jalur dan permukiman berada dalam keadaan normal.",
+        type: "guild",
+        unread: true,
+      },
+    ],
+  };
+}

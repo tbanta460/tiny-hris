@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, UserRoundPlus, UsersRound } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import MemberCard from "./components/MemberCard";
@@ -22,7 +21,7 @@ export default function GuildMembersContainer() {
       member.name.toLowerCase().includes(search.toLowerCase()),
   );
   return (
-    <GuildShell section="Anggota Guild">
+    <>
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">
@@ -108,6 +107,6 @@ export default function GuildMembersContainer() {
         Anggota yang sedang belajar, dirawat, atau berekspedisi akan kembali
         tersedia setelah kegiatannya selesai.
       </p>
-    </GuildShell>
+    </>
   );
 }

@@ -1,0 +1,452 @@
+.guild-medieval {
+  background: #201b17;
+  color: #eadfcb;
+}
+.guild-medieval .g-sidebar {
+  width: 232px;
+  padding: 24px 14px 14px;
+  background: #211e1a;
+  border-color: #4d4033;
+}
+.guild-medieval .g-main {
+  margin-left: 232px;
+}
+.guild-medieval .g-brand {
+  margin: 0 10px 24px;
+  gap: 10px;
+}
+.guild-medieval .g-brand strong {
+  font-size: 23px;
+}
+.guild-medieval .g-brand small {
+  color: #a39174;
+  letter-spacing: 0.18em;
+  font-size: 8px;
+  margin-top: 3px;
+}
+.shell-progress {
+  display: block;
+  margin: 0 10px 25px;
+}
+.shell-progress > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: #ddccac;
+  font-size: 11px;
+}
+.shell-progress small {
+  color: #aa9677;
+  font-size: 10px;
+}
+.shell-progress progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  background: #4a4033;
+  color: #c09a5c;
+  accent-color: #c09a5c;
+  border-radius: 2px;
+}
+.shell-progress progress::-webkit-progress-bar {
+  background: #4a4033;
+  border-radius: 2px;
+}
+.shell-progress progress::-webkit-progress-value {
+  background: #c09a5c;
+  border-radius: 2px;
+}
+.shell-progress progress::-moz-progress-bar {
+  background: #c09a5c;
+}
+.guild-medieval .g-nav-item {
+  margin: 1px 0;
+  padding: 11px 12px;
+  font-size: 12px;
+  border-radius: 3px;
+  border: 0;
+  min-height: 44px;
+  box-shadow: none;
+}
+.guild-medieval .g-nav-item.is-active {
+  background: #3d3023;
+  color: #f2d5a3;
+  box-shadow: inset 2px 0 #c2a16c;
+}
+.guild-medieval .g-nav-item.is-active::before {
+  display: none;
+}
+.guild-medieval .g-nav-item:hover {
+  background: #342c23;
+}
+.guild-medieval .g-nav-item small {
+  background: #4e3e2b;
+  border-radius: 3px;
+  font-size: 9px;
+}
+.guild-medieval .shell-bottom {
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 0;
+}
+.shell-bottom .g-nav-item > svg {
+  max-width: 18px;
+  max-height: 18px;
+}
+.shell-bottom .g-nav-item > svg:last-child {
+  margin-left: auto;
+}
+.guild-medieval .shell-admin {
+  color: #a9987e;
+  font-size: 11px;
+}
+.shell-settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 0;
+  color: #a9987e;
+  font-size: 11px !important;
+  text-align: left;
+}
+.guild-medieval .shell-topbar {
+  height: 68px;
+  padding-inline: 28px;
+  background: #241e19;
+  border-color: #4e4032;
+  box-shadow: none;
+}
+.shell-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d1b98f;
+  font-size: 12px;
+}
+.guild-medieval .g-topbar-actions {
+  gap: 22px;
+}
+.guild-medieval .g-topbar-gold {
+  font-size: 13px;
+}
+.guild-medieval .g-notification {
+  padding-left: 0;
+  border: 0;
+}
+.shell-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid #9b7848;
+  border-radius: 3px;
+  color: #f9e5be;
+  background: #5d4328;
+  font-size: 11px !important;
+}
+.shell-next:hover {
+  background: #745231;
+}
+.guild-medieval .g-content {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 28px;
+}
+.guild-medieval .g-page-heading {
+  padding-top: 0;
+  padding-bottom: 17px;
+  margin-bottom: 22px;
+}
+.guild-medieval .g-page-heading h1 {
+  font-size: 32px;
+  text-shadow: none;
+}
+.guild-medieval .g-page-heading > div > .g-eyebrow {
+  display: none;
+}
+.guild-medieval .g-page-heading p {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.guild-medieval
+  :is(
+    .g-panel,
+    .g-stat,
+    .g-request-card,
+    .g-member-card,
+    .g-institution-card,
+    .g-application-card,
+    .g-equipment-card,
+    .g-drawer
+  ) {
+  color: #36251a;
+  box-shadow: none;
+}
+.guild-medieval :is(.g-panel, .g-drawer) .g-eyebrow {
+  color: #795a32;
+}
+.guild-medieval .g-panel p {
+  color: #66513d;
+}
+.guild-medieval .g-panel h2 {
+  color: #36251a;
+}
+.guild-medieval .c-letter {
+  color: #36251a;
+  box-shadow: none;
+}
+.guild-medieval .c-letter h1 {
+  font-size: 32px;
+}
+.guild-medieval .c-letter h2 {
+  font-size: 28px;
+}
+.guild-medieval .c-letter h3 {
+  font-size: 21px;
+}
+.shell-help p {
+  margin: 8px 0 22px;
+  font-size: 13px;
+  color: #66513d;
+}
+.shell-help hr {
+  margin: 24px 0;
+  border-color: #b49369;
+}
+.guild-location-page {
+  max-width: 900px;
+  margin-inline: auto;
+}
+.guild-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d1b98f;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.guild-location-page .c-letter {
+  padding: 25px;
+}
+.guild-location-page .c-letter-heading {
+  margin-bottom: 18px;
+}
+.guild-location-page .c-letter-heading .c-kicker {
+  color: #80633f;
+  font-size: 10px;
+}
+.guild-location-page .c-letter-heading > p:last-child {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.guild-medieval .w-journey {
+  border: 0;
+  border-top: 1px solid #b6966b;
+  background: transparent;
+  padding: 18px 0 0;
+}
+.w-journey-estimate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.w-journey-estimate strong {
+  font-size: 20px;
+  color: #51351f;
+}
+.w-journey > details {
+  font-size: 12px;
+  margin-top: 12px;
+}
+.w-journey > details > summary {
+  cursor: pointer;
+  color: #725331;
+}
+.w-journey label {
+  margin-top: 12px;
+}
+.guild-medieval .a-settlement {
+  margin-top: 18px;
+}
+.a-supply-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 12px;
+  margin: 12px 0;
+}
+.a-supply-line strong {
+  color: #4f3820;
+}
+.a-supply-line .is-shortage {
+  color: #963c2d;
+}
+.a-site-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+.a-site-summary h3 {
+  margin: 0;
+}
+.a-sites-fold summary {
+  cursor: pointer;
+  font-size: 12px;
+  padding-block: 9px;
+  color: #725331;
+}
+.a-sites-fold {
+  border-top: 1px solid #b6966b;
+}
+.a-recovery-note {
+  color: #715331;
+  font-size: 12px;
+  margin-top: 9px !important;
+}
+.location-request-list {
+  margin: 22px 0;
+}
+.location-request-list h3 {
+  margin-bottom: 9px;
+}
+.location-request-list button {
+  font-size: 12px;
+}
+.guild-page-loading {
+  display: grid;
+  gap: 14px;
+  max-width: 850px;
+}
+.guild-page-loading span {
+  display: block;
+  height: 70px;
+  background: #30281f;
+  border: 1px solid #493d2e;
+  border-radius: 3px;
+}
+.world-index-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(240px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.world-index-list {
+  border: 1px solid #564632;
+  background: #29231c;
+}
+.world-index-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid #493c2e;
+  color: #e9ddc4;
+  font-size: 12px;
+}
+.world-index-list a:last-child {
+  border-bottom: 0;
+}
+.world-index-list a:hover {
+  background: #3a2e22;
+}
+.world-index-list small {
+  color: #ae9877;
+  display: block;
+  font-size: 10px;
+  margin-top: 2px;
+}
+.guild-medieval .world-map-panel {
+  padding: 8px;
+  background: #bda675;
+}
+.world-needs-fold {
+  margin-top: 22px;
+  color: #cfb995;
+}
+.world-needs-fold > summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+.world-needs-fold > select {
+  margin-top: 15px;
+  padding: 7px;
+  color: #412b19;
+  background: #e8d5af;
+}
+@media (max-width: 780px) {
+  .guild-medieval .g-main {
+    margin-left: 0;
+  }
+  .guild-medieval .shell-topbar {
+    height: 62px;
+    padding-inline: 16px;
+  }
+  .guild-medieval .g-content {
+    padding: 22px 16px;
+  }
+  .shell-date {
+    font-size: 10px;
+    gap: 8px;
+  }
+  .guild-medieval .g-topbar-actions {
+    gap: 14px;
+  }
+  .guild-medieval .g-page-heading h1 {
+    font-size: 28px;
+  }
+  .world-index-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .guild-medieval .shell-topbar {
+    height: auto;
+    min-height: 65px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 10px;
+  }
+  .shell-date {
+    flex: 1;
+    min-width: 170px;
+  }
+  .guild-medieval .g-topbar-actions {
+    gap: 12px;
+  }
+  .shell-next {
+    padding: 5px 9px;
+    gap: 7px;
+    font-size: 10px !important;
+  }
+  .guild-medieval .g-topbar-gold {
+    font-size: 11px;
+  }
+  .guild-medieval .g-notification {
+    display: none;
+  }
+  .guild-location-page .c-letter {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .guild-medieval .g-topbar-gold > svg {
+    display: none;
+  }
+  .guild-medieval .g-topbar-actions {
+    gap: 10px;
+  }
+}

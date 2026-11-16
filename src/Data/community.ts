@@ -15,6 +15,10 @@ export function requestPriority(
   state: CommunityView,
 ): CommunityPriority | null {
   if (request.kind === "story") return null;
+  if (request.eventPriority)
+    return { low: 1, medium: 2, high: 3 }[
+      request.eventPriority
+    ] as CommunityPriority;
   if (
     [
       "alderfall-fields",

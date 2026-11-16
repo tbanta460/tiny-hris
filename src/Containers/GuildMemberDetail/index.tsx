@@ -2,7 +2,6 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, UsersRound } from "lucide-react";
-import GuildShell from "@/Components/GuildShell";
 import { EmptyState } from "@/Components/GuildUI";
 import GuildServiceDrawer from "@/Components/GuildServiceDrawer";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -23,7 +22,7 @@ export default function GuildMemberDetailContainer({
   const [service, setService] = useState<string | null>(null);
   const close = useCallback(() => setService(null), []);
   return (
-    <GuildShell section="Profil Petualang">
+    <>
       <header className="g-page-heading">
         <div>
           <Link className="g-text-link" href="/adventurers">
@@ -93,6 +92,6 @@ export default function GuildMemberDetailContainer({
           onClose={close}
         />
       ) : null}
-    </GuildShell>
+    </>
   );
 }

@@ -10,6 +10,14 @@ export function StoryPanel({ id }: { id: StoryId }) {
   const progress = state.stories[id];
   const chapters = state.reports.filter((entry) => entry.storyId === id);
   const current = chapters[0];
+  if (state.eventSystem)
+    return (
+      <section className="g-panel">
+        <p>
+          Cerita demo dinonaktifkan selama pengujian event serangan monster.
+        </p>
+      </section>
+    );
   return (
     <section className="c-letter g-story-reader" aria-label={definition.kind}>
       <div className="c-letter-heading">
@@ -83,6 +91,8 @@ export function StoryPanel({ id }: { id: StoryId }) {
 }
 
 export default function StoryShelf() {
+  const eventSystem = useGuildPrototypeStore((state) => state.eventSystem);
+  if (eventSystem) return null;
   return (
     <div className="g-story-shelf">
       <StoryPanel id="main" />
