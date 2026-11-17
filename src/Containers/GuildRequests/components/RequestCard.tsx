@@ -10,6 +10,7 @@ import {
 import { Badge, Button, Gold } from "@/Components/GuildUI";
 import { formatGold, KIND_LABELS } from "@/Data/guildPrototype";
 import type { GuildRequest } from "@/Types/guild";
+import { requiredLeaderRank } from "@/Data/memberProgression";
 import { priorityLabel, requestPriority } from "@/Data/community";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 
@@ -54,7 +55,9 @@ export default function RequestCard({
               ? "Selesai"
               : request.status === "expired"
                 ? "Ditutup"
-                : `Rank ${request.rank}`}
+                : requiredLeaderRank(request)
+                  ? `Rank ${request.rank}`
+                  : "Bantuan wilayah"}
         </Badge>
       </div>
       <div className="g-request-card-main">

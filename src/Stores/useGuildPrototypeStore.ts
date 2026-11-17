@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import type { MissionStance } from "@/Types/mission";
-import type { GuildNotice, GuildState } from "@/Types/guild";
+import type { GuildNotice, GuildState, TrainingSelection } from "@/Types/guild";
 import type { GuildCommand } from "@/server/guild/commands";
 import type { StoryId } from "@/Types/guild";
 import { initialWorld } from "@/Data/world";
@@ -24,7 +24,13 @@ type GuildClient = GuildState & {
     stance?: MissionStance,
   ) => Action;
   recruit: (id: string) => Action;
-  schedule: (memberId: string, institutionId: string) => Action;
+  schedule: (
+    memberId: string,
+    institutionId: string,
+    training?: TrainingSelection,
+  ) => Action;
+  buyEquipment: (equipmentId: string, memberId: string) => Action;
+  claimLoot: (lootId: string, equipmentId: string, memberId: string) => Action;
   rest: (id: string) => Action;
   examine: (id: string) => Action;
   equip: (equipmentId: string, memberId?: string) => Action;
@@ -144,7 +150,14 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     dispatch: (id, members, stance = "safe") =>
       send(["dispatch", id, members, stance]),
     recruit: (id) => send(["recruit", id]),
-    schedule: (member, institution) => send(["schedule", member, institution]),
+    schedule: (member, institution, training) =>
+      send(
+        training
+          ? ["schedule", member, institution, training]
+          : ["schedule", member, institution],
+      ),
+    buyEquipment: (item, member) => send(["buyEquipment", item, member]),
+    claimLoot: (loot, item, member) => send(["claimLoot", loot, item, member]),
     rest: (id) => send(["rest", id]),
     examine: (id) => send(["examine", id]),
     equip: (id, member) => send(["equip", id, member ?? null]),

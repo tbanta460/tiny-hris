@@ -1,3 +1,10 @@
+import {
+  effectiveAttributes,
+  wornEquipment,
+  equipmentEffects,
+} from "./equipment";
+import { techniqueStats } from "./memberSkills";
+import { teamCertified } from "./memberProgression";
 import type {
   Adventurer,
   AdventurerJob,
@@ -6,7 +13,6 @@ import type {
 } from "@/Types/guild";
 import type {
   CombatCapabilities,
-  EquipmentCombat,
   MissionAssessment,
   MissionPlan,
   MissionRecommendation,
@@ -43,33 +49,17 @@ const kits: Record<AdventurerJob, CombatCapabilities> = {
   Mage: { physicalRange: 2, magicRange: 20, groundingRange: 0, healing: 0 },
   Priest: { physicalRange: 2, magicRange: 12, groundingRange: 0, healing: 1 },
 };
-// Structured effects for existing gear; descriptive bonus strings are not parsed.
-export const equipmentCombat: Record<string, EquipmentCombat> = {
-  bow: { stats: { attack: 8 }, capabilities: { physicalRange: 40 } },
-  sword: { stats: { attack: 6 } },
-  shield: { stats: { defense: 10 } },
-  robe: { stats: { resistance: 9 } },
-  staff: { stats: { magic: 7 }, capabilities: { magicRange: 20 } },
-  armor: { stats: { defense: 5 } },
-  blade: { stats: { attack: 3 } },
-};
-
 export function memberBattleProfile(
   member: Adventurer,
   equipment: GuildEquipment[] = [],
 ) {
-  const stats = { ...adventurerBattleStats(member) };
+  const attributes = effectiveAttributes(member, equipment);
+  const stats = { ...adventurerBattleStats({ ...member, attributes }) };
+  for (const [key, value] of Object.entries(techniqueStats(member)))
+    stats[key as keyof typeof stats] += value;
   const capabilities = { ...kits[member.job], ...member.combat };
-  for (const item of equipment) {
-    if (
-      item.lost ||
-      item.holderId !== member.id ||
-      item.condition <= 0 ||
-      (item.job && item.job !== member.job)
-    )
-      continue;
-    const effects = item.combat ?? equipmentCombat[item.id];
-    if (!effects) continue;
+  for (const item of wornEquipment(member, equipment)) {
+    const effects = equipmentEffects(item);
     for (const key of Object.keys(
       effects.stats ?? {},
     ) as (keyof typeof stats)[])
@@ -91,41 +81,23 @@ export function memberBattleProfile(
   stats.speed = Math.round(
     stats.speed * Math.max(0.4, 1 - member.fatigue / 180),
   );
-  return { stats, capabilities };
+  return { stats, capabilities, attributes };
 }
 
 function recommendations(request: GuildRequest): MissionRecommendation[] {
   const monster = request.encounter && monsterById(request.encounter.monsterId);
   const medical = !!request.epidemicAction;
-  const rank = monster
-    ? Math.min(
-        5,
-        Math.max(
-          1,
-          Math.ceil(
-            ((monster.stats.attack +
-              monster.stats.magic +
-              monster.stats.hp / 3 +
-              monster.stats.defense / 2) *
-              Math.sqrt(request.encounter!.count)) /
-              140,
-          ),
-        ),
-      )
-    : request.eventPriority === "high"
-      ? 2
-      : 1;
   if (!monster) {
     if (request.epidemicAction === "purify")
       return [
         {
           job: "Priest",
-          rank,
+
           reason: "Perlindungan paparan dan dukungan petugas kesehatan",
         },
         {
           job: "Mage",
-          rank,
+
           reason: "Kemampuan arkanum untuk membantu pemurnian",
         },
       ];
@@ -133,19 +105,19 @@ function recommendations(request: GuildRequest): MissionRecommendation[] {
       return [
         {
           job: "Priest",
-          rank,
+
           reason: "Penanganan bahan obat dan perlindungan paparan",
         },
         {
           job: "Archer",
-          rank: 1,
+
           reason: "Pengamatan dan pencarian bahan di lapangan",
         },
       ];
     return [
       {
         job: request.kind === "escort" ? "Warrior" : "Archer",
-        rank,
+
         reason:
           request.kind === "escort"
             ? "Melindungi rombongan"
@@ -155,7 +127,7 @@ function recommendations(request: GuildRequest): MissionRecommendation[] {
         ? [
             {
               job: "Archer" as const,
-              rank: 1,
+
               reason: "Mengawasi jalur perjalanan",
             },
           ]
@@ -167,7 +139,7 @@ function recommendations(request: GuildRequest): MissionRecommendation[] {
   if (target.movement === "flying" || target.distance > 20)
     result.push({
       job: "Archer",
-      rank,
+
       reason: `Menjangkau target hingga ${target.distance} m`,
     });
   if (
@@ -176,7 +148,7 @@ function recommendations(request: GuildRequest): MissionRecommendation[] {
   )
     result.push({
       job: "Mage",
-      rank,
+
       reason:
         monster.stats.defense > monster.stats.resistance * 1.5
           ? "Menembus pertahanan fisik dengan sihir"
@@ -185,12 +157,12 @@ function recommendations(request: GuildRequest): MissionRecommendation[] {
   if (result.length < 2)
     result.push({
       job: "Warrior",
-      rank,
+
       reason: "Menahan serangan dan melindungi anggota yang rapuh",
     });
   result.push({
     job: "Priest",
-    rank: Math.max(1, rank - 1),
+
     reason: "Pemulihan dan stabilisasi anggota kritis",
   });
   return result;
@@ -250,7 +222,8 @@ export function assessMission(
     }));
     const success =
       available.length >= request.partySize &&
-      teamReadiness(available, request) + roleSupport >= request.recommended;
+      teamReadiness(available, request, equipment) + roleSupport >=
+        request.recommended;
     return {
       version: 1,
       stance,
@@ -359,8 +332,7 @@ export function assessMission(
       .reduce(
         (sum, i) =>
           sum +
-          (profiles[i].stats.magic * 0.18 + profiles[i].member.rank * 2) *
-            profiles[i].capabilities.healing,
+          profiles[i].stats.magic * 0.18 * profiles[i].capabilities.healing,
         0,
       );
     if (heal > 0) {
@@ -470,6 +442,7 @@ export function recommendTeam(
   let best: string[] = [];
   let bestScore = -Infinity;
   const evaluate = (team: Adventurer[]) => {
+    if (!teamCertified(team, request)) return;
     const result = assessMission(team, request, equipment, stance);
     const score =
       (result.canComplete ? 1000 : 0) +

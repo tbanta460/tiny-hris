@@ -9,7 +9,10 @@ menambah kemampuan menjangkau target terbang. Stat tinggi tidak menambah jangkau
 Simulasi mempertimbangkan HP, Attack/Defense, Magic/Resistance, Speed, tekanan skill,
 jumlah monster, kondisi, pelindung, penyembuh, dan serangan area. Hanya anggota
 yang dapat menjangkau target menyumbang serangan. Tim dapat bertahan tetapi gagal
-menuntaskan pembasmian. Rekomendasi job/rank adalah panduan, bukan syarat kemenangan.
+menuntaskan pembasmian. Rekomendasi job/kemampuan adalah panduan, bukan syarat kemenangan.
+Rank hanya sertifikasi pekerjaan biasa: tim membutuhkan setidaknya satu pemimpin
+dengan rank yang dipersyaratkan. Tugas event tidak dikunci rank. Rank tidak memberi
+bonus Attack atau penyembuhan; keduanya dihitung dari kemampuan nyata anggota.
 
 Mode fondasi menyimpan snapshot rencana saat berangkat; client hanya mengirim ID
 anggota dan sikap safe/balanced/determined. Risiko ditampilkan sebelum dispatch.

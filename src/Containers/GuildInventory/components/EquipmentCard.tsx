@@ -1,16 +1,30 @@
 "use client";
+import { useState } from "react";
 import { Sword, Shield, Shirt, WandSparkles } from "lucide-react";
-import { Badge, Meter } from "@/Components/GuildUI";
+import { Badge, Button, Meter } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import {
+  equipmentOwner,
+  equipmentPrice,
+  equipmentSummary,
+} from "@/Data/equipment";
+import { formatGold } from "@/Data/guildPrototype";
 import type { GuildEquipment } from "@/Types/guild";
 
 export default function EquipmentCard({
   equipment,
+  personal = false,
 }: {
   equipment: GuildEquipment;
+  personal?: boolean;
 }) {
-  const { members, equip } = useGuildPrototypeStore();
-  const holder = members.find((member) => member.id === equipment.holderId);
+  const { members, equip, buyEquipment, busy } = useGuildPrototypeStore();
+  const [buyerId, setBuyerId] = useState("");
+  const owner = members.find(
+    (member) => member.id === equipmentOwner(equipment),
+  );
+  const buyer = members.find((member) => member.id === buyerId);
+  const price = equipmentPrice(equipment);
   const Icon =
     equipment.type === "Perisai"
       ? Shield
@@ -20,30 +34,31 @@ export default function EquipmentCard({
           ? WandSparkles
           : Sword;
   return (
-    <article className="g-equipment-card">
+    <article className="g-equipment-card member-item-card">
       <div>
         <span className="g-equipment-symbol">
-          <Icon size={32} strokeWidth={1} />
+          <Icon size={28} strokeWidth={1} />
         </span>
         <Badge
-          tone={
-            equipment.rarity === "Langka"
-              ? "violet"
-              : equipment.rarity === "Unggul"
-                ? "gold"
-                : "neutral"
-          }
+          tone={equipment.lost ? "rust" : equipment.holderId ? "green" : "gold"}
         >
-          {equipment.rarity}
+          {equipment.lost
+            ? "Hilang"
+            : equipment.holderId
+              ? "Dipakai"
+              : owner
+                ? "Disimpan"
+                : "Stok guild"}
         </Badge>
       </div>
       <h3>{equipment.name}</h3>
       <p>
-        {equipment.type} · {equipment.bonus}
-        {equipment.lost ? " · Hilang dalam penugasan" : ""}
+        {equipment.type} · {equipment.rarity}
+        {equipment.job ? ` · ${equipment.job}` : ""}
       </p>
+      <p className="member-item-bonus">{equipmentSummary(equipment)}</p>
       <div className="g-equipment-condition">
-        <span>Kondisi perlengkapan</span>
+        <span>Kondisi</span>
         <span>{equipment.condition}%</span>
       </div>
       <Meter
@@ -51,36 +66,78 @@ export default function EquipmentCard({
         tone={equipment.condition >= 75 ? "green" : "gold"}
         label={`Kondisi ${equipment.name}`}
       />
-      <select
-        className="g-select"
-        aria-label={`Pemegang ${equipment.name}`}
-        value={equipment.holderId ?? ""}
-        disabled={equipment.lost || holder?.status === "expedition"}
-        onChange={(event) =>
-          equip(equipment.id, event.target.value || undefined)
-        }
-      >
-        <option value="">Tersedia di gudang</option>
-        {members
-          .filter(
-            (member) =>
-              !equipment.job ||
-              member.job === equipment.job ||
-              member.id === equipment.holderId,
-          )
-          .map((member) => (
-            <option
-              key={member.id}
-              value={member.id}
-              disabled={!["ready", "rest"].includes(member.status)}
+      {owner ? (
+        personal ? (
+          <Button
+            variant="secondary"
+            disabled={
+              busy ||
+              equipment.lost ||
+              (!equipment.holderId && equipment.condition <= 0) ||
+              !["ready", "rest"].includes(owner.status) ||
+              !!(
+                !equipment.holderId &&
+                equipment.job &&
+                owner.job !== equipment.job
+              )
+            }
+            onClick={() =>
+              equip(equipment.id, equipment.holderId ? undefined : owner.id)
+            }
+          >
+            {equipment.holderId ? "Simpan di inventori" : "Pakai perlengkapan"}
+          </Button>
+        ) : (
+          <p>Milik {owner.name}</p>
+        )
+      ) : (
+        <>
+          <strong>Harga {formatGold(price)} G</strong>
+          <label className="member-shop-label">
+            Pembeli
+            <select
+              className="g-select"
+              value={buyerId}
+              onChange={(event) => setBuyerId(event.target.value)}
+              aria-label={`Pembeli ${equipment.name}`}
             >
-              {member.name}
-              {!["ready", "rest"].includes(member.status)
-                ? " · Tidak di guild"
-                : ""}
-            </option>
-          ))}
-      </select>
+              <option value="">Pilih anggota…</option>
+              {members
+                .filter(
+                  (member) =>
+                    member.status !== "dead" &&
+                    (!equipment.job || member.job === equipment.job),
+                )
+                .map((member) => (
+                  <option
+                    key={member.id}
+                    value={member.id}
+                    disabled={!["ready", "rest"].includes(member.status)}
+                  >
+                    {member.name} · {formatGold(member.gold ?? 0)} G
+                  </option>
+                ))}
+            </select>
+          </label>
+          <Button
+            variant="secondary"
+            disabled={
+              busy ||
+              equipment.lost ||
+              equipment.condition <= 0 ||
+              !buyer ||
+              !["ready", "rest"].includes(buyer.status) ||
+              (buyer.gold ?? 0) < price
+            }
+            onClick={() => buyEquipment(equipment.id, buyerId)}
+          >
+            Beli · {formatGold(price)} G
+          </Button>
+          {buyer && (buyer.gold ?? 0) < price ? (
+            <p role="status">Uang pribadi belum mencukupi.</p>
+          ) : null}
+        </>
+      )}
     </article>
   );
 }

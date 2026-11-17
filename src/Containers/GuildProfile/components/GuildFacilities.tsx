@@ -56,8 +56,8 @@ export default function GuildFacilities() {
           <Backpack size={24} strokeWidth={1.3} />
           <h3>Gudang perlengkapan</h3>
           <p>
-            Semua aset guild dicatat dan dipinjamkan kepada anggota.
-            Perlengkapan dapat dipelihara bersama Bengkel Ironroot.
+            Stok guild tersedia untuk dibeli anggota. Peralatan yang sudah
+            dibeli tersimpan di inventori pribadi pemiliknya.
           </p>
           <span className="g-section-note">Fasilitas dasar · tersedia</span>
         </article>

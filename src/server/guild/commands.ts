@@ -1,3 +1,5 @@
+import { validTraining } from "@/Data/education";
+import type { TrainingSelection } from "@/Types/guild";
 import type { MissionStance } from "@/Types/mission";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
@@ -11,7 +13,9 @@ export type GuildCommand =
   | ["adminSetSchedule", boolean]
   | ["requestRelief", AttackRegion]
   | ["dispatch", string, string[], MissionStance?]
-  | ["schedule", string, string]
+  | ["schedule", string, string, TrainingSelection?]
+  | ["buyEquipment", string, string]
+  | ["claimLoot", string, string, string]
   | ["equip", string, string | null]
   | [
       (
@@ -87,7 +91,18 @@ function isCommand(input: unknown): input is GuildCommand {
         second.every(isId)
       );
     case "schedule":
+      return (
+        (input.length === 3 ||
+          (input.length === 4 && validTraining(input[3]))) &&
+        isId(first) &&
+        isId(second)
+      );
+    case "buyEquipment":
       return input.length === 3 && isId(first) && isId(second);
+    case "claimLoot":
+      return (
+        input.length === 4 && isId(first) && isId(second) && isId(input[3])
+      );
     case "equip":
       return (
         input.length === 3 && isId(first) && (second === null || isId(second))

@@ -46,8 +46,7 @@ export default function InstitutionCard({
               : `${institution.capacity - occupied} tempat tersedia`}
           </span>
           <span>
-            {institution.type === "forge" ? "70" : institution.price} G /
-            layanan
+            {institution.type === "academy" ? "Program 2–7 hari" : `${institution.type === "forge" ? 70 : institution.price} G / layanan`}
           </span>
         </div>
         <Button variant="secondary" onClick={() => onSelect(institution.id)}>

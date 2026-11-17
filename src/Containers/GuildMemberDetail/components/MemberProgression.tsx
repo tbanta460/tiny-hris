@@ -1,9 +1,14 @@
 "use client";
-import { GraduationCap, Award, ArrowRight, Check } from "lucide-react";
-import { roman } from "@/Data/guildPrototype";
+import { GraduationCap, Award } from "lucide-react";
+import { ATTRIBUTE_LABELS, roman } from "@/Data/guildPrototype";
+import {
+  examReadiness,
+  levelRequirement,
+  rankProgress,
+} from "@/Data/memberProgression";
 import { Badge, Button, Meter, Panel } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
-import type { Adventurer } from "@/Types/guild";
+import type { Adventurer, Attribute } from "@/Types/guild";
 
 export default function MemberProgression({
   member,
@@ -12,84 +17,100 @@ export default function MemberProgression({
   member: Adventurer;
   onService: (id: string) => void;
 }) {
-  const { examine, gold } = useGuildPrototypeStore();
+  const { examine, gold, busy } = useGuildPrototypeStore();
+  const exam = examReadiness(member);
+  const progress = rankProgress(member);
   return (
     <div className="g-stack">
+      <Panel title={`Level ${member.level}`} eyebrow="PENGALAMAN ANGGOTA">
+        <div className="g-training-progress">
+          <div>
+            <span>Menuju level berikutnya</span>
+            <strong>
+              {member.levelXp ?? 0}/{levelRequirement(member.level)} EXP
+            </strong>
+          </div>
+          <Meter
+            value={
+              ((member.levelXp ?? 0) / levelRequirement(member.level)) * 100
+            }
+            label="Pengalaman level"
+          />
+        </div>
+      </Panel>
       <Panel
-        title={`${member.job} ${roman(member.rank)} → ${roman(Math.min(5, member.rank + 1))}`}
-        eyebrow="JALUR KOMPETENSI"
+        title={
+          member.rank >= 5
+            ? `${member.job} V · Rank tertinggi`
+            : `${member.job} ${roman(member.rank)} → ${roman(member.rank + 1)}`
+        }
+        eyebrow="SERTIFIKASI PEKERJAAN"
       >
         <div className="g-training-progress">
           <div>
-            <span>Penguasaan rank saat ini</span>
-            <strong>{member.xp}/100</strong>
+            <span>Progres sertifikasi</span>
+            <strong>{progress}/100</strong>
           </div>
-          <Meter value={member.xp} label="Penguasaan job" />
+          <Meter value={progress} label="Progres sertifikasi" />
           <p>
-            Pengalaman ekspedisi dan pendidikan meningkatkan penguasaan. Setelah
-            mencapai 100%, anggota yang siap bertugas dapat mengikuti ujian
-            kompetensi untuk naik rank.
+            Penugasan memberi pengalaman lapangan. Pendidikan menyumbang
+            maksimal 30 poin per rank.
           </p>
-          <ul className="g-services">
-            <li>
-              <Check size={13} />
-              Job {member.job} · Rank {roman(member.rank)}
-            </li>
-            <li>
-              <Award size={13} />
-              Penguasaan {member.xp >= 100 ? "terpenuhi" : "masih berkembang"}
-            </li>
-            <li>
-              <GraduationCap size={13} />
-              Biaya ujian 180 G
-            </li>
-          </ul>
+          <details className="c-fold">
+            <summary>Persyaratan ujian</summary>
+            <ul>
+              <li>Progres sertifikasi: {progress}/100</li>
+              <li>Pengalaman lapangan: {exam.field}/70</li>
+              <li>
+                Kemampuan bidang {member.job}: {exam.score}/{exam.required}
+              </li>
+              <li>Sehat, siap bertugas, dan stamina minimal 40.</li>
+              <li>Biaya ujian: 180 G</li>
+            </ul>
+          </details>
           <Button
-            disabled={
-              member.xp < 100 ||
-              member.status !== "ready" ||
-              gold < 180 ||
-              member.rank >= 5
-            }
+            disabled={busy || !exam.eligible || gold < 180}
             onClick={() => examine(member.id)}
           >
             <Award size={15} />
-            Ikuti ujian kompetensi
-            <ArrowRight size={13} />
+            Ikuti ujian · 180 G
           </Button>
         </div>
       </Panel>
-      <Panel title="Belajar bersama mentor" eyebrow="PENDIDIKAN DI AKADEMI">
+      <Panel title="Latih kemampuan pilihan" eyebrow="PENDIDIKAN DI AKADEMI">
         <div className="g-bio">
-          <p>
-            Akademi Solmere membantu anggota memperdalam kemampuan job dan
-            mempersiapkan ujian. Selama pendidikan, anggota tidak tersedia untuk
-            penugasan.
-          </p>
-          <div className="g-detail-info">
-            <div>
-              <span>Program awal</span>
-              <strong>Pelatihan job & arkanum</strong>
-            </div>
-            <div>
-              <span>Durasi & biaya</span>
-              <strong>3 hari · 160 G</strong>
-            </div>
-          </div>
           {member.status === "academy" ? (
-            <Badge tone="violet">
-              Sedang belajar · kembali hari {member.availableDay}
-            </Badge>
+            <>
+              <Badge tone="violet">Kembali hari {member.availableDay}</Badge>
+              <ul className="member-training-result">
+                {Object.entries(member.training?.gains ?? {}).map(
+                  ([key, value]) => (
+                    <li key={key}>
+                      {ATTRIBUTE_LABELS[key as Attribute]} +{value}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </>
           ) : (
-            <Button
-              disabled={
-                !["ready", "rest"].includes(member.status) || !!member.injury
-              }
-              onClick={() => onService("solmere")}
-            >
-              <GraduationCap size={15} />
-              Tinjau program pendidikan
-            </Button>
+            <>
+              <p>
+                Pilih hingga tiga kemampuan dasar. Tinjau hasil, durasi, dan
+                biaya sebelum mendaftar.
+              </p>
+              <Button
+                disabled={
+                  busy ||
+                  !["ready", "rest"].includes(member.status) ||
+                  member.health < 70 ||
+                  !!member.injury
+                }
+                onClick={() => onService("solmere")}
+              >
+                <GraduationCap size={15} />
+                Pilih latihan
+              </Button>
+            </>
           )}
         </div>
       </Panel>

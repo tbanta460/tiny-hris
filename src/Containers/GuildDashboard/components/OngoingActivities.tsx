@@ -77,14 +77,23 @@ export default function OngoingActivities() {
             <p>{member.activity}</p>
             <Meter
               value={Math.max(
-                10,
-                ((3 - ((member.availableDay ?? day) - day)) / 3) * 100,
+                0,
+                Math.min(
+                  100,
+                  ((day - (member.training?.startedDay ?? day)) /
+                    Math.max(
+                      1,
+                      (member.availableDay ?? day) -
+                        (member.training?.startedDay ?? day),
+                    )) *
+                    100,
+                ),
               )}
               tone="violet"
               label={`Progress pendidikan ${member.name}`}
             />
             <div className="g-activity-caption">
-              <span>Penilaian mentor menunggu</span>
+              <span>Latihan berlangsung</span>
               <span>{(member.availableDay ?? day) - day} hari lagi</span>
             </div>
           </div>

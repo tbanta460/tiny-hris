@@ -8,7 +8,10 @@ import {
   stanceDescriptions,
   stanceLabels,
 } from "@/Data/mission";
+import { ATTRIBUTE_LABELS, taskProfile } from "@/Data/guildPrototype";
+import { requiredLeaderRank } from "@/Data/memberProgression";
 import { roman } from "@/Data/guildPrototype";
+import type { Attribute } from "@/Types/guild";
 import "./mission.css";
 
 export default function MissionAdvice({
@@ -36,10 +39,24 @@ export default function MissionAdvice({
       aria-label="Rekomendasi dan risiko penugasan"
     >
       <h3>Rekomendasi tim</h3>
+      {requiredLeaderRank(request) > 0 ? (
+        <p className="mission-stance-note">
+          Pemimpin tim minimal rank {roman(requiredLeaderRank(request))}.
+        </p>
+      ) : null}
+      {!request.encounter ? (
+        <p className="mission-stance-note">
+          Mengutamakan{" "}
+          {Object.keys(taskProfile(request).weights)
+            .map((key) => ATTRIBUTE_LABELS[key as Attribute])
+            .join(", ")}
+          .
+        </p>
+      ) : null}
       <p className="mission-roles">
         {suggestions.map((item, index) => (
           <span key={`${item.job}-${index}`} title={item.reason}>
-            {item.job} {roman(item.rank)}
+            {item.job}
           </span>
         ))}
       </p>
@@ -48,10 +65,7 @@ export default function MissionAdvice({
         <ul>
           {suggestions.map((item, index) => (
             <li key={index}>
-              <strong>
-                {item.job} {roman(item.rank)}:
-              </strong>{" "}
-              {item.reason}
+              <strong>{item.job}:</strong> {item.reason}
             </li>
           ))}
         </ul>

@@ -1,4 +1,12 @@
-import type { Adventurer, GuildRequest, GuildState } from "@/Types/guild";
+import { effectiveAttributes } from "./equipment";
+import { techniqueTaskBonus, type TaskSpecialty } from "./memberSkills";
+import type {
+  Adventurer,
+  Attribute,
+  GuildEquipment,
+  GuildRequest,
+  GuildState,
+} from "@/Types/guild";
 import { encounterAdvantage } from "@/Data/monsters";
 
 export const JOB_LABELS = {
@@ -41,21 +49,85 @@ export const canDeploy = (member: Adventurer) =>
   member.health >= 70 &&
   !member.injury &&
   !member.death;
-export function teamReadiness(members: Adventurer[], request: GuildRequest) {
+export function taskProfile(request: GuildRequest): {
+  label: string;
+  specialty: TaskSpecialty;
+  weights: Partial<Record<Attribute, number>>;
+} {
+  if (request.epidemicAction === "purify")
+    return {
+      label: "Pemurnian",
+      specialty: "purification",
+      weights: { intelligence: 0.55, willpower: 0.45 },
+    };
+  if (request.epidemicAction === "care")
+    return {
+      label: "Perawatan",
+      specialty: "healing",
+      weights: { intelligence: 0.45, willpower: 0.4, perception: 0.15 },
+    };
+  if (request.epidemicAction === "investigate")
+    return {
+      label: "Penyelidikan",
+      specialty: "scouting",
+      weights: { perception: 0.55, intelligence: 0.45 },
+    };
+  if (
+    request.epidemicAction === "cleanup" ||
+    request.epidemicAction === "water"
+  )
+    return {
+      label: "Kerja lapangan",
+      specialty: "labor",
+      weights: { vitality: 0.45, strength: 0.35, willpower: 0.2 },
+    };
+  if (request.kind === "escort")
+    return {
+      label: "Pengawalan",
+      specialty: "escort",
+      weights: {
+        perception: 0.35,
+        vitality: 0.3,
+        strength: 0.2,
+        agility: 0.15,
+      },
+    };
+  if (request.kind === "gathering")
+    return {
+      label: "Pengumpulan",
+      specialty: "scouting",
+      weights: { perception: 0.5, intelligence: 0.3, agility: 0.2 },
+    };
+  if (request.kind === "exploration")
+    return {
+      label: "Penjelajahan",
+      specialty: "scouting",
+      weights: { perception: 0.5, agility: 0.3, intelligence: 0.2 },
+    };
+  return {
+    label: "Pertempuran",
+    specialty: "escort",
+    weights: { strength: 0.3, agility: 0.2, vitality: 0.3, perception: 0.2 },
+  };
+}
+export function teamReadiness(
+  members: Adventurer[],
+  request: GuildRequest,
+  equipment: GuildEquipment[] = [],
+) {
   if (!members.length) return 0;
   const score =
     members.reduce((total, member) => {
-      const core =
-        member.job === "Warrior"
-          ? member.attributes.strength
-          : member.job === "Archer"
-            ? member.attributes.agility
-            : member.job === "Mage"
-              ? member.attributes.intelligence
-              : member.attributes.willpower;
+      const task = taskProfile(request);
+      const attributes = effectiveAttributes(member, equipment);
+      const core = Object.entries(task.weights).reduce(
+        (sum, [key, weight]) => sum + attributes[key as Attribute] * weight,
+        0,
+      );
       return (
         total +
         core * 0.45 +
+        techniqueTaskBonus(member, task.specialty) +
         member.health * 0.2 +
         member.mood * 0.2 +
         (100 - member.fatigue) * 0.15

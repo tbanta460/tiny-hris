@@ -1,5 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
+import { requiredLeaderRank, teamCertified } from "@/Data/memberProgression";
+import { equipmentTemplates } from "@/Data/equipment";
 import { memberStamina } from "@/Data/memberCondition";
 import type { MissionStance } from "@/Types/mission";
 import MissionAdvice from "./MissionAdvice";
@@ -54,7 +56,7 @@ export default function DispatchDrawer({
     <Drawer
       wide
       title={request.title}
-      eyebrow={`${KIND_LABELS[request.kind].toUpperCase()} · PERMINTAAN RANK ${request.rank}`}
+      eyebrow={`${KIND_LABELS[request.kind].toUpperCase()}${requiredLeaderRank(request) ? ` · RANK ${request.rank}` : " · BANTUAN WILAYAH"}`}
       onClose={close}
     >
       <div
@@ -137,6 +139,22 @@ export default function DispatchDrawer({
           </strong>
         </div>
       </div>
+      <p className="g-section-note member-reward-note">
+        30% imbalan dibagi rata kepada anggota yang kembali; sisanya masuk kas
+        guild.
+      </p>
+      {request.equipmentRewards?.length ? (
+        <p className="member-reward-note">
+          Hadiah peralatan:{" "}
+          {request.equipmentRewards
+            .map(
+              (entry) =>
+                equipmentTemplates[entry.templateId]?.name ?? entry.templateId,
+            )
+            .join(", ")}
+          .
+        </p>
+      ) : null}
       {request.status === "open" && !storyReady ? (
         <div className="g-callout">
           <Info size={18} />
@@ -232,6 +250,7 @@ export default function DispatchDrawer({
               disabled={
                 state.busy ||
                 selected.length < request.partySize ||
+                !teamCertified(members, request) ||
                 state.gold < request.cost
               }
               onClick={async () => {

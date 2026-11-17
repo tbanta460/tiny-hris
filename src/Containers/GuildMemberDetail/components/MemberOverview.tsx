@@ -1,5 +1,6 @@
 "use client";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { memberTechniques } from "@/Data/memberSkills";
 import { memberBattleProfile } from "@/Data/mission";
 import { Sparkles } from "lucide-react";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
@@ -23,9 +24,9 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
             ))}
           </dl>
           <p>
-            Dihitung dari atribut, job, level, kondisi, dan perlengkapan yang
-            dibawa. Jangkauan fisik {profile.capabilities.physicalRange} m ·
-            sihir {profile.capabilities.magicRange} m.
+            Dihitung dari atribut, job, level, teknik, kondisi, dan perlengkapan
+            yang dipakai. Jangkauan fisik {profile.capabilities.physicalRange} m
+            · sihir {profile.capabilities.magicRange} m.
           </p>
         </div>
       </Panel>
@@ -45,9 +46,15 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
           {(Object.keys(member.attributes) as Attribute[]).map((key) => (
             <div className="g-attribute" key={key}>
               <span>{ATTRIBUTE_LABELS[key]}</span>
-              <strong>{member.attributes[key]}</strong>
+              <strong>{profile.attributes[key]}</strong>
+              {profile.attributes[key] !== member.attributes[key] ? (
+                <small>
+                  Dasar {member.attributes[key]} · peralatan +
+                  {profile.attributes[key] - member.attributes[key]}
+                </small>
+              ) : null}
               <Meter
-                value={member.attributes[key]}
+                value={profile.attributes[key]}
                 label={ATTRIBUTE_LABELS[key]}
               />
             </div>
@@ -56,7 +63,7 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
       </Panel>
       <Panel title="Teknik yang dikuasai">
         <div className="g-skill-list">
-          {member.skills.map((skill, index) => (
+          {member.skills.map((skill) => (
             <article className="g-skill" key={skill}>
               <span>
                 <Sparkles size={17} />
@@ -64,12 +71,13 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
               <div>
                 <h3>{skill}</h3>
                 <p>
-                  {index === 0
-                    ? "Teknik inti job · Penguasaan lapangan"
-                    : "Teknik pendukung · Membantu kesiapan tim"}
+                  {memberTechniques[skill]?.description ??
+                    "Teknik ini belum memiliki efek tambahan."}
                 </p>
               </div>
-              <Badge tone="green">Dikuasai</Badge>
+              <Badge tone={memberTechniques[skill] ? "green" : "neutral"}>
+                {memberTechniques[skill] ? "Aktif" : "Catatan"}
+              </Badge>
             </article>
           ))}
         </div>

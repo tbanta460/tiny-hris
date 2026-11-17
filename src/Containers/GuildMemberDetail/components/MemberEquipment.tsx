@@ -1,43 +1,36 @@
 "use client";
-import { Backpack, ShieldCheck } from "lucide-react";
+import { Backpack } from "lucide-react";
 import Link from "next/link";
-import { Badge, EmptyState, Meter, Panel } from "@/Components/GuildUI";
+import { EmptyState, Panel } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { equipmentOwner } from "@/Data/equipment";
+import { formatGold } from "@/Data/guildPrototype";
+import EquipmentCard from "@/Containers/GuildInventory/components/EquipmentCard";
 
 export default function MemberEquipment({ memberId }: { memberId: string }) {
-  const all = useGuildPrototypeStore((state) => state.equipment);
-  const items = all.filter((entry) => entry.holderId === memberId);
+  const { equipment, members } = useGuildPrototypeStore();
+  const member = members.find((entry) => entry.id === memberId);
+  const items = equipment.filter((entry) => equipmentOwner(entry) === memberId);
   return (
-    <Panel title="Perlengkapan yang dipinjamkan" eyebrow="ASET MILIK GUILD">
-      <div className="g-skill-list">
-        {items.map((item) => (
-          <article className="g-skill" key={item.id}>
-            <span>
-              <ShieldCheck size={20} />
-            </span>
-            <div style={{ flex: 1 }}>
-              <h3>{item.name}</h3>
-              <p>
-                {item.bonus} · Kondisi {item.condition}%
-              </p>
-              <div style={{ marginTop: 7 }}>
-                <Meter value={item.condition} label={`Kondisi ${item.name}`} />
-              </div>
-            </div>
-            <Badge tone={item.rarity === "Langka" ? "violet" : "gold"}>
-              {item.rarity}
-            </Badge>
-          </article>
-        ))}
+    <Panel
+      title="Inventori pribadi"
+      eyebrow={`UANG PRIBADI · ${formatGold(member?.gold ?? 0)} G`}
+    >
+      <div className="member-inventory-body">
+        <div className="g-equipment-grid">
+          {items.map((item) => (
+            <EquipmentCard key={item.id} equipment={item} personal />
+          ))}
+        </div>
         {!items.length ? (
           <EmptyState
             icon={Backpack}
-            title="Belum meminjam perlengkapan"
-            description="Perlengkapan guild dapat dipinjamkan dari halaman gudang."
+            title="Inventori masih kosong"
+            description="Dapatkan peralatan dari hadiah penugasan atau beli dari stok guild."
           />
         ) : null}
         <Link className="g-button g-button-secondary" href="/inventory">
-          Buka gudang perlengkapan<span>↗</span>
+          Lihat stok & hadiah penugasan <span>↗</span>
         </Link>
       </div>
     </Panel>

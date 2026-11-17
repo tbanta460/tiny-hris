@@ -41,6 +41,12 @@ export interface Adventurer {
   trust: number;
   health: number;
   xp: number;
+  /** xp is retained as a compatibility alias for certification progress. */
+  rankXp?: number;
+  trainingRankXp?: number;
+  levelXp?: number;
+  gold?: number;
+  training?: TrainingRecord;
   idleDays: number;
   injury?: string;
   death?: { day: number; requestId: string; cause: string };
@@ -87,6 +93,7 @@ export interface GuildRequest {
   epidemicAction?: EpidemicAction;
   eventPriority?: AttackTier;
   guildXpReward?: number;
+  equipmentRewards?: { templateId: string; quantity?: number }[];
 }
 export interface Expedition {
   id: string;
@@ -124,8 +131,14 @@ export interface GuildEquipment {
   type: string;
   rarity: "Umum" | "Unggul" | "Langka";
   condition: number;
-  bonus: string;
+  /** Legacy descriptive text. Display and calculations use combat effects. */
+  bonus?: string;
   holderId?: string;
+  ownerId?: string;
+  slot?: "weapon" | "offhand" | "armor" | "accessory";
+  price?: number;
+  templateId?: string;
+  lootId?: string;
   combat?: EquipmentCombat;
   lost?: boolean;
   job?: AdventurerJob;
@@ -172,6 +185,8 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  memberSystemVersion?: 1;
+  loot?: EquipmentLoot[];
   simulationMode?: "foundation";
   legacyScenario?: boolean;
   eventSystem?: GuildEventSystem;
@@ -195,6 +210,27 @@ export interface GuildState {
   applicants: Applicant[];
   reports: GuildReport[];
   lastSummaryDay: number | null;
+}
+
+export type TrainingProgram = "short" | "intensive" | "combined";
+export interface TrainingSelection {
+  program: TrainingProgram;
+  attributes: Attribute[];
+}
+export interface TrainingRecord extends TrainingSelection {
+  institutionId: string;
+  startedDay: number;
+  endDay: number;
+  cost: number;
+  gains: Partial<Record<Attribute, number>>;
+  rankXp: number;
+}
+export interface EquipmentLoot {
+  id: string;
+  expeditionId: string;
+  title: string;
+  memberIds: string[];
+  itemIds: string[];
 }
 
 export type StoryId = "main" | "rowan";

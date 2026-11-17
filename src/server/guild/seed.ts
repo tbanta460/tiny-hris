@@ -1,3 +1,4 @@
+import { initializeMemberSystems } from "./memberSystems";
 import { openingChronicle } from "./westernArc";
 import type { GuildState } from "@/Types/guild";
 import { initialCommunity, openingCommunityRequests } from "./community";
@@ -358,7 +359,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Senjata",
       rarity: "Unggul",
       condition: 92,
-      bonus: "+8 pengamatan",
       holderId: "elara",
       job: "Archer",
     },
@@ -368,7 +368,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Senjata",
       rarity: "Umum",
       condition: 84,
-      bonus: "+6 kekuatan",
       holderId: "rowan",
       job: "Warrior",
     },
@@ -378,7 +377,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Perisai",
       rarity: "Unggul",
       condition: 78,
-      bonus: "+10 ketahanan",
       holderId: "rowan",
     },
     {
@@ -387,7 +385,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Zirah",
       rarity: "Langka",
       condition: 96,
-      bonus: "+9 willpower",
       holderId: "theo",
     },
     {
@@ -396,7 +393,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Senjata",
       rarity: "Unggul",
       condition: 100,
-      bonus: "+7 intelligence",
       job: "Mage",
     },
     {
@@ -405,7 +401,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Zirah",
       rarity: "Umum",
       condition: 100,
-      bonus: "+5 ketahanan",
     },
     {
       id: "blade",
@@ -413,7 +408,6 @@ export const createGuildPrototype = (): GuildState => ({
       type: "Senjata",
       rarity: "Umum",
       condition: 65,
-      bonus: "+3 kekuatan",
       job: "Warrior",
     },
   ],
@@ -552,7 +546,7 @@ export function createGuildStart(): GuildState {
     willowmere: 90,
     eldergrove: 82,
   };
-  return {
+  return initializeMemberSystems({
     ...prototype,
     simulationMode: "foundation",
     legacyScenario: false,
@@ -610,6 +604,7 @@ export function createGuildStart(): GuildState {
       {
         id: "visit-willowmere",
         title: "Catat jalur menuju Willowmere",
+        equipmentRewards: [{ templateId: "armor" }],
         kind: "exploration",
         rank: "I",
         location: "Willowmere",
@@ -618,7 +613,7 @@ export function createGuildStart(): GuildState {
         description:
           "Catat perjalanan melalui jembatan dan laporkan kondisi jalur.",
         briefing:
-          "Ikuti jalur Aurelia–Jembatan Willowmere–Willowmere. Luangkan waktu untuk mencatat kondisi perjalanan sebelum kembali.",
+          "Ikuti jalur Aurelia–Jembatan Willowmere–Willowmere. Luangkan waktu untuk mencatat kondisi perjalanan sebelum kembali. Sekretariat menyediakan Zirah Kulit Pengintai sebagai hadiah bagi tim yang menyelesaikan pencatatan.",
         reward: 180,
         duration: 3,
         workDays: 1,
@@ -641,5 +636,5 @@ export function createGuildStart(): GuildState {
         unread: true,
       },
     ],
-  };
+  });
 }

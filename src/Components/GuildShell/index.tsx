@@ -34,6 +34,7 @@ import "@/Components/GuildWorld/world.css";
 import "@/Components/GuildWorld/atlas.css";
 import "@/Components/GuildWorld/attacks.css";
 import "./compact.css";
+import "./members.css";
 import "@/Containers/GuildRequests/components/mission.css";
 import "@/Components/GuildWorld/epidemic.css";
 

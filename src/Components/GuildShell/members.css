@@ -1,0 +1,151 @@
+.guild-medieval .member-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #412b19;
+  min-width: 0;
+}
+.guild-medieval .member-item-card > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.guild-medieval .member-item-card p {
+  margin: 0;
+}
+.guild-medieval .member-item-card .member-item-bonus {
+  color: #584123;
+  font-weight: 600;
+}
+.guild-medieval .member-item-card .g-button {
+  margin-top: auto;
+}
+.member-shop-label {
+  display: grid;
+  gap: 6px;
+  margin-block: 15px;
+  font-weight: 600;
+}
+.member-shop-label .g-select {
+  width: 100%;
+  min-width: 0;
+}
+.guild-medieval .member-inventory-body {
+  padding: 20px;
+}
+.guild-medieval .member-inventory-body .g-equipment-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  margin-bottom: 20px;
+}
+.member-owner-list {
+  padding: 8px 20px;
+}
+.member-owner-list > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #b99a67;
+}
+.member-owner-list > a:last-child {
+  border-bottom: 0;
+}
+.guild-medieval .member-owner-list > a {
+  color: #412b19;
+}
+.member-service-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.member-training-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+.member-training-form fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.member-training-form legend {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.member-training-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.member-training-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #b99a67;
+  background: #e4cda3;
+  cursor: pointer;
+}
+.member-training-choices label:has(input:checked) {
+  background: #d6e0c6;
+  border-color: #657c4f;
+}
+.member-training-choices label:has(input:disabled):not(:has(input:checked)) {
+  opacity: 0.55;
+}
+.member-training-choices strong {
+  margin-left: auto;
+}
+.member-training-choices input {
+  accent-color: #536c42;
+}
+.member-training-preview {
+  background: #f3e5c7;
+  border: 1px solid #b99a67;
+  padding: 14px;
+}
+.member-training-preview h3 {
+  margin-bottom: 10px;
+}
+.member-training-preview > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.member-training-form .member-shop-label {
+  margin: 0;
+}
+.member-training-result {
+  padding-left: 20px;
+  margin-block: 12px;
+}
+.guild-medieval .member-wallet {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-block: 1px solid #b99a67;
+  padding-block: 12px;
+  margin: 15px 0;
+  color: #584123;
+}
+.member-reward-note {
+  margin-bottom: 14px !important;
+}
+.g-attribute > small {
+  display: block;
+}
+@media (max-width: 480px) {
+  .member-training-choices {
+    grid-template-columns: 1fr;
+  }
+  .member-training-preview > div {
+    flex-wrap: wrap;
+  }
+  .guild-medieval .member-inventory-body {
+    padding: 12px;
+  }
+}

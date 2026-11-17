@@ -180,10 +180,7 @@ test("real stats and stance change injuries and death risk; routine outbreak wor
   const strong = assessMission([member("Warrior", 1000)], dangerous);
   assert.equal(strong.likelySuccess, true);
   assert.equal(strong.deathRisk, "none");
-  assert.ok(
-    strong.recommendations[0].rank >
-      assessMission([member("Warrior")], job()).recommendations[0].rank,
-  );
+  assert.ok(strong.recommendations.every((item) => item.rank === undefined));
   const outbreak = {
     ...job(),
     encounter: undefined,

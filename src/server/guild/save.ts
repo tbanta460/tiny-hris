@@ -203,7 +203,13 @@ export async function updateGuildSave(
         actions.dispatch(command[1], command[2], command[3]);
         break;
       case "schedule":
-        actions.schedule(command[1], command[2]);
+        actions.schedule(command[1], command[2], command[3]);
+        break;
+      case "buyEquipment":
+        actions.buyEquipment(command[1], command[2]);
+        break;
+      case "claimLoot":
+        actions.claimLoot(command[1], command[2], command[3]);
         break;
       case "equip":
         actions.equip(command[1], command[2] ?? undefined);

@@ -1,4 +1,4 @@
-import type { AdventurerJob, BattleStats } from "./guild";
+import type { AdventurerJob, Attribute, BattleStats } from "./guild";
 
 export type MissionStance = "safe" | "balanced" | "determined";
 export type RiskLevel = "none" | "low" | "medium" | "high";
@@ -10,6 +10,7 @@ export interface CombatCapabilities {
 }
 export interface EquipmentCombat {
   stats?: Partial<BattleStats>;
+  attributes?: Partial<Record<Attribute, number>>;
   capabilities?: Partial<CombatCapabilities>;
 }
 export interface MemberMissionRisk {
@@ -31,7 +32,7 @@ export interface MissionPlan {
 }
 export interface MissionRecommendation {
   job: AdventurerJob;
-  rank: number;
+  rank?: number;
   reason: string;
 }
 export interface MissionAssessment extends MissionPlan {

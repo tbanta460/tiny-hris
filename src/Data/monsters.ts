@@ -561,17 +561,23 @@ export function adventurerBattleStats(member: Adventurer): BattleStats {
     hp: Math.round(60 + vitality * 2 + member.level * 4),
     attack: Math.round(
       (member.job === "Archer" ? agility * 0.7 + perception * 0.3 : strength) +
-        member.rank * 5,
+        member.level * 0.4,
     ),
     defense: Math.round(
-      vitality * 0.6 + strength * 0.25 + (member.job === "Warrior" ? 18 : 0),
+      vitality * 0.6 +
+        strength * 0.25 +
+        (member.job === "Warrior" ? 18 : 0) +
+        member.level * 0.2,
     ),
     magic: Math.round(
       (intelligence * 0.7 + willpower * 0.3) *
-        (member.job === "Mage" || member.job === "Priest" ? 1.2 : 0.5),
+        (member.job === "Mage" || member.job === "Priest" ? 1.2 : 0.5) +
+        member.level * 0.35,
     ),
-    resistance: Math.round(willpower * 0.65 + intelligence * 0.25),
-    speed: Math.round(agility * 0.8 + perception * 0.2),
+    resistance: Math.round(
+      willpower * 0.65 + intelligence * 0.25 + member.level * 0.2,
+    ),
+    speed: Math.round(agility * 0.8 + perception * 0.2 + member.level * 0.1),
   };
 }
 

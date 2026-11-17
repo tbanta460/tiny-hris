@@ -1,5 +1,6 @@
 "use client";
 import { Moon, GraduationCap, HeartPulse } from "lucide-react";
+import { formatGold } from "@/Data/guildPrototype";
 import { memberStamina, staminaTone } from "@/Data/memberCondition";
 import {
   Button,
@@ -43,6 +44,9 @@ export default function MemberIdentity({
         {member.age} tahun · {member.origin}
         <br />
         {member.activity}
+      </p>
+      <p className="member-wallet">
+        Uang pribadi <strong>{formatGold(member.gold ?? 0)} G</strong>
       </p>
       <div className="g-profile-stats">
         {condition.map(([label, value, tone]) => (

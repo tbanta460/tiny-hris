@@ -1,80 +1,112 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Hammer, Backpack } from "lucide-react";
 import { Badge, Button, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { equipmentOwner } from "@/Data/equipment";
 import EquipmentCard from "./components/EquipmentCard";
+import LootAllocation from "./components/LootAllocation";
 
 export default function GuildInventoryContainer() {
-  const { equipment, repair, gold } = useGuildPrototypeStore();
-  const [filter, setFilter] = useState("all");
-  const visible = equipment.filter(
-    (entry) =>
-      filter === "all" ||
-      (filter === "stock" ? !entry.holderId : !!entry.holderId),
+  const { equipment, loot, members, repair, gold, busy } =
+    useGuildPrototypeStore();
+  const [tab, setTab] = useState("stock");
+  const stock = equipment.filter(
+    (item) => !equipmentOwner(item) && !item.lootId && !item.lost,
   );
+  const pending = equipment.filter((item) => !!item.lootId && !item.lost);
   return (
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">
-            PERSIAPAN YANG BAIK MEMBAWA MEREKA PULANG
-          </span>
-          <h1>Gudang Perlengkapan</h1>
-          <p>
-            Kelola aset guild dan pinjamkan perlengkapan kepada anggota sesuai
-            kebutuhan job mereka.
-          </p>
+          <h1>Perlengkapan</h1>
+          <p>Stok guild untuk dijual dan hadiah yang menunggu pembagian.</p>
         </div>
-        <Button variant="secondary" disabled={gold < 70} onClick={repair}>
+        <Button
+          variant="secondary"
+          disabled={
+            busy || gold < 70 || !stock.some((item) => item.condition < 100)
+          }
+          onClick={repair}
+        >
           <Hammer size={14} />
           Rawat stok · 70 G
         </Button>
       </header>
       <div className="g-toolbar">
-        <div
-          className="g-tabs"
-          role="tablist"
-          aria-label="Ketersediaan perlengkapan"
-        >
+        <div className="g-tabs" role="tablist" aria-label="Bagian perlengkapan">
           {[
-            ["all", "Semua perlengkapan"],
-            ["stock", "Di gudang"],
-            ["used", "Dipinjamkan"],
+            ["stock", "Stok guild"],
+            [
+              "loot",
+              `Hadiah penugasan${pending.length ? ` (${pending.length})` : ""}`,
+            ],
+            ["members", "Inventori anggota"],
           ].map(([value, label]) => (
             <button
-              role="tab"
-              aria-selected={filter === value}
               key={value}
-              className={filter === value ? "is-active" : ""}
-              onClick={() => setFilter(value)}
+              role="tab"
+              aria-selected={tab === value}
+              className={tab === value ? "is-active" : ""}
+              onClick={() => setTab(value)}
             >
               {label}
             </button>
           ))}
         </div>
-        <Badge>{equipment.length} aset tercatat</Badge>
       </div>
-      {visible.length ? (
-        <div className="g-equipment-grid">
-          {visible.map((entry) => (
-            <EquipmentCard key={entry.id} equipment={entry} />
+      {tab === "members" ? (
+        <div className="g-panel member-owner-list">
+          {members.map((member) => (
+            <Link
+              key={member.id}
+              href={`/adventurers/${member.id}?tab=equipment`}
+            >
+              <span>{member.name}</span>
+              <Badge>
+                {
+                  equipment.filter(
+                    (item) => equipmentOwner(item) === member.id && !item.lost,
+                  ).length
+                }{" "}
+                peralatan
+              </Badge>
+            </Link>
           ))}
         </div>
       ) : (
-        <div className="g-panel">
-          <EmptyState
-            icon={Backpack}
-            title="Tidak ada perlengkapan di bagian ini"
-            description="Ubah filter untuk melihat seluruh aset guild."
-          />
+        <div className="g-equipment-grid">
+          {tab === "stock"
+            ? stock.map((item) => (
+                <EquipmentCard key={item.id} equipment={item} />
+              ))
+            : pending.map((item) => {
+                const batch = loot?.find((batch) => batch.id === item.lootId);
+                return batch ? (
+                  <LootAllocation key={item.id} item={item} batch={batch} />
+                ) : null;
+              })}
         </div>
       )}
-      <p className="g-board-footer">
-        Perlengkapan yang dibawa dalam ekspedisi tidak dapat dipindahkan hingga
-        tim kembali. Bonus perlengkapan aktif mengikuti kondisinya. Perlengkapan
-        yang hilang tidak dapat dipinjamkan.
-      </p>
+      {(tab === "stock" && !stock.length) ||
+      (tab === "loot" && !pending.length) ? (
+        <section className="g-panel">
+          <EmptyState
+            icon={Backpack}
+            title={
+              tab === "loot"
+                ? "Belum ada hadiah untuk dibagikan"
+                : "Stok guild habis"
+            }
+            description={
+              tab === "loot"
+                ? "Hadiah peralatan tersedia setelah rombongan menyelesaikan tugas dan kembali."
+                : "Peralatan yang telah dibeli tersimpan di inventori pribadi anggota."
+            }
+          />
+        </section>
+      ) : null}
     </>
   );
 }

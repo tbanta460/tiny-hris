@@ -13,12 +13,14 @@ import MemberEquipment from "./components/MemberEquipment";
 
 export default function GuildMemberDetailContainer({
   memberId,
+  initialTab = "overview",
 }: {
   memberId: string;
+  initialTab?: string;
 }) {
   const members = useGuildPrototypeStore((state) => state.members);
   const member = members.find((entry) => entry.id === memberId);
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(initialTab);
   const [service, setService] = useState<string | null>(null);
   const close = useCallback(() => setService(null), []);
   return (
