@@ -1,5 +1,6 @@
 "use client";
 import { Moon, GraduationCap, HeartPulse } from "lucide-react";
+import { memberStamina, staminaTone } from "@/Data/memberCondition";
 import {
   Button,
   JobLabel,
@@ -19,10 +20,11 @@ export default function MemberIdentity({
 }) {
   const rest = useGuildPrototypeStore((state) => state.rest);
   const available = ["ready", "rest"].includes(member.status);
+  const stamina = memberStamina(member);
   const condition = [
     ["Kesehatan", member.health, "green"],
     ["Mood", member.mood, member.mood >= 65 ? "green" : "gold"],
-    ["Kelelahan", member.fatigue, "gold"],
+    ["Stamina", stamina, staminaTone(stamina)],
     ["Kepercayaan pada guild", member.trust, "green"],
   ] as const;
   return (
@@ -31,6 +33,12 @@ export default function MemberIdentity({
       <h2>{member.name}</h2>
       <JobLabel member={member} />
       <MemberStatus member={member} />
+      {member.death ? (
+        <p className="member-death-note">
+          Gugur pada hari {member.death.day}. {member.death.cause}. Riwayat
+          anggota tetap tersimpan.
+        </p>
+      ) : null}
       <p>
         {member.age} tahun · {member.origin}
         <br />

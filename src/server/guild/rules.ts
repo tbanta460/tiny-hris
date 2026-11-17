@@ -1,3 +1,6 @@
+import { assessMission, missionPlan } from "@/Data/mission";
+import type { MissionStance } from "@/Types/mission";
+import { advanceEpidemicWorld } from "./epidemic";
 import { canDeploy, dailyUpkeep, teamReadiness } from "@/Data/guildPrototype";
 import type {
   Adventurer,
@@ -46,7 +49,13 @@ export function guildRules(
     return true;
   };
   return {
-    dispatch: (requestId: string, ids: string[]) => {
+    dispatch: (
+      requestId: string,
+      ids: string[],
+      stance: MissionStance = "safe",
+    ) => {
+      if (!["safe", "balanced", "determined"].includes(stance))
+        return fail("Sikap penugasan tidak valid.");
       const state = get();
       const request = state.requests.find((entry) => entry.id === requestId);
       const memberIds = [...new Set(ids)];
@@ -100,7 +109,17 @@ export function guildRules(
             departedDay: state.day,
             returnDay: state.day + request.duration,
             readiness: teamReadiness(members, request),
-            ...(request.eventAction && travel
+            ...(state.simulationMode === "foundation"
+              ? {
+                  mission: missionPlan(
+                    assessMission(members, request, state.equipment, stance),
+                  ),
+                }
+              : {}),
+            ...((request.eventAction ||
+              request.epidemicAction ||
+              state.simulationMode === "foundation") &&
+            travel
               ? {
                   objectiveDay: state.day + travel.oneWayDays + travel.workDays,
                 }
@@ -131,7 +150,10 @@ export function guildRules(
         (entry) => entry.id === applicantId,
       );
       if (!applicant) return fail("Pelamar sudah tidak tersedia.");
-      if (state.members.length >= state.capacity)
+      if (
+        state.members.filter((entry) => entry.status !== "dead").length >=
+        state.capacity
+      )
         return fail(
           "Kapasitas guild penuh. Perluas fasilitas terlebih dahulu.",
         );
@@ -256,7 +278,7 @@ export function guildRules(
         (entry) => entry.id === equipment?.holderId,
       );
       const next = state.members.find((entry) => entry.id === memberId);
-      if (!equipment || current?.status === "expedition")
+      if (!equipment || equipment.lost || current?.status === "expedition")
         return fail("Perlengkapan masih dibawa dalam ekspedisi.");
       if (memberId && (!next || !["ready", "rest"].includes(next.status)))
         return fail(
@@ -393,6 +415,7 @@ export function guildRules(
         ? state.regionalThreat
         : Math.min(100, state.regionalThreat + (day % 2 === 0 ? 3 : 0));
       let members: Adventurer[] = state.members.map((member) => {
+        if (member.status === "dead") return member;
         if (
           member.status === "academy" &&
           (member.availableDay ?? Infinity) <= day
@@ -487,7 +510,7 @@ export function guildRules(
           ? 0
           : good
             ? request.reward
-            : request.eventAction
+            : request.eventAction || expedition.mission
               ? 0
               : Math.floor(request.reward * 0.4);
         income += reward;
@@ -497,24 +520,47 @@ export function guildRules(
           completedRequests.add(request.id);
         }
         members = members.map((member) =>
-          expedition.memberIds.includes(member.id)
-            ? {
-                ...member,
-                status: "ready",
-                activity: "Kembali dari ekspedisi",
-                availableDay: undefined,
-                fatigue: clamp(member.fatigue + 24),
-                mood: clamp(member.mood + (cancelled ? 0 : good ? 5 : -7)),
-                xp: Math.min(100, member.xp + (cancelled ? 0 : good ? 18 : 8)),
-                level: member.level + (good ? 1 : 0),
-                idleDays: 0,
-                health:
-                  good || cancelled
-                    ? member.health
-                    : Math.max(40, member.health - 20),
-              }
-            : member,
+          member.status === "dead"
+            ? member
+            : expedition.memberIds.includes(member.id)
+              ? {
+                  ...member,
+                  status: member.injury ? "rest" : "ready",
+                  activity: member.injury
+                    ? "Kembali · membutuhkan perawatan"
+                    : "Kembali dari ekspedisi",
+                  availableDay: undefined,
+                  fatigue: clamp(member.fatigue + 24),
+                  mood: clamp(member.mood + (cancelled ? 0 : good ? 5 : -7)),
+                  xp: Math.min(
+                    100,
+                    member.xp + (cancelled ? 0 : good ? 18 : 8),
+                  ),
+                  level: member.level + (good ? 1 : 0),
+                  idleDays: 0,
+                  health:
+                    expedition.mission || good || cancelled
+                      ? member.health
+                      : Math.max(40, member.health - 20),
+                }
+              : member,
         );
+        const survivorNames = expedition.memberIds
+          .filter((id) =>
+            state.members.some(
+              (entry) => entry.id === id && entry.status !== "dead",
+            ),
+          )
+          .map(
+            (id) =>
+              state.members
+                .find((entry) => entry.id === id)!
+                .name.split(" ")[0],
+          )
+          .join(", ");
+        const fallenNames = (expedition.casualtyIds ?? [])
+          .map((id) => state.members.find((entry) => entry.id === id)!.name)
+          .join(", ");
         additions.push({
           id: `report-${expedition.id}`,
           day,
@@ -523,7 +569,7 @@ export function guildRules(
             : good
               ? `${request.title} — selesai`
               : `${request.title} — hasil belum tuntas`,
-          body: `${expedition.memberIds.map((id) => state.members.find((member) => member.id === id)?.name.split(" ")[0]).join(", ")} kembali ke guild. ${cancelled ? "Penugasan ditutup selama pengujian. Tim kembali tanpa hadiah penugasan." : good ? "Tujuan penugasan tercapai. Pengalaman anggota dan kepercayaan masyarakat meningkat." : "Tim berhasil kembali, tetapi tujuan belum tercapai sepenuhnya. Permintaan dibuka kembali."}`,
+          body: `${survivorNames ? `${survivorNames} kembali ke guild.` : "Tidak ada anggota tim yang kembali."} ${fallenNames ? `${fallenNames} gugur dalam penugasan. ` : ""}${cancelled ? "Penugasan ditutup. Tim kembali tanpa hadiah penugasan." : good ? "Tujuan penugasan tercapai. Pengalaman anggota dan kepercayaan masyarakat meningkat." : `${expedition.resolutionReason ?? "Tujuan belum tercapai sepenuhnya."} Permintaan dibuka kembali.`}`,
           type: "expedition",
           gold: reward,
           memberIds: expedition.memberIds,
@@ -657,14 +703,19 @@ export function guildRules(
           type: "world",
           unread: true,
         });
-      if (members.some((member) => member.idleDays >= 4 && member.injury))
+      if (
+        members.some(
+          (member) =>
+            member.status !== "dead" && member.idleDays >= 4 && member.injury,
+        )
+      )
         trust = clamp(trust - 1);
       const balance = state.gold + income - cost;
       if (balance < 0) {
         trust = clamp(trust - 4);
         members = members.map((member) => ({
           ...member,
-          mood: clamp(member.mood - 5),
+          mood: member.status === "dead" ? member.mood : clamp(member.mood - 5),
         }));
       }
       const beforeDate = calendarAt(state.day);
@@ -682,7 +733,7 @@ export function guildRules(
         id: `ledger-${day}`,
         day,
         title: `Catatan harian · Hari ${day}`,
-        body: `Kebutuhan ${members.length} anggota: ${cost} G. Pemasukan penugasan: ${income} G. ${balance < 0 ? "Dana tidak mencukupi. Guild membutuhkan pemasukan baru." : "Semua kebutuhan dasar anggota terpenuhi."}`,
+        body: `Kebutuhan ${members.filter((entry) => entry.status !== "dead").length} anggota: ${cost} G. Pemasukan penugasan: ${income} G. ${balance < 0 ? "Dana tidak mencukupi. Guild membutuhkan pemasukan baru." : "Semua kebutuhan dasar anggota terpenuhi."}`,
         type: "guild",
         gold: income - cost,
         unread: true,
@@ -704,7 +755,10 @@ export function guildRules(
       };
       set({
         ...(state.eventSystem
-          ? advanceMonsterWorld(next, completedRequests)
+          ? advanceMonsterWorld(
+              advanceEpidemicWorld(next, completedRequests),
+              completedRequests,
+            )
           : next),
         notice: null,
       });
@@ -713,6 +767,7 @@ export function guildRules(
       set({
         ...createGuildStart(),
         eventSystem: undefined,
+        epidemics: undefined,
         notice: {
           text: "Progres guild direset ke Hari 1 Musim Semi, Tahun 1.",
           tone: "success",

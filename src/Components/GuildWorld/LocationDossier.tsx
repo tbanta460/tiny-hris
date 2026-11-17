@@ -1,4 +1,5 @@
 "use client";
+import EpidemicStatus from "./EpidemicStatus";
 import { ArrowRight } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import {
@@ -19,10 +20,12 @@ export default function LocationDossier({
   id,
   onRequest,
   asPage = false,
+  showOverview = true,
 }: {
   id: string;
   onRequest?: (id: string) => void;
   asPage?: boolean;
+  showOverview?: boolean;
 }) {
   const state = useGuildPrototypeStore();
   const place = locationById(id);
@@ -40,11 +43,14 @@ export default function LocationDossier({
   const Heading = asPage ? "h1" : "h2";
   return (
     <article className="c-letter" aria-label={`Profil ${place.name}`}>
-      <header className="c-letter-heading">
-        <p className="c-kicker">{locationKinds[place.kind]} · Valenwood</p>
-        <Heading>{place.name}</Heading>
-        <p>{place.role}</p>
-      </header>
+      {showOverview ? (
+        <header className="c-letter-heading">
+          <p className="c-kicker">{locationKinds[place.kind]} · Valenwood</p>
+          <Heading>{place.name}</Heading>
+          <p>{place.role}</p>
+        </header>
+      ) : null}
+      <EpidemicStatus regionId={id} />
       {hasAttackStatus ? (
         <SettlementAttackStatus regionId={id} />
       ) : (
@@ -75,7 +81,7 @@ export default function LocationDossier({
         </section>
       ) : null}
       <LocationJourney destination={id} />
-      {scores ? (
+      {showOverview && scores ? (
         <details className="c-fold">
           <summary>Kondisi masyarakat</summary>
           <div className="w-local-values">
@@ -120,7 +126,7 @@ export default function LocationDossier({
           ) : null}
         </dl>
       </details>
-      {!hasAttackStatus && place.sites.length ? (
+      {showOverview && !hasAttackStatus && place.sites.length ? (
         <details className="c-fold">
           <summary>Tempat di {place.name}</summary>
           <ul className="w-sites">

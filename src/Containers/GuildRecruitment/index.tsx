@@ -22,9 +22,17 @@ export default function GuildRecruitmentContainer() {
             adalah sebuah komitmen.
           </p>
         </div>
-        <Badge tone={members.length < capacity ? "green" : "rust"}>
+        <Badge
+          tone={
+            members.filter((entry) => entry.status !== "dead").length < capacity
+              ? "green"
+              : "rust"
+          }
+        >
           <UserRoundPlus size={12} />
-          {capacity - members.length} tempat tersedia
+          {capacity -
+            members.filter((entry) => entry.status !== "dead").length}{" "}
+          tempat tersedia
         </Badge>
       </header>
       <div className="g-callout" style={{ marginBottom: 25 }}>

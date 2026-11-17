@@ -136,6 +136,7 @@ export function Badge({
   );
 }
 export function MemberStatus({ member }: { member: Adventurer }) {
+  if (member.status === "dead") return <Badge tone="rust">Gugur</Badge>;
   const needsCare = !!member.injury && member.status !== "treatment";
   return (
     <Badge

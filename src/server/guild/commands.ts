@@ -1,12 +1,16 @@
+import type { MissionStance } from "@/Types/mission";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
 export type GuildCommand =
-  | ["adminAttack", AttackRegion, string, AttackTier]
+  | ["adminOutbreak", AttackRegion, AttackTier]
+  | ["adminRemains", AttackRegion, string, string]
+  | ["adminResolveEpidemic", string]
+  | ["adminAttack", AttackRegion, string, AttackTier, string?]
   | ["adminResolveAttack", string]
   | ["adminSetGuildLevel", number]
   | ["adminSetSchedule", boolean]
   | ["requestRelief", AttackRegion]
-  | ["dispatch", string, string[]]
+  | ["dispatch", string, string[], MissionStance?]
   | ["schedule", string, string]
   | ["equip", string, string | null]
   | [
@@ -33,9 +37,24 @@ function isCommand(input: unknown): input is GuildCommand {
   if (!Array.isArray(input)) return false;
   const [action, first, second] = input;
   switch (action) {
-    case "adminAttack":
+    case "adminOutbreak":
+      return (
+        input.length === 3 &&
+        ["aurelia", "alderfall", "willowmere"].includes(first as string) &&
+        ["low", "medium", "high"].includes(second as string)
+      );
+    case "adminRemains":
       return (
         input.length === 4 &&
+        ["aurelia", "alderfall", "willowmere"].includes(first as string) &&
+        isId(second) &&
+        isId(input[3])
+      );
+    case "adminResolveEpidemic":
+      return input.length === 2 && isId(first);
+    case "adminAttack":
+      return (
+        (input.length === 4 || (input.length === 5 && isId(input[4]))) &&
         ["aurelia", "alderfall", "willowmere"].includes(first as string) &&
         isId(second) &&
         ["low", "medium", "high"].includes(input[3] as string)
@@ -58,7 +77,9 @@ function isCommand(input: unknown): input is GuildCommand {
       );
     case "dispatch":
       return (
-        input.length === 3 &&
+        (input.length === 3 ||
+          (input.length === 4 &&
+            ["safe", "balanced", "determined"].includes(input[3] as string))) &&
         isId(first) &&
         Array.isArray(second) &&
         second.length >= 1 &&

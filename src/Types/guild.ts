@@ -1,3 +1,9 @@
+import type {
+  CombatCapabilities,
+  EquipmentCombat,
+  MissionPlan,
+} from "./mission";
+import type { EpidemicSystem, EpidemicAction } from "./epidemic";
 import type { GuildEventSystem, AttackTier } from "./monsterAttack";
 
 export type AdventurerJob = "Warrior" | "Archer" | "Mage" | "Priest";
@@ -6,7 +12,8 @@ export type AdventurerStatus =
   | "expedition"
   | "academy"
   | "treatment"
-  | "rest";
+  | "rest"
+  | "dead";
 export type Attribute =
   | "strength"
   | "agility"
@@ -36,6 +43,8 @@ export interface Adventurer {
   xp: number;
   idleDays: number;
   injury?: string;
+  death?: { day: number; requestId: string; cause: string };
+  combat?: Partial<CombatCapabilities>;
   attributes: Record<Attribute, number>;
   accent: string;
 }
@@ -74,6 +83,8 @@ export interface GuildRequest {
   siteId?: string;
   eventId?: string;
   eventAction?: "hunt" | "relief";
+  epidemicId?: string;
+  epidemicAction?: EpidemicAction;
   eventPriority?: AttackTier;
   guildXpReward?: number;
 }
@@ -84,6 +95,10 @@ export interface Expedition {
   departedDay: number;
   returnDay: number;
   readiness: number;
+  mission?: MissionPlan;
+  missionResolvedDay?: number;
+  casualtyIds?: string[];
+  resolutionReason?: string;
   objectiveDay?: number;
   objectiveResolvedDay?: number;
   outcome?: "success" | "failure" | "cancelled";
@@ -111,6 +126,8 @@ export interface GuildEquipment {
   condition: number;
   bonus: string;
   holderId?: string;
+  combat?: EquipmentCombat;
+  lost?: boolean;
   job?: AdventurerJob;
 }
 export interface GuildReport {
@@ -158,6 +175,7 @@ export interface GuildState {
   simulationMode?: "foundation";
   legacyScenario?: boolean;
   eventSystem?: GuildEventSystem;
+  epidemics?: EpidemicSystem;
   guildName: string;
   day: number;
   gold: number;
@@ -209,6 +227,8 @@ export interface MonsterRemains {
   locationId: string;
   day: number;
   handledDay?: number;
+  siteId?: string;
+  waterRiskDay?: number;
 }
 export interface WorldState {
   version: 1;

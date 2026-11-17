@@ -12,11 +12,16 @@ export default function GuildFacilities() {
           <BedDouble size={24} strokeWidth={1.3} />
           <h3>Penginapan petualang</h3>
           <p>
-            {members.length} dari {capacity} tempat terisi. Ruang tinggal yang
-            layak membantu kesejahteraan anggota.
+            {members.filter((entry) => entry.status !== "dead").length} dari{" "}
+            {capacity} tempat terisi. Ruang tinggal yang layak membantu
+            kesejahteraan anggota.
           </p>
           <Meter
-            value={(members.length / capacity) * 100}
+            value={
+              (members.filter((entry) => entry.status !== "dead").length /
+                capacity) *
+              100
+            }
             label="Kapasitas penginapan"
           />
           <Button

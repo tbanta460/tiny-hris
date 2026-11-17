@@ -1,5 +1,4 @@
 "use client";
-import { Button } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import {
   attackTiers,
@@ -75,12 +74,6 @@ export default function SettlementAttackStatus({
   if (!system || !profile) return null;
   const place = locationById(regionId)!;
   const supply = system.supplies[regionId as AttackRegion];
-  const relief = state.requests.find(
-    (request) =>
-      request.locationId === regionId &&
-      request.eventAction === "relief" &&
-      ["open", "active"].includes(request.status),
-  );
   const capacity = siteCapacity(
     system.sites[siteKey(regionId, profile.foodSite)],
   );
@@ -165,21 +158,6 @@ export default function SettlementAttackStatus({
         <summary>Semua tempat ({place.sites.length})</summary>
         {siteRows(place.sites)}
       </details>
-      <div className="a-inline-actions">
-        <Button
-          variant="secondary"
-          disabled={state.busy || !!relief}
-          onClick={() =>
-            state.runCommand(["requestRelief", regionId as AttackRegion])
-          }
-        >
-          {relief
-            ? relief.status === "active"
-              ? "Impor dalam perjalanan"
-              : "Permintaan impor tersedia"
-            : "Ajukan impor pangan"}
-        </Button>
-      </div>
     </section>
   );
 }

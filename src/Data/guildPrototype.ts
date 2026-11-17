@@ -8,6 +8,7 @@ export const JOB_LABELS = {
   Priest: "Priest",
 };
 export const STATUS_LABELS = {
+  dead: "Gugur",
   ready: "Siap bertugas",
   expedition: "Dalam ekspedisi",
   academy: "Di akademi",
@@ -34,9 +35,12 @@ export const roman = (rank: number) =>
 export const formatGold = (amount: number) =>
   new Intl.NumberFormat("id-ID").format(amount);
 export const dailyUpkeep = (state: Pick<GuildState, "members">) =>
-  state.members.length * 18;
+  state.members.filter((member) => member.status !== "dead").length * 18;
 export const canDeploy = (member: Adventurer) =>
-  member.status === "ready" && member.health >= 70;
+  member.status === "ready" &&
+  member.health >= 70 &&
+  !member.injury &&
+  !member.death;
 export function teamReadiness(members: Adventurer[], request: GuildRequest) {
   if (!members.length) return 0;
   const score =

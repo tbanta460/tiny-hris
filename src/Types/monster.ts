@@ -70,6 +70,7 @@ export interface MonsterDefinition {
   habitats: string[];
   traits: string[];
   behavior: string;
+  combat: { movement: "ground" | "flying"; distance: number };
   temperament: {
     aggression: number;
     motivation: string;

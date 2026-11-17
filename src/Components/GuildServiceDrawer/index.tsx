@@ -22,7 +22,7 @@ export default function GuildServiceDrawer({
 }) {
   const state = useGuildPrototypeStore();
   const [selected, setSelected] = useState(memberId ?? "");
-  const close = useCallback(onClose, [onClose]);
+  const close = useCallback(() => onClose(), [onClose]);
   const institution = state.institutions.find(
     (entry) => entry.id === institutionId,
   );
@@ -155,7 +155,7 @@ export default function GuildServiceDrawer({
             <p>
               {institution.type === "academy"
                 ? "Anggota mengikuti pelatihan job, lalu kembali membawa penilaian mentor dan peningkatan penguasaan. Mereka tidak dapat diutus selama pendidikan."
-                : "Anggota menjalani perawatan hingga selesai. Kondisi kesehatan, kelelahan, dan mood mereka akan membaik saat kembali."}
+                : "Anggota menjalani perawatan hingga selesai. Kesehatan, stamina, dan mood mereka akan pulih saat kembali."}
             </p>
           </div>
           <div className="g-drawer-actions">

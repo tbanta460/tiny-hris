@@ -1,3 +1,4 @@
+import { initializeEpidemics } from "./epidemic";
 import {
   initialWorld,
   localScores,
@@ -52,6 +53,7 @@ export function normalizeWorld(state: GuildState, seed = 1): GuildState {
     { ...state, world: state.world ?? initialWorld(state.day) },
     seed,
   );
+  state = initializeEpidemics(state, seed);
   const world = state.world ?? initialWorld(state.day);
   const discovered = {
     ...initialWorld(state.day).discovered,

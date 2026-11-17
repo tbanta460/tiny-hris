@@ -25,6 +25,13 @@ export default function MonsterBestiary() {
             </p>
             <p>{monster.behavior}</p>
             <p>
+              <strong>Posisi:</strong>{" "}
+              {monster.combat.movement === "flying" ? "Terbang" : "Darat"}
+              {monster.combat.distance
+                ? ` · Jarak target ${monster.combat.distance} m`
+                : " · Jarak dekat"}
+            </p>
+            <p>
               <strong>Sifat:</strong> {monster.traits.join(" · ")}
               <br />
               <strong>Habitat:</strong>{" "}

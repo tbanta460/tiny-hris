@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useState } from "react";
-import { Clock3, MapPin, ShieldCheck, ArrowRight, Info } from "lucide-react";
+import { memberStamina } from "@/Data/memberCondition";
+import type { MissionStance } from "@/Types/mission";
+import MissionAdvice from "./MissionAdvice";
+import { Clock3, MapPin, ArrowRight, Info } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { priorityLabel, requestPriority } from "@/Data/community";
 import { isChapterReady } from "@/Data/story";
@@ -9,12 +12,7 @@ import {
   encounterSkillProfile,
   battleLabels,
 } from "@/Data/monsters";
-import {
-  canDeploy,
-  formatGold,
-  KIND_LABELS,
-  teamReadiness,
-} from "@/Data/guildPrototype";
+import { canDeploy, formatGold, KIND_LABELS } from "@/Data/guildPrototype";
 import {
   Badge,
   Button,
@@ -22,7 +20,6 @@ import {
   Gold,
   JobLabel,
   MemberStatus,
-  Meter,
   Portrait,
 } from "@/Components/GuildUI";
 
@@ -35,6 +32,7 @@ export default function DispatchDrawer({
 }) {
   const state = useGuildPrototypeStore();
   const [selected, setSelected] = useState<string[]>([]);
+  const [stance, setStance] = useState<MissionStance>("safe");
   const close = useCallback(() => onClose(), [onClose]);
   const request = state.requests.find((entry) => entry.id === requestId);
   if (!request) return null;
@@ -45,7 +43,6 @@ export default function DispatchDrawer({
   const members = state.members.filter((member) =>
     selected.includes(member.id),
   );
-  const readiness = teamReadiness(members, request);
   const matchup =
     monster && members.length
       ? encounterSkillProfile(monster, request.encounter!.count, members)
@@ -158,6 +155,15 @@ export default function DispatchDrawer({
         </div>
       ) : request.status === "open" ? (
         <>
+          <MissionAdvice
+            request={request}
+            members={members}
+            roster={state.members}
+            equipment={state.equipment}
+            stance={stance}
+            onStance={setStance}
+            onRecommend={setSelected}
+          />
           <h3 className="g-section-label">
             SUSUN TIM · PILIH {request.partySize}–4 ANGGOTA
           </h3>
@@ -184,7 +190,7 @@ export default function DispatchDrawer({
                       </span>
                       <br />
                       <span className="g-section-note">
-                        Lelah {member.fatigue}%
+                        Stamina {memberStamina(member)}%
                       </span>
                     </>
                   ) : (
@@ -210,28 +216,6 @@ export default function DispatchDrawer({
               </label>
             );
           })}
-          <div className="g-readiness">
-            <div className="g-readiness-top">
-              <span>
-                <ShieldCheck
-                  size={13}
-                  style={{ display: "inline", marginRight: 5 }}
-                />
-                Kesiapan tim
-              </span>
-              <strong>{readiness}%</strong>
-            </div>
-            <Meter
-              value={readiness}
-              tone={readiness >= request.recommended ? "green" : "gold"}
-              label="Kesiapan tim ekspedisi"
-            />
-            <p>
-              {members.length
-                ? `Rekomendasi kesiapan ${request.recommended}%. ${readiness >= request.recommended ? "Tim siap menghadapi kebutuhan penugasan." : "Pertimbangkan anggota tambahan atau persiapkan kondisi mereka."}`
-                : "Pilih anggota untuk melihat perkiraan kesiapan tim."}
-            </p>
-          </div>
           <div className="g-invoice">
             <span>Dana guild</span>
             <Gold amount={formatGold(state.gold)} />
@@ -251,7 +235,7 @@ export default function DispatchDrawer({
                 state.gold < request.cost
               }
               onClick={async () => {
-                if (await state.dispatch(request.id, selected)) close();
+                if (await state.dispatch(request.id, selected, stance)) close();
               }}
             >
               Utus {selected.length || ""} petualang

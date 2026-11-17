@@ -11,9 +11,14 @@ export default function GuildMembersContainer() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [job, setJob] = useState("all");
+  const living = members.filter((member) => member.status !== "dead");
   const visible = members.filter(
     (member) =>
-      (filter === "all" ||
+      (filter === "fallen"
+        ? member.status === "dead"
+        : member.status !== "dead") &&
+      (filter === "fallen" ||
+        filter === "all" ||
         (filter === "care"
           ? !!member.injury || member.status === "treatment"
           : member.status === filter)) &&
@@ -35,7 +40,7 @@ export default function GuildMembersContainer() {
         </div>
         <div className="g-heading-actions">
           <Badge>
-            {members.length}/{capacity} tempat terisi
+            {living.length}/{capacity} tempat terisi
           </Badge>
           <Link className="g-button g-button-primary" href="/recruitment">
             <UserRoundPlus size={14} />
@@ -51,6 +56,7 @@ export default function GuildMembersContainer() {
             ["expedition", "Ekspedisi"],
             ["academy", "Pendidikan"],
             ["care", "Kesehatan"],
+            ["fallen", "Gugur"],
           ].map(([value, label]) => (
             <button
               role="tab"

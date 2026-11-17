@@ -1,0 +1,96 @@
+.community-summary {
+  margin: -8px 0 28px;
+}
+.guild-medieval .community-summary h2 {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: #bdad94;
+}
+.community-summary-values {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid #534437;
+  border-bottom: 1px solid #534437;
+  background: #28231e;
+}
+.community-summary-stat {
+  min-width: 0;
+  padding: 16px 18px;
+  --community-tone: #adc08f;
+}
+.community-summary-stat + .community-summary-stat {
+  border-left: 1px solid #4a3e33;
+}
+.community-summary-stat.is-fair {
+  --community-tone: #e0bb79;
+}
+.community-summary-stat.is-low {
+  --community-tone: #e1997e;
+}
+.community-summary-stat dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  font-size: 11px;
+  color: #cebea5;
+  line-height: 1.4;
+}
+.community-summary-stat dt svg {
+  flex-shrink: 0;
+  color: #c4a76e;
+}
+.community-summary-stat dd {
+  margin: 6px 0 10px;
+  color: var(--community-tone);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.community-summary-stat dd small {
+  margin-left: 4px;
+  color: #ad9b80;
+  font-size: 11px;
+  font-weight: 400;
+}
+.community-summary-track {
+  height: 3px;
+  background: #463b2f;
+}
+.community-summary-track span {
+  display: block;
+  height: 100%;
+  background: var(--community-tone);
+}
+@media (max-width: 1000px) {
+  .community-summary-stat {
+    padding: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .community-summary-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .community-summary-stat + .community-summary-stat {
+    border-left: 0;
+  }
+  .community-summary-stat:nth-child(even) {
+    border-left: 1px solid #4a3e33;
+  }
+  .community-summary-stat:nth-child(n + 3) {
+    border-top: 1px solid #4a3e33;
+  }
+  .community-summary-stat:last-child {
+    grid-column: 1/-1;
+  }
+  .community-summary-stat dt {
+    min-height: 20px;
+  }
+  .community-summary-stat dd {
+    font-size: 21px;
+    margin-top: 3px;
+  }
+}

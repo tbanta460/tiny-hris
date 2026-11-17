@@ -22,7 +22,7 @@ export default function ApplicantReview({
 }) {
   const state = useGuildPrototypeStore();
   const applicant = state.applicants.find((entry) => entry.id === applicantId);
-  const close = useCallback(onClose, [onClose]);
+  const close = useCallback(() => onClose(), [onClose]);
   if (!applicant) return null;
   return (
     <Drawer
@@ -65,8 +65,11 @@ export default function ApplicantReview({
         <UsersRound size={19} />
         <p>
           Penerimaan membutuhkan {applicant.fee} G. Kebutuhan anggota bertambah
-          18 G per hari. Tersedia {state.capacity - state.members.length} tempat
-          di penginapan guild.
+          18 G per hari. Tersedia{" "}
+          {state.capacity -
+            state.members.filter((entry) => entry.status !== "dead")
+              .length}{" "}
+          tempat di penginapan guild.
         </p>
       </div>
       <div className="g-drawer-actions">
@@ -76,7 +79,8 @@ export default function ApplicantReview({
         <Button
           disabled={
             state.busy ||
-            state.members.length >= state.capacity ||
+            state.members.filter((entry) => entry.status !== "dead").length >=
+              state.capacity ||
             state.gold < applicant.fee
           }
           onClick={async () => {

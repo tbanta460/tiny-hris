@@ -5,6 +5,7 @@ export type { MonsterDefinition } from "@/Types/monster";
 export const monsters: MonsterDefinition[] = [
   {
     id: "thorn-wolf",
+    combat: { movement: "ground", distance: 0 },
     name: "Serigala Duri",
     element: "Netral",
     grouping: "Bergerombol",
@@ -86,6 +87,7 @@ export const monsters: MonsterDefinition[] = [
   },
   {
     id: "stone-boar",
+    combat: { movement: "ground", distance: 0 },
     name: "Babi Hutan Batu",
     element: "Tanah",
     grouping: "Keluarga kecil",
@@ -189,6 +191,7 @@ export const monsters: MonsterDefinition[] = [
   },
   {
     id: "goblin-scout",
+    combat: { movement: "ground", distance: 28 },
     name: "Goblin Pengintai",
     element: "Netral",
     grouping: "Bergerombol",
@@ -273,6 +276,7 @@ export const monsters: MonsterDefinition[] = [
   },
   {
     id: "marsh-slime",
+    combat: { movement: "ground", distance: 0 },
     name: "Slime Rawa",
     element: "Air",
     grouping: "Bergerombol",
@@ -358,6 +362,7 @@ export const monsters: MonsterDefinition[] = [
   },
   {
     id: "spore-moth",
+    combat: { movement: "flying", distance: 18 },
     name: "Ngengat Spora",
     element: "Angin",
     grouping: "Bergerombol",
@@ -460,6 +465,7 @@ export const monsters: MonsterDefinition[] = [
   },
   {
     id: "ruin-golem",
+    combat: { movement: "ground", distance: 0 },
     name: "Golem Reruntuhan",
     element: "Tanah",
     grouping: "Soliter",

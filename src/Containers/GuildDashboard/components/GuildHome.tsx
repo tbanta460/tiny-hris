@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import WorldMap from "@/Components/GuildWorld/WorldMap";
 import {
   ArrowUpRight,
   BookOpen,
@@ -21,6 +23,7 @@ import CommunityOverview from "./CommunityOverview";
 
 export default function GuildHome() {
   const state = useGuildPrototypeStore();
+  const router = useRouter();
   const ready = state.members.filter(canDeploy).length;
   const open = state.requests.filter(
     (request) =>
@@ -33,9 +36,19 @@ export default function GuildHome() {
     (expedition) => expedition.status === "active",
   );
   const injured = state.members.filter(
-    (member) => member.injury || member.health < 70,
+    (member) =>
+      member.status !== "dead" && (member.injury || member.health < 70),
   );
   const system = state.eventSystem;
+  const outbreaks =
+    state.epidemics?.outbreaks.filter((item) => item.status !== "resolved") ??
+    [];
+  const pendingBodies = state.world.remains.filter(
+    (item) =>
+      item.waterRiskDay !== undefined &&
+      item.handledDay === undefined &&
+      !outbreaks.some((event) => event.regionId === item.locationId),
+  );
   const notices = attackProfiles.flatMap((profile) => {
     const place = locationById(profile.id)!;
     const attacks =
@@ -82,6 +95,16 @@ export default function GuildHome() {
           </strong>
         </Link>
       </header>
+      <section
+        id="peta-wilayah"
+        className="home-map"
+        aria-label="Peta Valenwood"
+      >
+        <WorldMap
+          selected={null}
+          onSelect={(id) => router.push(`/world/${id}`)}
+        />
+      </section>
       <CommunityOverview />
       <div className="home-grid">
         <div className="home-main">
@@ -99,6 +122,30 @@ export default function GuildHome() {
                   meta="Tinjau"
                 />
               ))}
+              {outbreaks.map((item) => (
+                <HomeRow
+                  key={item.id}
+                  href={`/world/${item.regionId}`}
+                  icon={Stethoscope}
+                  title={`Wabah di ${locationById(item.regionId)!.name}`}
+                  detail={
+                    item.status === "recovering"
+                      ? "Warga dalam pemulihan"
+                      : "Air bersih dan perawatan diperlukan"
+                  }
+                  urgent
+                />
+              ))}
+              {pendingBodies.map((item) => (
+                <HomeRow
+                  key={item.id}
+                  href={`/world/${item.locationId}`}
+                  icon={ShieldAlert}
+                  title={`Bangkai perlu ditangani · ${locationById(item.locationId)!.name}`}
+                  detail="Petugas memperingatkan risiko pencemaran air"
+                  urgent
+                />
+              ))}
               {injured.length ? (
                 <HomeRow
                   href="/adventurers"
@@ -110,7 +157,10 @@ export default function GuildHome() {
                   urgent
                 />
               ) : null}
-              {!notices.length && !injured.length ? (
+              {!notices.length &&
+              !injured.length &&
+              !outbreaks.length &&
+              !pendingBodies.length ? (
                 <div className="home-quiet">
                   <Check size={19} />
                   <span>Belum ada kabar mendesak.</span>
@@ -135,7 +185,7 @@ export default function GuildHome() {
                 icon={UsersRound}
                 title="Anggota Guild"
                 detail="Penugasan, pendidikan, dan perawatan."
-                meta={`${ready}/${state.members.length} siap`}
+                meta={`${ready}/${state.members.filter((member) => member.status !== "dead").length} siap`}
               />
               <HomeRow
                 href="/recruitment"
@@ -151,9 +201,9 @@ export default function GuildHome() {
           <section className="home-section" aria-labelledby="home-region">
             <div className="home-section-heading">
               <h2 id="home-region">Wilayah</h2>
-              <Link href="/world">
+              <a href="#peta-wilayah">
                 Peta <ArrowUpRight size={13} />
-              </Link>
+              </a>
             </div>
             <div className="home-list">
               {attackProfiles.map((profile) => {

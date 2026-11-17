@@ -421,6 +421,15 @@ export function localScores(state: GuildState, id: string): Scores | null {
     scores.livelihood -=
       occupied * 8 + damage * 0.4 + supplies.shortageDays * 3;
   }
+  for (const outbreak of state.epidemics?.outbreaks ?? []) {
+    if (outbreak.regionId !== id || outbreak.status === "resolved") continue;
+    const exposed = outbreak.waterUntil < state.day;
+    scores.health -=
+      outbreak.illness * 0.75 + (exposed ? outbreak.contamination * 0.1 : 0);
+    scores.food -= exposed ? outbreak.contamination * 0.2 : 0;
+    scores.access -= outbreak.illness * 0.2;
+    scores.livelihood -= outbreak.illness * 0.45;
+  }
   for (const incident of state.eventSystem ? [] : state.world.incidents) {
     if (incident.locationId !== id || incident.resolvedDay !== undefined)
       continue;

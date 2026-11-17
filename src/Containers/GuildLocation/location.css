@@ -1,0 +1,143 @@
+.guild-medieval .guild-location-page {
+  max-width: none;
+}
+.region-heading {
+  margin-bottom: 22px;
+}
+.region-heading > span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #bd9e6c;
+  margin-bottom: 7px;
+}
+.region-heading > p {
+  color: #b7a58a;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.region-map {
+  margin: 0 0 28px;
+}
+.region-map-scroll {
+  overflow-x: auto;
+  scrollbar-color: #9e8053 #30271e;
+}
+.region-map-canvas {
+  position: relative;
+  height: clamp(340px, 33vw, 410px);
+  min-width: 720px;
+  border: 1px solid #9b744a;
+  background: #beac7b;
+}
+.region-map-art {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.region-map-pin {
+  position: absolute;
+  transform: translate(-50%, -40%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.region-map-pin > span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e4bf83;
+  border-radius: 50%;
+  color: #f5e2b9;
+  background: #4f3d2c;
+  box-shadow:
+    0 2px 6px #38231266,
+    inset 0 0 0 3px #6a5035;
+}
+.region-map-pin > strong {
+  max-width: 160px;
+  font:
+    600 12px Georgia,
+    serif;
+  white-space: nowrap;
+  background: #e6d3a6;
+  color: #38261a;
+  border: 1px solid #a1855a;
+  padding: 2px 6px;
+}
+.region-map-pin:hover,
+.region-map-pin[aria-pressed="true"],
+.region-map-pin:focus-visible {
+  z-index: 2;
+}
+.region-map-pin:hover > span,
+.region-map-pin[aria-pressed="true"] > span {
+  background: #81603b;
+  box-shadow:
+    0 0 0 4px #84603944,
+    inset 0 0 0 3px #ba925c;
+}
+.region-map-pin:focus-visible {
+  outline: 2px solid #fff3ce;
+  outline-offset: 5px;
+}
+.region-map-pin.is-occupied > span {
+  background: #873c2c;
+  box-shadow:
+    0 0 0 4px #873c2c44,
+    inset 0 0 0 3px #b46846;
+}
+.region-map-pin.is-damaged > span {
+  background: #8e6831;
+}
+.region-map-caption {
+  position: absolute;
+  bottom: 23px;
+  left: 28px;
+  color: #58402a;
+  font:
+    700 10px Georgia,
+    serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.region-site-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 14px 17px;
+  background: #30271e;
+  border: 1px solid #70593c;
+  border-top: 0;
+  font-size: 12px;
+  color: #eedbbc;
+}
+.region-site-detail p {
+  margin-top: 4px;
+  color: #bba78a;
+}
+.region-site-detail small {
+  display: block;
+  margin-top: 5px;
+  color: #e4ad78;
+}
+.region-site-detail button {
+  background: transparent;
+  border: 0;
+  color: #cab18b;
+  padding: 4px;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .region-map-canvas {
+    height: 360px;
+  }
+}

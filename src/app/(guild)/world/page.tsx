@@ -1,4 +1,5 @@
-import GuildWorldContainer from "@/Containers/GuildWorld";
+import { redirect } from "next/navigation";
+
 export default function WorldPage() {
-  return <GuildWorldContainer />;
+  redirect("/monsters");
 }

@@ -72,7 +72,8 @@ export default function GuildInventoryContainer() {
       )}
       <p className="g-board-footer">
         Perlengkapan yang dibawa dalam ekspedisi tidak dapat dipindahkan hingga
-        tim kembali. Bonus perlengkapan masih berupa rancangan UI.
+        tim kembali. Bonus perlengkapan aktif mengikuti kondisinya. Perlengkapan
+        yang hilang tidak dapat dipinjamkan.
       </p>
     </>
   );

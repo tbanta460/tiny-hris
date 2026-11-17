@@ -45,7 +45,9 @@ export default function NextDayPanel({
       <div className="g-summary-row">
         <span>
           <Coins size={17} />
-          Kebutuhan {state.members.length} anggota
+          Kebutuhan{" "}
+          {state.members.filter((entry) => entry.status !== "dead").length}{" "}
+          anggota
         </span>
         <strong>−{dailyUpkeep(state)} G</strong>
       </div>

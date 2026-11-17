@@ -1,11 +1,17 @@
 import Link from "next/link";
+import { memberStamina, staminaTone } from "@/Data/memberCondition";
 import { ArrowUpRight, Heart, Activity } from "lucide-react";
 import { JobLabel, MemberStatus, Portrait } from "@/Components/GuildUI";
 import type { Adventurer } from "@/Types/guild";
 
 export default function MemberCard({ member }: { member: Adventurer }) {
+  const stamina = memberStamina(member);
+  const tone = staminaTone(stamina);
   return (
-    <Link className="g-member-card" href={`/adventurers/${member.id}`}>
+    <Link
+      className={`g-member-card ${member.status === "dead" ? "is-dead" : ""}`}
+      href={`/adventurers/${member.id}`}
+    >
       <div className="g-member-card-top">
         <Portrait member={member} size="large" />
         <div>
@@ -32,11 +38,18 @@ export default function MemberCard({ member }: { member: Adventurer }) {
           </strong>
         </div>
         <div>
-          <span>Kelelahan</span>
+          <span>Stamina</span>
           <strong
-            style={{ color: member.fatigue > 50 ? "#b1855d" : "#8c987d" }}
+            style={{
+              color:
+                tone === "green"
+                  ? "#8c987d"
+                  : tone === "gold"
+                    ? "#b1855d"
+                    : "#a5533c",
+            }}
           >
-            {member.fatigue}
+            {stamina}
             <small>%</small>
           </strong>
         </div>

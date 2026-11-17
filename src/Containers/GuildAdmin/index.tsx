@@ -1,4 +1,5 @@
 "use client";
+import EpidemicControls from "./components/EpidemicControls";
 import { Button } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import SettlementAttackStatus, {
@@ -16,10 +17,10 @@ export default function GuildAdminContainer() {
       <header className="g-page-heading">
         <div>
           <span className="g-eyebrow">MEJA PENGUJIAN VALENWOOD</span>
-          <h1>Admin · Serangan Monster</h1>
+          <h1>Admin · Uji Event</h1>
           <p>
-            Satu jenis event aktif: serangan ganas dan kerusakan fisik. Demo
-            cerita, wabah, pencemaran, dan pengungsian dinonaktifkan.
+            Uji serangan monster, pembersihan sisa pertempuran, dan wabah air.
+            Jadwal tersimpan tidak berubah ketika halaman dimuat ulang.
           </p>
         </div>
       </header>
@@ -38,6 +39,7 @@ export default function GuildAdminContainer() {
       ) : (
         <>
           <GuildEventOverview />
+          <EpidemicControls />
           <div className="a-admin-grid">
             <AttackControls />
             <SeasonSchedule />

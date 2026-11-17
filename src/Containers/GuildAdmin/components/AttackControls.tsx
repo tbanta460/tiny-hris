@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { monsters } from "@/Data/monsters";
 import { Button } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import {
@@ -17,6 +18,7 @@ export default function AttackControls() {
   const [site, setSite] = useState("west-fields");
   const [tier, setTier] = useState<AttackTier>("low");
   const [level, setLevel] = useState(1);
+  const [monster, setMonster] = useState("thorn-wolf");
   const system = state.eventSystem!;
   return (
     <section className="g-panel a-controls">
@@ -27,6 +29,19 @@ export default function AttackControls() {
         tidak dapat ditimpa oleh kawanan lain.
       </p>
       <div className="a-form">
+        <label>
+          Monster sasaran
+          <select
+            value={monster}
+            onChange={(event) => setMonster(event.target.value)}
+          >
+            {monsters.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Wilayah
           <select
@@ -74,7 +89,9 @@ export default function AttackControls() {
       <div className="a-inline-actions">
         <Button
           disabled={state.busy}
-          onClick={() => state.runCommand(["adminAttack", region, site, tier])}
+          onClick={() =>
+            state.runCommand(["adminAttack", region, site, tier, monster])
+          }
         >
           Picu serangan sekarang
         </Button>

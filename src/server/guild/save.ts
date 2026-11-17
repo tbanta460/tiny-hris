@@ -1,3 +1,10 @@
+import {
+  triggerEpidemic,
+  registerBattleRemains,
+  adminResolveEpidemic,
+} from "./epidemic";
+import { locationById } from "@/Data/world";
+import { monsterById } from "@/Data/monsters";
 import type { Database } from "@/server/db";
 import type { GuildNotice, GuildState } from "@/Types/guild";
 import type { GuildCommand } from "./commands";
@@ -78,6 +85,52 @@ export async function updateGuildSave(
       },
     );
     switch (command[0]) {
+      case "adminOutbreak": {
+        const error = triggerEpidemic(state, command[1], command[2], true);
+        state.notice = {
+          tone: error ? "error" : "success",
+          text: error ?? "Wabah air dipicu untuk pengujian.",
+        };
+        break;
+      }
+      case "adminRemains": {
+        if (
+          !state.epidemics ||
+          !locationById(command[1])?.sites.some(
+            (site) => site.id === command[2],
+          ) ||
+          !monsterById(command[3])
+        ) {
+          state.notice = {
+            tone: "error",
+            text: "Wilayah, tempat, atau monster uji tidak valid.",
+          };
+          break;
+        }
+        registerBattleRemains(
+          state,
+          {
+            id: `admin-remains-${++state.epidemics.serial}`,
+            locationId: command[1],
+            siteId: command[2],
+            encounter: { monsterId: command[3], count: 2 },
+          },
+          state.day,
+        );
+        state.notice = {
+          tone: "success",
+          text: "Sisa monster ditambahkan. Permintaan pembersihan tersedia.",
+        };
+        break;
+      }
+      case "adminResolveEpidemic": {
+        const error = adminResolveEpidemic(state, command[1]);
+        state.notice = {
+          tone: error ? "error" : "success",
+          text: error ?? "Wabah diakhiri tanpa EXP.",
+        };
+        break;
+      }
       case "adminAttack": {
         if (!state.eventSystem) {
           state.notice = {
@@ -92,6 +145,7 @@ export async function updateGuildSave(
           command[2],
           command[3],
           true,
+          command[4],
         );
         state.notice = {
           tone: error ? "error" : "success",
@@ -146,7 +200,7 @@ export async function updateGuildSave(
         break;
       }
       case "dispatch":
-        actions.dispatch(command[1], command[2]);
+        actions.dispatch(command[1], command[2], command[3]);
         break;
       case "schedule":
         actions.schedule(command[1], command[2]);

@@ -40,6 +40,7 @@ export default function EquipmentCard({
       <h3>{equipment.name}</h3>
       <p>
         {equipment.type} · {equipment.bonus}
+        {equipment.lost ? " · Hilang dalam penugasan" : ""}
       </p>
       <div className="g-equipment-condition">
         <span>Kondisi perlengkapan</span>
@@ -54,7 +55,7 @@ export default function EquipmentCard({
         className="g-select"
         aria-label={`Pemegang ${equipment.name}`}
         value={equipment.holderId ?? ""}
-        disabled={holder?.status === "expedition"}
+        disabled={equipment.lost || holder?.status === "expedition"}
         onChange={(event) =>
           equip(equipment.id, event.target.value || undefined)
         }

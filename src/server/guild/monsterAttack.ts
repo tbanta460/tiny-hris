@@ -1,3 +1,6 @@
+import { resolveMissionOutcome } from "./mission";
+import { monsterById } from "@/Data/monsters";
+import { registerBattleRemains, resolveEpidemicObjective } from "./epidemic";
 import type { GuildReport, GuildRequest, GuildState } from "@/Types/guild";
 import type {
   AttackRegion,
@@ -155,9 +158,9 @@ function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
     issuer: `Petugas ${placeName(attack.regionId)}`,
     description:
       "Monster menguasai tempat ini. Hentikan pendudukan agar warga dapat memulihkannya.",
-    briefing: `${attackTiers[attack.tier].label}: ${config.count + reinforcements * 2} Serigala Duri dilaporkan di lokasi. ${reinforcements ? "Kawanan tambahan telah memperkuat serangan." : "Cegat kawanan sebelum menyebar."} Rank adalah rekomendasi; kemampuan dan susunan tim menentukan kesiapan.`,
+    briefing: `${attackTiers[attack.tier].label}: ${config.count + reinforcements * 2} ${monsterById(attack.monsterId ?? "thorn-wolf")!.name} dilaporkan di lokasi. ${reinforcements ? "Kawanan tambahan telah memperkuat serangan." : "Cegat kawanan sebelum menyebar."} Rank adalah rekomendasi; kemampuan dan susunan tim menentukan kesiapan.`,
     encounter: {
-      monsterId: "thorn-wolf",
+      monsterId: attack.monsterId ?? "thorn-wolf",
       count: config.count + reinforcements * 2,
     },
     reward: 240 + config.count * 30 + reinforcements * 50,
@@ -183,7 +186,9 @@ export function triggerMonsterAttack(
   siteId: string,
   tier: AttackTier,
   forced: boolean,
+  monsterId = "thorn-wolf",
 ) {
+  if (!monsterById(monsterId)) return "Monster tidak ditemukan.";
   const system = state.eventSystem!;
   const place = locationById(regionId);
   if (!profileFor(regionId) || !place?.sites.some((site) => site.id === siteId))
@@ -207,6 +212,7 @@ export function triggerMonsterAttack(
   const attack: MonsterAttack = {
     id: `attack-${++system.serial}`,
     kind: "monster-assault",
+    monsterId,
     effectGroup: "destruction",
     regionId,
     tier,
@@ -256,7 +262,7 @@ function finishIfCleared(
     day,
     `${attack.id}-resolved`,
     `Serangan di ${placeName(attack.regionId)} dihentikan`,
-    "Seluruh lokasi yang dikuasai kawanan telah dibebaskan. Kerusakan fisik dipulihkan bertahap oleh pengelola setempat; tidak ada wabah atau racun tambahan dari event ini.",
+    "Seluruh lokasi yang dikuasai kawanan telah dibebaskan. Kerusakan fisik dipulihkan bertahap oleh pengelola setempat. Sisa monster tetap perlu ditangani.",
     attack.regionId,
     attack.id,
   );
@@ -352,13 +358,17 @@ export function resolveEventObjectives(
     const request = state.requests.find(
       (entry) => entry.id === expedition.requestId,
     );
-    if (!request?.eventAction) continue;
+    if (
+      !request ||
+      (!request.eventAction && !request.epidemicAction && !expedition.mission)
+    )
+      continue;
     expedition.objectiveResolvedDay = day;
     if (request.status === "expired") {
       expedition.outcome = "cancelled";
       continue;
     }
-    const good = expedition.readiness >= request.recommended;
+    const good = resolveMissionOutcome(state, expedition, request, day);
     expedition.outcome = good ? "success" : "failure";
     if (!good) {
       report(
@@ -372,7 +382,16 @@ export function resolveEventObjectives(
       );
       continue;
     }
-    if (request.eventAction === "hunt") {
+    if (request.encounter && request.eventAction !== "hunt")
+      registerBattleRemains(state, request, day);
+    if (request.epidemicAction) {
+      const reason = resolveEpidemicObjective(state, request, day);
+      if (reason) {
+        expedition.outcome = "cancelled";
+        request.status = "expired";
+        continue;
+      }
+    } else if (request.eventAction === "hunt") {
       const condition =
         state.eventSystem.sites[siteKey(request.locationId!, request.siteId!)];
       const attack = state.eventSystem.attacks.find(
@@ -389,6 +408,7 @@ export function resolveEventObjectives(
       }
       condition.occupiedBy = null;
       condition.clearedDay = day;
+      registerBattleRemains(state, request, day);
       report(
         state,
         day,
@@ -399,7 +419,7 @@ export function resolveEventObjectives(
         attack.id,
       );
       finishIfCleared(state, attack, day, true);
-    } else {
+    } else if (request.eventAction === "relief") {
       const region = request.locationId as AttackRegion;
       const profile = profileFor(region)!;
       const access = siteCapacity(

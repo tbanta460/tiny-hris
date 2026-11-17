@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import type { MissionStance } from "@/Types/mission";
 import type { GuildNotice, GuildState } from "@/Types/guild";
 import type { GuildCommand } from "@/server/guild/commands";
 import type { StoryId } from "@/Types/guild";
@@ -17,7 +18,11 @@ type GuildClient = GuildState & {
   notice: GuildNotice | null;
   load: () => Promise<void>;
   dismissNotice: () => void;
-  dispatch: (requestId: string, memberIds: string[]) => Action;
+  dispatch: (
+    requestId: string,
+    memberIds: string[],
+    stance?: MissionStance,
+  ) => Action;
   recruit: (id: string) => Action;
   schedule: (memberId: string, institutionId: string) => Action;
   rest: (id: string) => Action;
@@ -136,7 +141,8 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
       }
     },
     dismissNotice: () => set({ notice: null }),
-    dispatch: (id, members) => send(["dispatch", id, members]),
+    dispatch: (id, members, stance = "safe") =>
+      send(["dispatch", id, members, stance]),
     recruit: (id) => send(["recruit", id]),
     schedule: (member, institution) => send(["schedule", member, institution]),
     rest: (id) => send(["rest", id]),

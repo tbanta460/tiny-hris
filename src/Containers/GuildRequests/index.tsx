@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Search, Filter, ScrollText } from "lucide-react";
@@ -18,20 +19,26 @@ export default function GuildRequestsContainer() {
     : "open";
   const [search, setSearch] = useState("");
   const selected = params.get("request");
+  const eventId = params.get("event");
+  const eventQuery = eventId ? `&event=${encodeURIComponent(eventId)}` : "";
   const setFilter = (value: string) =>
-    router.push(`/requests?status=${value}`, { scroll: false });
+    router.push(`/requests?status=${value}${eventQuery}`, { scroll: false });
   const setSelected = (id: string) =>
     router.push(
-      `/requests?status=${filter}&request=${encodeURIComponent(id)}`,
+      `/requests?status=${filter}${eventQuery}&request=${encodeURIComponent(id)}`,
       { scroll: false },
     );
   const close = useCallback(
-    () => router.replace(`/requests?status=${filter}`, { scroll: false }),
-    [router, filter],
+    () =>
+      router.replace(`/requests?status=${filter}${eventQuery}`, {
+        scroll: false,
+      }),
+    [router, filter, eventQuery],
   );
   const boardRequests = requests.filter(
     (request) =>
       request.kind !== "story" &&
+      (!eventId || request.eventId === eventId) &&
       (!request.locationId ||
         world.discovered[request.locationId] !== undefined),
   );
@@ -64,7 +71,14 @@ export default function GuildRequestsContainer() {
           </Badge>
         </div>
       </header>
-      <StoryShelf />
+      {eventId ? (
+        <div className="g-callout">
+          <p>Menampilkan permintaan terkait kejadian ini.</p>
+          <Link href="/requests">Semua permintaan →</Link>
+        </div>
+      ) : (
+        <StoryShelf />
+      )}
       <div className="g-toolbar">
         <div className="g-tabs" role="tablist" aria-label="Status permintaan">
           {[

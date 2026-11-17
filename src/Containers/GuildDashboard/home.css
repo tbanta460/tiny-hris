@@ -225,99 +225,20 @@
   }
 }
 
-.home-community {
-  margin: -8px 0 28px;
+.home-map {
+  margin: 0 0 28px;
+  overflow-x: auto;
+  scroll-margin-top: 84px;
+  scrollbar-color: #9e8053 #30271e;
 }
-.guild-home .home-community h2 {
-  margin: 0 0 12px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  color: #bdad94;
-}
-.home-community-values {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: 0;
-  border-top: 1px solid #534437;
-  border-bottom: 1px solid #534437;
-  background: #28231e;
-}
-.home-community-stat {
-  min-width: 0;
-  padding: 16px 18px;
-  --community-tone: #adc08f;
-}
-.home-community-stat + .home-community-stat {
-  border-left: 1px solid #4a3e33;
-}
-.home-community-stat.is-fair {
-  --community-tone: #e0bb79;
-}
-.home-community-stat.is-low {
-  --community-tone: #e1997e;
-}
-.home-community-stat dt {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  font-size: 11px;
-  color: #cebea5;
-  line-height: 1.4;
-}
-.home-community-stat dt svg {
-  flex-shrink: 0;
-  color: #c4a76e;
-}
-.home-community-stat dd {
-  margin: 6px 0 10px;
-  color: var(--community-tone);
-  font-size: 23px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.home-community-stat dd small {
-  margin-left: 4px;
-  color: #ad9b80;
-  font-size: 11px;
-  font-weight: 400;
-}
-.home-community-track {
-  height: 3px;
-  background: #463b2f;
-}
-.home-community-track span {
-  display: block;
-  height: 100%;
-  background: var(--community-tone);
-}
-@media (max-width: 1000px) {
-  .home-community-stat {
-    padding: 12px;
-  }
+.home-map .c-map {
+  min-height: 300px;
+  height: clamp(300px, 32vw, 420px);
+  aspect-ratio: auto;
 }
 @media (max-width: 600px) {
-  .home-community-values {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .home-community-stat + .home-community-stat {
-    border-left: 0;
-  }
-  .home-community-stat:nth-child(even) {
-    border-left: 1px solid #4a3e33;
-  }
-  .home-community-stat:nth-child(n + 3) {
-    border-top: 1px solid #4a3e33;
-  }
-  .home-community-stat:last-child {
-    grid-column: 1/-1;
-  }
-  .home-community-stat dt {
-    min-height: 20px;
-  }
-  .home-community-stat dd {
-    font-size: 21px;
-    margin-top: 3px;
+  .home-map .c-map {
+    min-width: 600px;
+    height: 340px;
   }
 }

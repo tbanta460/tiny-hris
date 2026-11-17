@@ -15,6 +15,8 @@ import {
   Menu,
   RotateCcw,
   ScrollText,
+  Swords,
+  Ship,
   UserRoundPlus,
   UsersRound,
   X,
@@ -32,13 +34,16 @@ import "@/Components/GuildWorld/world.css";
 import "@/Components/GuildWorld/atlas.css";
 import "@/Components/GuildWorld/attacks.css";
 import "./compact.css";
+import "@/Containers/GuildRequests/components/mission.css";
+import "@/Components/GuildWorld/epidemic.css";
 
 const navigation = [
   { href: "/dashboard", label: "Beranda Guild", icon: LayoutGrid },
   { href: "/requests", label: "Papan Permintaan", icon: ScrollText },
   { href: "/adventurers", label: "Anggota Guild", icon: UsersRound },
   { href: "/recruitment", label: "Pendaftaran", icon: UserRoundPlus },
-  { href: "/world", label: "Peta Wilayah", icon: BookOpen },
+  { href: "/monsters", label: "Info Monster", icon: Swords },
+  { href: "/imports", label: "Impor & Pasokan", icon: Ship },
   { href: "/institutions", label: "Relasi & Lembaga", icon: Building2 },
   { href: "/inventory", label: "Perlengkapan", icon: Backpack },
   { href: "/reports", label: "Buku Laporan", icon: BookOpen },
@@ -103,7 +108,8 @@ export default function GuildShell({ children }: { children: ReactNode }) {
         {navigation.map(({ href, label, icon: Icon }) => {
           const active =
             path === href ||
-            (href === "/dashboard" && path === "/") ||
+            (href === "/dashboard" &&
+              (path === "/" || path.startsWith("/world/"))) ||
             path.startsWith(href + "/");
           const count =
             href === "/requests"
@@ -283,8 +289,8 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             </p>
             <h3>Catatan wilayah</h3>
             <p>
-              Buka Peta Wilayah untuk meninjau kondisi tempat, perjalanan, dan
-              kebutuhan setempat.
+              Pilih lokasi pada peta di Beranda Guild untuk meninjau kondisi
+              tempat, perjalanan, dan kebutuhan setempat.
             </p>
             <hr />
             <Button

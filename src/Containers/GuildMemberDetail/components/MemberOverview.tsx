@@ -1,10 +1,15 @@
+"use client";
+import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { memberBattleProfile } from "@/Data/mission";
 import { Sparkles } from "lucide-react";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
 import { Badge, Meter, Panel } from "@/Components/GuildUI";
 import type { Adventurer, Attribute } from "@/Types/guild";
-import { adventurerBattleStats, battleLabels } from "@/Data/monsters";
+import { battleLabels } from "@/Data/monsters";
 
 export default function MemberOverview({ member }: { member: Adventurer }) {
+  const equipment = useGuildPrototypeStore((state) => state.equipment);
+  const profile = memberBattleProfile(member, equipment);
   return (
     <div className="g-stack">
       <Panel title="Status tempur" eyebrow="PERSIAPAN PENUGASAN">
@@ -13,19 +18,14 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
             {Object.entries(battleLabels).map(([key, label]) => (
               <div key={key}>
                 <dt>{label}</dt>
-                <dd>
-                  {
-                    adventurerBattleStats(member)[
-                      key as keyof typeof battleLabels
-                    ]
-                  }
-                </dd>
+                <dd>{profile.stats[key as keyof typeof battleLabels]}</dd>
               </div>
             ))}
           </dl>
           <p>
-            Dihitung dari atribut, job, level, dan rank. Susunan job serta
-            pertahanan monster ikut memengaruhi kesiapan tim.
+            Dihitung dari atribut, job, level, kondisi, dan perlengkapan yang
+            dibawa. Jangkauan fisik {profile.capabilities.physicalRange} m ·
+            sihir {profile.capabilities.magicRange} m.
           </p>
         </div>
       </Panel>

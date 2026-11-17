@@ -13,6 +13,7 @@ export interface RegionSupplies {
   foodScore: number;
 }
 export interface MonsterAttack {
+  monsterId?: string;
   id: string;
   kind: "monster-assault";
   effectGroup: "destruction";

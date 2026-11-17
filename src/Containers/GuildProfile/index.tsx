@@ -39,7 +39,8 @@ export default function GuildProfileContainer() {
           },
           {
             label: "Anggota terdaftar",
-            value: state.members.length,
+            value: state.members.filter((entry) => entry.status !== "dead")
+              .length,
             unit: `/ ${state.capacity}`,
             icon: UsersRound,
           },
@@ -102,7 +103,13 @@ export default function GuildProfileContainer() {
                 dasar.
               </p>
               <div className="g-summary-row">
-                <span>{state.members.length} anggota × 18 G</span>
+                <span>
+                  {
+                    state.members.filter((entry) => entry.status !== "dead")
+                      .length
+                  }{" "}
+                  anggota × 18 G
+                </span>
                 <strong>{dailyUpkeep(state)} G / hari</strong>
               </div>
               <p style={{ marginTop: 15 }}>
