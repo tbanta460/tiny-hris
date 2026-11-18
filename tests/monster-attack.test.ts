@@ -411,8 +411,25 @@ test("admin authorization, validation, persistence, migration and reset are enfo
     assert.equal(migrated.simulationMode, "foundation");
     assert.equal(migrated.westernArc.phase, "resolved");
     assert.equal(
-      migrated.requests.some((request) => request.status === "open"),
+      migrated.requests.some(
+        (request) =>
+          request.status === "open" && !request.id.startsWith("institution-"),
+      ),
       false,
+    );
+    assert.equal(
+      migrated.requests.filter(
+        (request) => request.status === "open" && request.institutionId,
+      ).length,
+      2,
+    );
+    assert.ok(
+      migrated.requests.some(
+        (request) =>
+          request.id === "herbs" &&
+          request.status === "active" &&
+          request.institutionId === "whitehaven",
+      ),
     );
     assert.ok(migrated.eventSystem);
     assert.equal(guildLevel(xpForLevel(5)), 5);

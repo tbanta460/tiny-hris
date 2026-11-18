@@ -1,5 +1,6 @@
 import { GraduationCap, Mail, ArrowUpRight } from "lucide-react";
 import { Badge, Button, Gold, JobLabel, Portrait } from "@/Components/GuildUI";
+import { graduateQualityLabels } from "@/Data/academyGraduation";
 import type { Applicant } from "@/Types/guild";
 
 export default function ApplicantCard({
@@ -19,6 +20,16 @@ export default function ApplicantCard({
         )}{" "}
         {applicant.source}
       </span>
+      {applicant.recommendation ? (
+        <Badge
+          tone={
+            applicant.recommendation.quality === "excellent" ? "violet" : "gold"
+          }
+        >
+          {graduateQualityLabels[applicant.recommendation.quality]} · Tahun{" "}
+          {applicant.recommendation.year}
+        </Badge>
+      ) : null}
       <div className="g-application-profile">
         <Portrait member={applicant.member} size="large" />
         <div>

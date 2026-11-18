@@ -1,0 +1,104 @@
+import { nextCalendarDate } from "@/Data/academyGraduation";
+import { generateSeasonSchedule } from "@/Data/monsterAttack";
+import { generateEpidemicSchedule } from "@/Data/epidemic";
+import type { GuildState } from "@/Types/guild";
+
+/** Debug-only calendar translation. No daily costs, rewards or world ticks run. */
+export function setDebugCalendar(
+  previous: GuildState,
+  seasonIndex: number,
+  dayOfSeason: number,
+): GuildState {
+  if (
+    !Number.isInteger(seasonIndex) ||
+    seasonIndex < 0 ||
+    seasonIndex > 3 ||
+    !Number.isInteger(dayOfSeason) ||
+    dayOfSeason < 1 ||
+    dayOfSeason > 30
+  )
+    throw new Error("Tanggal uji tidak valid.");
+  const target = nextCalendarDate(previous.day, seasonIndex, dayOfSeason);
+  const delta = target - previous.day;
+  if (!delta) return structuredClone(previous);
+  const state = structuredClone(previous);
+  const shift = (value: number | undefined | null) =>
+    typeof value === "number" ? value + delta : value;
+  state.day = target;
+  state.lastSummaryDay = null;
+  for (const member of state.members) {
+    if (member.availableDay !== undefined) member.availableDay += delta;
+    if (member.training) {
+      member.training.startedDay += delta;
+      member.training.endDay += delta;
+    }
+    if (member.death) member.death.day += delta;
+  }
+  for (const request of state.requests) {
+    request.postedDay += delta;
+    if (request.deadline !== undefined) request.deadline += delta;
+  }
+  for (const expedition of state.expeditions) {
+    expedition.departedDay += delta;
+    expedition.returnDay += delta;
+    for (const key of [
+      "objectiveDay",
+      "objectiveResolvedDay",
+      "missionResolvedDay",
+    ] as const)
+      if (expedition[key] !== undefined) expedition[key] += delta;
+  }
+  for (const incident of state.world.incidents) {
+    incident.openedDay += delta;
+    if (incident.resolvedDay !== undefined) incident.resolvedDay += delta;
+  }
+  for (const remains of state.world.remains) {
+    remains.day += delta;
+    if (remains.handledDay !== undefined) remains.handledDay += delta;
+    if (remains.waterRiskDay !== undefined) remains.waterRiskDay += delta;
+  }
+  for (const id of Object.keys(state.world.discovered))
+    state.world.discovered[id] += delta;
+  for (const id of Object.keys(state.storyStarted))
+    state.storyStarted[id] += delta;
+  for (const story of Object.values(state.stories))
+    if (story) story.startedDay += delta;
+  for (const report of state.reports) report.day += delta;
+  state.westernArc.riverDay = shift(state.westernArc.riverDay) as number | null;
+  state.westernArc.outbreakDay = shift(state.westernArc.outbreakDay) as
+    | number
+    | null;
+  if (state.institutionRelations)
+    for (const id of Object.keys(state.institutionRelations.nextOfferDay))
+      state.institutionRelations.nextOfferDay[id] += delta;
+  if (state.eventSystem) {
+    for (const attack of state.eventSystem.attacks) {
+      attack.startDay += delta;
+      attack.nextSpreadDay += delta;
+      attack.resolvedDay = shift(attack.resolvedDay) as number | null;
+    }
+    for (const site of Object.values(state.eventSystem.sites))
+      site.clearedDay = shift(site.clearedDay) as number | null;
+    state.eventSystem.schedule = [];
+    state.eventSystem.generatedSeasons = [];
+    generateSeasonSchedule(state.eventSystem, target, target + 1);
+  }
+  if (state.epidemics) {
+    for (const outbreak of state.epidemics.outbreaks) {
+      outbreak.startDay += delta;
+      if (outbreak.resolvedDay !== undefined) outbreak.resolvedDay += delta;
+      if (outbreak.waterUntil > 0) outbreak.waterUntil += delta;
+      if (outbreak.careUntil > 0) outbreak.careUntil += delta;
+    }
+    state.epidemics.lastDay = target;
+    state.epidemics.schedule = [];
+    state.epidemics.generatedSeasons = [];
+    generateEpidemicSchedule(
+      state.epidemics,
+      target,
+      state.eventSystem?.guildXp ?? 0,
+      target + 1,
+    );
+  }
+  return state;
+}

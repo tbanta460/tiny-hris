@@ -30,6 +30,7 @@ type GuildClient = GuildState & {
     training?: TrainingSelection,
   ) => Action;
   buyEquipment: (equipmentId: string, memberId: string) => Action;
+  purchaseStock: (templateId: string, quantity: number) => Action;
   claimLoot: (lootId: string, equipmentId: string, memberId: string) => Action;
   rest: (id: string) => Action;
   examine: (id: string) => Action;
@@ -98,6 +99,8 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
   };
   return {
     adminEnabled: false,
+    institutionRelations: undefined,
+    academyGraduation: undefined,
     runCommand: send,
     guildName: "Silverbranch",
     day: 0,
@@ -156,6 +159,8 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
           ? ["schedule", member, institution, training]
           : ["schedule", member, institution],
       ),
+    purchaseStock: (template, quantity) =>
+      send(["purchaseStock", template, quantity]),
     buyEquipment: (item, member) => send(["buyEquipment", item, member]),
     claimLoot: (loot, item, member) => send(["claimLoot", loot, item, member]),
     rest: (id) => send(["rest", id]),

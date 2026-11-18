@@ -231,7 +231,7 @@ test("certification uses fieldwork and a capped educational contribution, indepe
 
 test("training duration, gains, diminishing returns and fees are deterministic before enrollment", () => {
   const member = hero();
-  const academy = createGuildStart().institutions[0];
+  const academy = { ...createGuildStart().institutions[0], relationship: 60 };
   const short = trainingPreview(
     member,
     { program: "short", attributes: ["strength"] },

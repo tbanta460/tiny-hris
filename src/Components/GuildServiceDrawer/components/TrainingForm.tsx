@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
-import { ATTRIBUTE_LABELS, formatGold } from "@/Data/guildPrototype";
+import ServicePrice from "@/Components/GuildUI/ServicePrice";
+import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
 import {
   trainingAttributes,
   trainingPreview,
@@ -100,6 +101,11 @@ export default function TrainingForm({
           <div>
             <span>Durasi</span>
             <strong>
+              {preview.baseDays !== preview.endDay - state.day ? (
+                <>
+                  <del>{preview.baseDays} hari</del> →{" "}
+                </>
+              ) : null}
               {preview.endDay - state.day} hari · kembali hari {preview.endDay}
             </strong>
           </div>
@@ -109,7 +115,10 @@ export default function TrainingForm({
           </div>
           <div>
             <span>Biaya dari kas guild</span>
-            <strong>{formatGold(preview.cost)} G</strong>
+            <ServicePrice
+              base={preview.baseCost ?? preview.cost}
+              amount={preview.cost}
+            />
           </div>
         </section>
       ) : (

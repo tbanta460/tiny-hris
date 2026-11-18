@@ -3,7 +3,9 @@ import { useCallback, useState } from "react";
 import { GraduationCap, HeartPulse, Hammer } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { Button, Drawer } from "@/Components/GuildUI";
-import { formatGold } from "@/Data/guildPrototype";
+import { institutionQuote } from "@/Data/institutions";
+import ServicePrice from "@/Components/GuildUI/ServicePrice";
+import ForgeServices from "./components/ForgeServices";
 import TrainingForm from "./components/TrainingForm";
 
 export default function GuildServiceDrawer({
@@ -22,6 +24,7 @@ export default function GuildServiceDrawer({
     (entry) => entry.id === institutionId,
   );
   if (!institution) return null;
+  const quote = institutionQuote(institution);
   const academy = institution.type === "academy";
   const Icon = academy
     ? GraduationCap
@@ -47,29 +50,11 @@ export default function GuildServiceDrawer({
         <Icon size={30} strokeWidth={1} />
         <p>{institution.subtitle}</p>
       </div>
+      <p className="g-section-note relation-quote-note">
+        Hubungan {institution.relationship}/100 · {quote.tier.label}
+      </p>
       {institution.type === "forge" ? (
-        <>
-          <p className="g-body-copy">
-            Perbaiki stok milik guild yang tersedia untuk dijual.
-          </p>
-          <div className="g-invoice">
-            <span>Biaya pemeliharaan</span>
-            <strong>70 G</strong>
-          </div>
-          <div className="g-drawer-actions">
-            <Button variant="secondary" onClick={close}>
-              Tutup
-            </Button>
-            <Button
-              disabled={state.busy || state.gold < 70}
-              onClick={async () => {
-                if (await state.repair()) close();
-              }}
-            >
-              Rawat stok guild
-            </Button>
-          </div>
-        </>
+        <ForgeServices institution={institution} />
       ) : (
         <>
           <p className="g-section-note">
@@ -115,9 +100,16 @@ export default function GuildServiceDrawer({
               </p>
               <div className="g-invoice">
                 <span>Durasi</span>
-                <strong>{institution.duration} hari</strong>
+                <strong>
+                  {quote.baseDays !== quote.days ? (
+                    <>
+                      <del>{quote.baseDays} hari</del> →{" "}
+                    </>
+                  ) : null}
+                  {quote.days} hari
+                </strong>
                 <span>Biaya dari kas guild</span>
-                <strong>{formatGold(institution.price)} G</strong>
+                <ServicePrice base={quote.baseCost} amount={quote.cost} />
               </div>
               <div className="g-drawer-actions">
                 <Button variant="secondary" onClick={close}>
@@ -128,7 +120,7 @@ export default function GuildServiceDrawer({
                     state.busy ||
                     !member ||
                     used >= institution.capacity ||
-                    state.gold < institution.price
+                    state.gold < quote.cost
                   }
                   onClick={async () => {
                     if (await state.schedule(selected, institution.id)) close();

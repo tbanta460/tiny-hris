@@ -16,6 +16,8 @@ import {
   requestRelief,
   triggerMonsterAttack,
 } from "./monsterAttack";
+import { setDebugCalendar } from "./debugCalendar";
+import { calendarLabel } from "@/Data/calendar";
 import { normalizeWorld } from "./world";
 
 type Save = { state: GuildState; revision: number };
@@ -85,6 +87,17 @@ export async function updateGuildSave(
       },
     );
     switch (command[0]) {
+      case "adminSetCalendar": {
+        const next = setDebugCalendar(state, command[1], command[2]);
+        state = {
+          ...next,
+          notice: {
+            tone: "success",
+            text: `Kalender uji dipindah ke ${calendarLabel(next.day)}.`,
+          },
+        };
+        break;
+      }
       case "adminOutbreak": {
         const error = triggerEpidemic(state, command[1], command[2], true);
         state.notice = {
@@ -204,6 +217,9 @@ export async function updateGuildSave(
         break;
       case "schedule":
         actions.schedule(command[1], command[2], command[3]);
+        break;
+      case "purchaseStock":
+        actions.purchaseStock(command[1], command[2]);
         break;
       case "buyEquipment":
         actions.buyEquipment(command[1], command[2]);

@@ -1,4 +1,5 @@
 "use client";
+import CalendarControls from "./components/CalendarControls";
 import EpidemicControls from "./components/EpidemicControls";
 import { Button } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -38,6 +39,7 @@ export default function GuildAdminContainer() {
         </div>
       ) : (
         <>
+          <CalendarControls key={state.resetGeneration} />
           <GuildEventOverview />
           <EpidemicControls />
           <div className="a-admin-grid">

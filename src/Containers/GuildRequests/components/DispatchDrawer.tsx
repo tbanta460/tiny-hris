@@ -1,5 +1,10 @@
 "use client";
 import { useCallback, useState } from "react";
+import {
+  requestInstitution,
+  RELATION_SUCCESS,
+  RELATION_FAILURE,
+} from "@/Data/institutions";
 import { requiredLeaderRank, teamCertified } from "@/Data/memberProgression";
 import { equipmentTemplates } from "@/Data/equipment";
 import { memberStamina } from "@/Data/memberCondition";
@@ -39,6 +44,7 @@ export default function DispatchDrawer({
   const request = state.requests.find((entry) => entry.id === requestId);
   if (!request) return null;
   const priority = requestPriority(request, state);
+  const institution = requestInstitution(state, request);
   const monster = request.encounter && monsterById(request.encounter.monsterId);
   const storyReady =
     request.kind !== "story" || isChapterReady(state, request.id);
@@ -86,6 +92,12 @@ export default function DispatchDrawer({
         </Badge>
       </div>
       <p className="g-body-copy">{request.description}</p>
+      {institution ? (
+        <p className="relation-quest-note">
+          {institution.name} · Hubungan +{RELATION_SUCCESS} jika berhasil,{" "}
+          {RELATION_FAILURE} jika gagal.
+        </p>
+      ) : null}
       <details className="c-fold">
         <summary>Surat lengkap</summary>
         <p className="g-body-copy">{request.briefing}</p>

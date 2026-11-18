@@ -67,6 +67,7 @@ export interface GuildRequest {
   rank: string;
   location: string;
   issuer: string;
+  institutionId?: string;
   description: string;
   briefing: string;
   reward: number;
@@ -137,6 +138,7 @@ export interface GuildEquipment {
   ownerId?: string;
   slot?: "weapon" | "offhand" | "armor" | "accessory";
   price?: number;
+  purchaseCost?: number;
   templateId?: string;
   lootId?: string;
   combat?: EquipmentCombat;
@@ -172,6 +174,29 @@ export interface Applicant {
   source: "Pendaftaran umum" | "Rekomendasi akademi";
   fee: number;
   motivation: string;
+  recommendation?: {
+    cohortId: string;
+    institutionId: string;
+    year: number;
+    quality: "ordinary" | "promising" | "excellent";
+    expiresDay: number;
+  };
+}
+export interface AcademyGraduation {
+  version: 1;
+  announcements: Record<string, boolean>;
+  cohorts: Record<
+    string,
+    {
+      institutionId: string;
+      year: number;
+      relationship: number;
+      issuedDay: number;
+      startDay: number;
+      expiresDay: number;
+      candidates: Applicant[];
+    }
+  >;
 }
 export interface CommunityState {
   grainDays: number;
@@ -185,6 +210,8 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  academyGraduation?: AcademyGraduation;
+  institutionRelations?: InstitutionRelations;
   memberSystemVersion?: 1;
   loot?: EquipmentLoot[];
   simulationMode?: "foundation";
@@ -222,8 +249,16 @@ export interface TrainingRecord extends TrainingSelection {
   startedDay: number;
   endDay: number;
   cost: number;
+  baseCost?: number;
+  baseDays?: number;
   gains: Partial<Record<Attribute, number>>;
   rankXp: number;
+}
+export interface InstitutionRelations {
+  version: 1;
+  settled: Record<string, boolean>;
+  nextOfferDay: Record<string, number>;
+  purchaseSerial: number;
 }
 export interface EquipmentLoot {
   id: string;

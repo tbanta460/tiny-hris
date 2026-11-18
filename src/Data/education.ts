@@ -5,6 +5,7 @@ import type {
   TrainingRecord,
   TrainingSelection,
 } from "@/Types/guild";
+import { institutionQuote } from "./institutions";
 export const trainingAttributes: Attribute[] = [
   "strength",
   "agility",
@@ -40,6 +41,11 @@ export function trainingPreview(
   if (!validTraining(selection) || institution.type !== "academy") return null;
   const program = trainingPrograms[selection.program];
   const duration = program.days + (selection.attributes.length === 3 ? 2 : 0);
+  const quote = institutionQuote(
+    institution,
+    Math.ceil((institution.price * duration) / 3),
+    duration,
+  );
   const gains: Partial<Record<Attribute, number>> = {};
   for (const a of selection.attributes) {
     const current = member.attributes[a];
@@ -68,8 +74,10 @@ export function trainingPreview(
     attributes: [...selection.attributes],
     institutionId: institution.id,
     startedDay: day,
-    endDay: day + duration,
-    cost: Math.ceil((institution.price * duration) / 3),
+    endDay: day + quote.days,
+    cost: quote.cost,
+    baseCost: quote.baseCost,
+    baseDays: quote.baseDays,
     gains,
     rankXp,
   };

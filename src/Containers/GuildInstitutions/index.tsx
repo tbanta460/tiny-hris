@@ -1,32 +1,30 @@
 "use client";
 import { useCallback, useState } from "react";
-import { Handshake, Check } from "lucide-react";
 import GuildServiceDrawer from "@/Components/GuildServiceDrawer";
-import { Button, Panel } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { relationTiers } from "@/Data/institutions";
 import InstitutionCard from "./components/InstitutionCard";
 
-export default function GuildInstitutionsContainer() {
-  const { institutions, members, partner, gold } = useGuildPrototypeStore();
-  const [selected, setSelected] = useState<string | null>(null);
+export default function GuildInstitutionsContainer({
+  initialInstitution,
+}: {
+  initialInstitution?: string;
+}) {
+  const { institutions, members } = useGuildPrototypeStore();
+  const [selected, setSelected] = useState<string | null>(
+    initialInstitution ?? null,
+  );
   const close = useCallback(() => setSelected(null), []);
   return (
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">
-            GUILD YANG KUAT TIDAK BERDIRI SENDIRI
-          </span>
-          <h1>Jaringan yang Bisa Diandalkan</h1>
+          <h1>Relasi & Lembaga</h1>
           <p>
-            Bangun hubungan dengan pihak yang membantu anggota tumbuh, pulih,
-            dan kembali bertualang.
+            Tuntaskan pekerjaan lembaga untuk memperoleh harga dan waktu layanan
+            yang lebih baik.
           </p>
         </div>
-        <span className="g-section-note">
-          {institutions.filter((institution) => institution.partnership).length}{" "}
-          mitra aktif
-        </span>
       </header>
       <div className="g-institution-grid">
         {institutions.map((institution) => (
@@ -34,73 +32,56 @@ export default function GuildInstitutionsContainer() {
             key={institution.id}
             institution={institution}
             occupied={
-              members.filter(
-                (member) =>
-                  member.status ===
-                  (institution.type === "academy" ? "academy" : "treatment"),
-              ).length
+              institution.type === "forge"
+                ? 0
+                : members.filter(
+                    (member) =>
+                      member.status ===
+                      (institution.type === "academy"
+                        ? "academy"
+                        : "treatment"),
+                  ).length
             }
             onSelect={setSelected}
           />
         ))}
       </div>
-      <div style={{ marginTop: 25 }}>
-        <Panel
-          title="Kesepakatan kerja sama"
-          eyebrow="KEPERCAYAAN DIBANGUN DARI WAKTU KE WAKTU"
-        >
-          <div className="g-member-task-list">
-            {institutions.map((institution) => (
-              <article
-                key={institution.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 16,
-                }}
-              >
-                <div>
-                  <h3>
-                    <Handshake
-                      size={14}
-                      style={{ display: "inline", marginRight: 7 }}
-                    />
-                    {institution.name}
-                  </h3>
-                  <p>
-                    {institution.partnership
-                      ? "Kerja sama aktif. Penggunaan layanan membantu menjaga hubungan baik."
-                      : "Bangun kerja sama awal dengan iuran 150 G untuk mempererat hubungan."}
-                  </p>
-                </div>
-                {institution.partnership ? (
-                  <span
-                    className="g-text-green"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 4,
-                      fontSize: 10,
-                    }}
-                  >
-                    <Check size={13} />
-                    Aktif
-                  </span>
-                ) : (
-                  <Button
-                    disabled={gold < 150}
-                    variant="secondary"
-                    onClick={() => partner(institution.id)}
-                  >
-                    Jalin kerja sama
-                  </Button>
-                )}
-              </article>
-            ))}
-          </div>
-        </Panel>
-      </div>
+      <details className="relation-rules c-fold">
+        <summary>Pengaruh hubungan</summary>
+        <div className="relation-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hubungan</th>
+                <th>Harga</th>
+                <th>Pendidikan / perawatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {relationTiers.map((tier) => (
+                <tr key={tier.min}>
+                  <td>
+                    {tier.min}–{tier.max} · {tier.label}
+                  </td>
+                  <td>{tier.pricePercent}% harga dasar</td>
+                  <td>
+                    {tier.extraDays > 0
+                      ? `+${tier.extraDays} hari`
+                      : tier.extraDays < 0
+                        ? "−1 hari, minimal 1 hari"
+                        : "Durasi dasar"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Berhasil menyelesaikan pekerjaan lembaga: hubungan +8. Gagal setelah
+          menerima tugas: −2. Membiarkan pekerjaan tetap tersedia tidak
+          menurunkan hubungan. Tugas event tidak mengubah relasi.
+        </p>
+      </details>
       {selected ? (
         <GuildServiceDrawer institutionId={selected} onClose={close} />
       ) : null}

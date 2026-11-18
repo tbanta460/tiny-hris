@@ -30,17 +30,6 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
           </p>
         </div>
       </Panel>
-      <Panel title="Di balik nama seorang petualang" eyebrow="LATAR BELAKANG">
-        <div className="g-bio">
-          <p>{member.bio}</p>
-          <div className="g-traits">
-            {member.traits.map((trait) => (
-              <Badge key={trait}>{trait}</Badge>
-            ))}
-          </div>
-          <div className="g-ambition">“{member.ambition}”</div>
-        </div>
-      </Panel>
       <Panel title="Kemampuan dasar" eyebrow="POTENSI & PERKEMBANGAN">
         <div className="g-attribute-grid">
           {(Object.keys(member.attributes) as Attribute[]).map((key) => (

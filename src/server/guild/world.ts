@@ -1,3 +1,5 @@
+import { initializeAcademyGraduation } from "./academyGraduation";
+import { initializeInstitutionRelations } from "./institutions";
 import { initializeMemberSystems } from "./memberSystems";
 import { initializeEpidemics } from "./epidemic";
 import {
@@ -56,6 +58,8 @@ export function normalizeWorld(state: GuildState, seed = 1): GuildState {
     seed,
   );
   state = initializeEpidemics(state, seed);
+  state = initializeInstitutionRelations(state);
+  state = initializeAcademyGraduation(state, seed);
   const world = state.world ?? initialWorld(state.day);
   const discovered = {
     ...initialWorld(state.day).discovered,

@@ -1,56 +1,72 @@
 "use client";
 import { useCallback, useState } from "react";
-import { UserRoundPlus, TrendingUp, Info } from "lucide-react";
+import { UserRoundPlus } from "lucide-react";
 import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { graduationPeriod } from "@/Data/academyGraduation";
 import ApplicantCard from "./components/ApplicantCard";
 import ApplicantReview from "./components/ApplicantReview";
 
-export default function GuildRecruitmentContainer() {
-  const { applicants, capacity, members, publicTrust } =
-    useGuildPrototypeStore();
+export default function GuildRecruitmentContainer({
+  initialSource = "public",
+}: {
+  initialSource?: "public" | "academy";
+}) {
+  const { applicants, capacity, members, day } = useGuildPrototypeStore();
+  const [source, setSource] = useState(initialSource);
   const [selected, setSelected] = useState<string | null>(null);
   const close = useCallback(() => setSelected(null), []);
+  const period = graduationPeriod(day);
+  const graduates = applicants.filter(
+    (applicant) => !!applicant.recommendation,
+  );
+  const regular = applicants.filter((applicant) => !applicant.recommendation);
+  const visible = source === "academy" ? graduates : regular;
+  const space = Math.max(
+    0,
+    capacity - members.filter((member) => member.status !== "dead").length,
+  );
   return (
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">SEBUAH AWAL UNTUK KISAH YANG BARU</span>
-          <h1>Pintu Guild Terbuka</h1>
-          <p>
-            Pilih anggota karena potensi dan kebutuhan tim. Setiap penerimaan
-            adalah sebuah komitmen.
-          </p>
+          <h1>Pendaftaran Anggota</h1>
+          <p>Bandingkan kemampuan, kebutuhan tim, dan biaya penerimaan.</p>
         </div>
-        <Badge
-          tone={
-            members.filter((entry) => entry.status !== "dead").length < capacity
-              ? "green"
-              : "rust"
-          }
-        >
+        <Badge tone={space ? "green" : "rust"}>
           <UserRoundPlus size={12} />
-          {capacity -
-            members.filter((entry) => entry.status !== "dead").length}{" "}
-          tempat tersedia
+          {space} tempat tersedia
         </Badge>
       </header>
-      <div className="g-callout" style={{ marginBottom: 25 }}>
-        <TrendingUp size={20} />
-        <div>
-          <h3 style={{ fontSize: 11, marginBottom: 4 }}>
-            Dungeon baru meningkatkan minat petualang.
-          </h3>
+      <div className="g-tabs" role="tablist" aria-label="Sumber pendaftaran">
+        {[
+          ["public", `Pendaftaran umum (${regular.length})`],
+          ["academy", `Rekomendasi akademi (${graduates.length})`],
+        ].map(([value, label]) => (
+          <button
+            role="tab"
+            aria-selected={source === value}
+            className={source === value ? "is-active" : ""}
+            key={value}
+            onClick={() => setSource(value as "public" | "academy")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {source === "academy" ? (
+        <div className="graduation-banner">
+          <h2>Angkatan Tahun {period.year}</h2>
           <p>
-            Kepercayaan pada guild: {publicTrust}/100. Pendidikan,
-            kesejahteraan, dan rekam jejak guild menentukan alasan mereka
-            memilih Anda.
+            {period.active
+              ? `Tersedia hingga Hari 5 Musim Dingin · tersisa ${period.remaining} hari.`
+              : "Rekomendasi tersedia selama 10 hari: Hari 26 Musim Gugur–Hari 5 Musim Dingin."}
           </p>
         </div>
-      </div>
-      {applicants.length ? (
+      ) : null}
+      {visible.length ? (
         <div className="g-member-grid">
-          {applicants.map((applicant) => (
+          {visible.map((applicant) => (
             <ApplicantCard
               key={applicant.id}
               applicant={applicant}
@@ -62,16 +78,21 @@ export default function GuildRecruitmentContainer() {
         <section className="g-panel">
           <EmptyState
             icon={UserRoundPlus}
-            title="Semua pendaftaran sudah ditinjau"
-            description="Anggota yang diterima tersedia di halaman Anggota Guild. Skenario awal menyediakan tiga kandidat untuk mengevaluasi alur penerimaan."
+            title={
+              source === "academy"
+                ? period.active
+                  ? "Semua rekomendasi sudah diterima"
+                  : "Rekomendasi sedang tidak tersedia"
+                : "Belum ada pendaftaran baru"
+            }
+            description={
+              source === "academy"
+                ? "Akademi mengirim rekomendasi lulusan menjelang Musim Dingin. Kualitas calon mengikuti hubungan saat angkatan diterbitkan."
+                : "Anggota yang sudah diterima dapat dilihat di Anggota Guild."
+            }
           />
         </section>
       )}
-      <p className="g-board-footer">
-        <Info size={13} />
-        Menerima anggota menambah biaya harian. Pastikan tersedia pekerjaan,
-        kesempatan belajar, dan tempat beristirahat.
-      </p>
       {selected ? (
         <ApplicantReview applicantId={selected} onClose={close} />
       ) : null}

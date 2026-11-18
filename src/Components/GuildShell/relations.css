@@ -1,0 +1,98 @@
+.relation-price {
+  white-space: nowrap;
+}
+.relation-price del {
+  opacity: 0.65;
+  font-size: 0.9em;
+}
+.relation-price strong {
+  font-weight: 600;
+}
+.guild-medieval .relation-jobs-link {
+  display: inline-block;
+  margin-block: 12px;
+  color: #ba8b4f;
+}
+.guild-medieval .g-institution-content .relation-jobs-link {
+  color: #6e4a28;
+}
+.relation-benefit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-block: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.relation-rules {
+  margin-top: 22px;
+}
+.relation-table-wrap {
+  overflow-x: auto;
+}
+.relation-rules table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: 14px;
+}
+.relation-rules th,
+.relation-rules td {
+  padding: 9px;
+  text-align: left;
+  border-bottom: 1px solid #b18b57;
+  font-size: 12px;
+}
+.relation-rules p {
+  margin-block: 12px;
+}
+.relation-quote-note {
+  margin-bottom: 15px !important;
+}
+.relation-forge {
+  display: grid;
+  gap: 14px;
+}
+.relation-forge .member-shop-label {
+  margin: 0;
+}
+.relation-stock-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #b18b57;
+}
+.relation-stock-row p {
+  font-size: 11px;
+  margin-block: 4px !important;
+}
+.relation-stock-row .g-button {
+  padding-inline: 14px;
+}
+.relation-repair {
+  border-top: 1px solid #b18b57;
+  padding-top: 18px;
+}
+.relation-repair p {
+  margin-block: 8px !important;
+}
+.relation-repair-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.relation-quest-note {
+  margin-block: 12px !important;
+  font-size: 12px;
+}
+@media (max-width: 420px) {
+  .relation-stock-row {
+    grid-template-columns: 1fr;
+  }
+  .relation-stock-row .g-button {
+    justify-self: start;
+  }
+}

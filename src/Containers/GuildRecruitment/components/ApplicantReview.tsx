@@ -2,6 +2,12 @@
 import { useCallback } from "react";
 import { ArrowRight, UsersRound } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import {
+  graduateQualityLabels,
+  graduationPeriod,
+} from "@/Data/academyGraduation";
+import { memberTechniques } from "@/Data/memberSkills";
+import { equipmentSummary, makeEquipment } from "@/Data/equipment";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
 import {
   Badge,
@@ -44,8 +50,13 @@ export default function ApplicantReview({
           </div>
         </div>
       </div>
-      <p className="g-body-copy">{applicant.member.bio}</p>
-      <div className="g-ambition">“{applicant.member.ambition}”</div>
+      {applicant.recommendation ? (
+        <p className="graduation-deadline">
+          {graduateQualityLabels[applicant.recommendation.quality]} · Angkatan
+          Tahun {applicant.recommendation.year} · tersisa{" "}
+          {graduationPeriod(state.day).remaining} hari.
+        </p>
+      ) : null}
       <h3 className="g-section-label">KEMAMPUAN AWAL</h3>
       <div className="g-attribute-grid" style={{ padding: 0, gap: 10 }}>
         {(Object.keys(applicant.member.attributes) as Attribute[]).map(
@@ -61,6 +72,28 @@ export default function ApplicantReview({
           ),
         )}
       </div>
+      <h3 className="g-section-label">TEKNIK & PERLENGKAPAN AWAL</h3>
+      <ul className="graduate-techniques">
+        {applicant.member.skills.map((skill) => (
+          <li key={skill}>
+            <strong>{skill}</strong> ·{" "}
+            {memberTechniques[skill]?.description ?? "Catatan teknik"}
+          </li>
+        ))}
+      </ul>
+      <p className="g-body-copy">
+        {equipmentSummary(
+          makeEquipment(
+            {
+              Warrior: "blade",
+              Archer: "bow",
+              Mage: "staff",
+              Priest: "prayer",
+            }[applicant.member.job],
+            "preview",
+          ),
+        )}
+      </p>
       <div className="g-callout">
         <UsersRound size={19} />
         <p>
@@ -79,6 +112,10 @@ export default function ApplicantReview({
         <Button
           disabled={
             state.busy ||
+            !!(
+              applicant.recommendation &&
+              state.day >= applicant.recommendation.expiresDay
+            ) ||
             state.members.filter((entry) => entry.status !== "dead").length >=
               state.capacity ||
             state.gold < applicant.fee

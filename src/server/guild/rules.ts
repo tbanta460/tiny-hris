@@ -1,3 +1,9 @@
+import { recommendationAvailable } from "./academyGraduation";
+import { institutionQuote } from "@/Data/institutions";
+import {
+  purchaseIronrootStock,
+  settleInstitutionRequest,
+} from "./institutions";
 import { trainingPreview } from "@/Data/education";
 import {
   addCertification,
@@ -172,7 +178,10 @@ export function guildRules(
       const applicant = state.applicants.find(
         (entry) => entry.id === applicantId,
       );
-      if (!applicant) return fail("Pelamar sudah tidak tersedia.");
+      if (!applicant || !recommendationAvailable(state, applicant))
+        return fail("Pelamar sudah tidak tersedia.");
+      if (state.members.some((member) => member.id === applicant.member.id))
+        return fail("Anggota ini sudah direkrut.");
       if (
         state.members.filter((entry) => entry.status !== "dead").length >=
         state.capacity
@@ -233,8 +242,9 @@ export function guildRules(
         return fail(
           "Pilih program dan 1–3 atribut yang belum mencapai batas latihan.",
         );
-      const price = training?.cost ?? institution.price;
-      const endDay = training?.endDay ?? state.day + institution.duration;
+      const quote = institutionQuote(institution);
+      const price = training?.cost ?? quote.cost;
+      const endDay = training?.endDay ?? state.day + quote.days;
       const status = institution.type === "academy" ? "academy" : "treatment";
       if (
         state.members.filter((entry) => entry.status === status).length >=
@@ -245,11 +255,6 @@ export function guildRules(
         return fail("Dana belum mencukupi biaya layanan.");
       set({
         gold: state.gold - price,
-        institutions: state.institutions.map((entry) =>
-          entry.id === institutionId
-            ? { ...entry, relationship: clamp(entry.relationship + 1) }
-            : entry,
-        ),
         members: state.members.map((entry) =>
           entry.id === memberId
             ? {
@@ -343,28 +348,16 @@ export function guildRules(
       );
       return true;
     },
-    partner: (institutionId: string) => {
-      const state = get();
-      const institution = state.institutions.find(
-        (entry) => entry.id === institutionId,
-      );
-      if (!institution || institution.partnership)
-        return fail("Kerja sama sudah aktif.");
-      if (state.gold < 150)
-        return fail("Dana belum mencukupi iuran kerja sama 150 G.");
-      set({
-        gold: state.gold - 150,
-        institutions: state.institutions.map((entry) =>
-          entry.id === institutionId
-            ? {
-                ...entry,
-                partnership: true,
-                relationship: clamp(entry.relationship + 15),
-              }
-            : entry,
-        ),
-      });
-      success(`Kerja sama dengan ${institution.name} terjalin.`);
+    partner: (_institutionId: string) => {
+      void _institutionId;
+      return fail("Hubungan dibangun melalui penyelesaian pekerjaan lembaga.");
+    },
+    purchaseStock: (templateId: string, quantity: number) => {
+      const state = structuredClone(get());
+      const error = purchaseIronrootStock(state, templateId, quantity);
+      if (error) return fail(error);
+      set(state);
+      success("Stok Ironroot dibeli dan masuk ke gudang guild.");
       return true;
     },
     repair: () => {
@@ -379,10 +372,15 @@ export function guildRules(
         )
       )
         return fail("Perlengkapan di gudang sudah dalam kondisi baik.");
-      if (state.gold < 70)
-        return fail("Dana belum mencukupi biaya pemeliharaan 70 G.");
+      const forge = state.institutions.find(
+        (entry) => entry.id === "ironroot" && entry.type === "forge",
+      );
+      if (!forge) return fail("Bengkel Ironroot belum tersedia.");
+      const quote = institutionQuote(forge);
+      if (state.gold < quote.cost)
+        return fail(`Dana belum mencukupi biaya pemeliharaan ${quote.cost} G.`);
       set({
-        gold: state.gold - 70,
+        gold: state.gold - quote.cost,
         equipment: state.equipment.map((entry) =>
           !equipmentOwner(entry) && !entry.lootId && !entry.lost
             ? { ...entry, condition: 100 }
@@ -555,6 +553,8 @@ export function guildRules(
       });
       const equipment = structuredClone(state.equipment);
       const loot = structuredClone(state.loot ?? []);
+      const institutions = structuredClone(state.institutions);
+      const institutionRelations = structuredClone(state.institutionRelations);
       const completedRequests = new Set<string>();
       const returnedRequests = new Set<string>();
       const expeditions = state.expeditions.map((expedition) => {
@@ -582,6 +582,14 @@ export function guildRules(
           reward,
           good,
         );
+        const relationReport = settleInstitutionRequest(
+          { ...state, institutions, institutionRelations },
+          expedition,
+          request,
+          cancelled ? "cancelled" : good ? "success" : "failure",
+          day,
+        );
+        if (relationReport) additions.push(relationReport);
         income += settlement.guildIncome;
         trust = clamp(trust + (cancelled ? 0 : good ? 2 : -3));
         if (good) {
@@ -817,6 +825,8 @@ export function guildRules(
         day,
         gold: Math.max(0, balance),
         members,
+        institutions,
+        institutionRelations,
         equipment,
         loot,
         expeditions,
@@ -844,6 +854,8 @@ export function guildRules(
         ...createGuildStart(),
         eventSystem: undefined,
         epidemics: undefined,
+        institutionRelations: undefined,
+        academyGraduation: undefined,
         notice: {
           text: "Progres guild direset ke Hari 1 Musim Semi, Tahun 1.",
           tone: "success",

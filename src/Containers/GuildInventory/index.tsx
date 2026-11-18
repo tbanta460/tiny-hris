@@ -4,14 +4,19 @@ import Link from "next/link";
 import { Hammer, Backpack } from "lucide-react";
 import { Badge, Button, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { institutionQuote } from "@/Data/institutions";
 import { equipmentOwner } from "@/Data/equipment";
 import EquipmentCard from "./components/EquipmentCard";
 import LootAllocation from "./components/LootAllocation";
 
 export default function GuildInventoryContainer() {
-  const { equipment, loot, members, repair, gold, busy } =
+  const { equipment, loot, members, institutions, repair, gold, busy } =
     useGuildPrototypeStore();
   const [tab, setTab] = useState("stock");
+  const forge = institutions.find(
+    (institution) => institution.id === "ironroot",
+  );
+  const repairCost = forge ? institutionQuote(forge).cost : 0;
   const stock = equipment.filter(
     (item) => !equipmentOwner(item) && !item.lootId && !item.lost,
   );
@@ -26,14 +31,23 @@ export default function GuildInventoryContainer() {
         <Button
           variant="secondary"
           disabled={
-            busy || gold < 70 || !stock.some((item) => item.condition < 100)
+            busy ||
+            !forge ||
+            gold < repairCost ||
+            !stock.some((item) => item.condition < 100)
           }
           onClick={repair}
         >
           <Hammer size={14} />
-          Rawat stok · 70 G
+          Rawat stok · {repairCost} G
         </Button>
       </header>
+      <Link
+        className="g-text-link relation-jobs-link"
+        href="/institutions?institution=ironroot"
+      >
+        Beli stok dari Ironroot →
+      </Link>
       <div className="g-toolbar">
         <div className="g-tabs" role="tablist" aria-label="Bagian perlengkapan">
           {[

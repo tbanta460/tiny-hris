@@ -7,10 +7,11 @@ import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import RequestCard from "./components/RequestCard";
 import StoryShelf from "@/Components/GuildStories";
+import { isEventWork } from "@/Data/memberProgression";
 import DispatchDrawer from "./components/DispatchDrawer";
 
 export default function GuildRequestsContainer() {
-  const { requests, world } = useGuildPrototypeStore();
+  const { requests, world, institutions } = useGuildPrototypeStore();
   const router = useRouter();
   const params = useSearchParams();
   const candidate = params.get("status") ?? "open";
@@ -20,7 +21,9 @@ export default function GuildRequestsContainer() {
   const [search, setSearch] = useState("");
   const selected = params.get("request");
   const eventId = params.get("event");
-  const eventQuery = eventId ? `&event=${encodeURIComponent(eventId)}` : "";
+  const institutionId = params.get("institution");
+  const institution = institutions.find((entry) => entry.id === institutionId);
+  const eventQuery = `${eventId ? `&event=${encodeURIComponent(eventId)}` : ""}${institutionId ? `&institution=${encodeURIComponent(institutionId)}` : ""}`;
   const setFilter = (value: string) =>
     router.push(`/requests?status=${value}${eventQuery}`, { scroll: false });
   const setSelected = (id: string) =>
@@ -39,6 +42,8 @@ export default function GuildRequestsContainer() {
     (request) =>
       request.kind !== "story" &&
       (!eventId || request.eventId === eventId) &&
+      (!institutionId ||
+        (request.institutionId === institutionId && !isEventWork(request))) &&
       (!request.locationId ||
         world.discovered[request.locationId] !== undefined),
   );
@@ -71,9 +76,13 @@ export default function GuildRequestsContainer() {
           </Badge>
         </div>
       </header>
-      {eventId ? (
+      {eventId || institutionId ? (
         <div className="g-callout">
-          <p>Menampilkan permintaan terkait kejadian ini.</p>
+          <p>
+            {institutionId
+              ? `Pekerjaan ${institution?.name ?? "lembaga"}.`
+              : "Menampilkan permintaan terkait kejadian ini."}
+          </p>
           <Link href="/requests">Semua permintaan →</Link>
         </div>
       ) : (

@@ -46,7 +46,9 @@ Player memilih 1–3 atribut. Singkat: satu atribut, 2 hari, dasar +2. Intensif:
 satu atribut, 4 hari, dasar +5. Gabungan dua atribut: 5 hari, dasar +3 masing-masing;
 tiga atribut: 7 hari, dasar +3 masing-masing. Atribut 60–79 mendapat floor(70%)
 dan ≥80 mendapat floor(40%), minimal +1, maksimal kemampuan dasar 100.
-Biaya = ceil(harga layanan akademi × durasi / 3). Bonus sertifikasi 4/8/6,
+Biaya dasar = ceil(harga layanan akademi × durasi dasar / 3). Pengaruh relasi
+mengubah biaya dan durasi secara terpisah (lihat institution-relations.md),
+tanpa mengubah hasil latihan. Bonus sertifikasi 4/8/6,
 dibatasi sisa kuota pendidikan dan sisa progres menuju ujian. Tidak memberi level.
 
 Preview dan server memakai `trainingPreview` yang sama. Server menghitung ulang

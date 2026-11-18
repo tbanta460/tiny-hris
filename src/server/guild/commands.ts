@@ -11,10 +11,12 @@ export type GuildCommand =
   | ["adminResolveAttack", string]
   | ["adminSetGuildLevel", number]
   | ["adminSetSchedule", boolean]
+  | ["adminSetCalendar", number, number]
   | ["requestRelief", AttackRegion]
   | ["dispatch", string, string[], MissionStance?]
   | ["schedule", string, string, TrainingSelection?]
   | ["buyEquipment", string, string]
+  | ["purchaseStock", string, number]
   | ["claimLoot", string, string, string]
   | ["equip", string, string | null]
   | [
@@ -72,6 +74,16 @@ function isCommand(input: unknown): input is GuildCommand {
         (first as number) >= 1 &&
         (first as number) <= 10
       );
+    case "adminSetCalendar":
+      return (
+        input.length === 3 &&
+        Number.isSafeInteger(first) &&
+        first >= 0 &&
+        first <= 3 &&
+        Number.isSafeInteger(second) &&
+        second >= 1 &&
+        second <= 30
+      );
     case "adminSetSchedule":
       return input.length === 2 && typeof first === "boolean";
     case "requestRelief":
@@ -96,6 +108,14 @@ function isCommand(input: unknown): input is GuildCommand {
           (input.length === 4 && validTraining(input[3]))) &&
         isId(first) &&
         isId(second)
+      );
+    case "purchaseStock":
+      return (
+        input.length === 3 &&
+        isId(first) &&
+        Number.isSafeInteger(second) &&
+        second >= 1 &&
+        second <= 10
       );
     case "buyEquipment":
       return input.length === 3 && isId(first) && isId(second);
