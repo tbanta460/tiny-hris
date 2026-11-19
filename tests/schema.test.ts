@@ -52,10 +52,28 @@ test('save survives database close/reopen and migrations are repeatable', async 
       assert.deepEqual(await new GameService(second).snapshot(player.id), expected);
       assert.deepEqual(await getGuildSave(second, 'persistent-guild'), expectedGuild);
       const applied = await second.query<{ version: number }>('SELECT "version" FROM "SchemaMigrations" ORDER BY "version"');
-      assert.deepEqual(applied.map(({ version }) => version), [1, 2]);
+      assert.deepEqual(applied.map(({ version }) => version), [1, 2, 3]);
     } finally { await second.close(); }
   } finally {
     // Only this exact test-created directory is removed; never a user-selected data path.
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('browser database roles cannot read or change server-owned guild saves', async () => {
+  const db = await createDatabase(undefined, 'memory://');
+  try {
+    await createGuildSave(db, 'private-guild');
+    await db.query('CREATE ROLE browser_test');
+    await db.query('GRANT USAGE ON SCHEMA public TO browser_test');
+    await db.query('GRANT SELECT, INSERT, UPDATE, DELETE ON "GuildSaves" TO browser_test');
+    await db.query('SET ROLE browser_test');
+    assert.deepEqual(await db.query('SELECT * FROM "GuildSaves"'), []);
+    assert.deepEqual(await db.query('UPDATE "GuildSaves" SET "revision" = 99 RETURNING *'), []);
+    await assert.rejects(db.query('INSERT INTO "GuildSaves" ("tokenHash", "state") VALUES ($1, $2::jsonb)', ['forged', '{}']), { code: '42501' });
+    await db.query('RESET ROLE');
+    assert.equal((await getGuildSave(db, 'private-guild')).revision, 0);
+    const unprotected = await db.query<{ tablename: string }>('SELECT tablename FROM pg_tables WHERE schemaname = $1 AND NOT rowsecurity', ['public']);
+    assert.deepEqual(unprotected, []);
+  } finally { await db.close(); }
 });

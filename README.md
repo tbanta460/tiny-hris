@@ -36,6 +36,10 @@ APP_ORIGIN=http://localhost:3000
 Then run `pnpm db:migrate`. Migrations are versioned and also run safely on first
 API initialization. Never use NEXT_PUBLIC_ for database credentials.
 
+Supabase setup, verified TLS, and existing-save behavior are documented in
+[Supabase database](docs/SUPABASE.md). Browser/Data API access to game tables is
+blocked by RLS; all game access continues through the Next.js API.
+
 ## Checks
 
 ```sh

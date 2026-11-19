@@ -107,4 +107,20 @@ CREATE TABLE "GuildSaves" (
   "state" JSONB NOT NULL,
   "revision" INTEGER NOT NULL DEFAULT 0
 );
+` }, { version: 3, sql: `
+-- All game access goes through the Next.js server using its PostgreSQL role.
+-- No browser/Data API policies: publishable keys must not expose player saves.
+ALTER TABLE "Players" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "CompanyOfferings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ClientContracts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ClientCompanies" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ContractEmployees" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ContractQuests" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "AttendanceRecords" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "PayrollComponents" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "EmployeePayrolls" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "EmployeePayrollComponents" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "PlayerSessions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "GuildSaves" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "SchemaMigrations" ENABLE ROW LEVEL SECURITY;
 ` }];

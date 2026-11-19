@@ -4,6 +4,7 @@ import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { migrations } from './migrations';
+import { postgresPoolConfig } from './config';
 
 export interface Sql {
   query<T extends object>(text: string, values?: unknown[]): Promise<T[]>;
@@ -19,7 +20,7 @@ function rows<T>(value: unknown): T {
 export async function createDatabase(url?: string, directory?: string): Promise<Database> {
   let db: Database;
   if (url) {
-    const pool = new Pool({ connectionString: url, max: 5 });
+    const pool = new Pool(postgresPoolConfig(url, process.env.DATABASE_SSL_CA));
     db = {
       query: async <T extends object>(text: string, values: unknown[] = []) =>
         rows<T[]>((await pool.query<T & QueryResultRow>(text, values)).rows),
@@ -55,7 +56,8 @@ export async function createDatabase(url?: string, directory?: string): Promise<
       close: () => local.close(),
     };
   }
-  await db.transaction(async (sql) => {
+  try {
+    await db.transaction(async (sql) => {
     // Serialize migration runners across PostgreSQL processes as well as local connections.
     await sql.query('SELECT pg_advisory_xact_lock(714230)');
     await sql.query('CREATE TABLE IF NOT EXISTS "SchemaMigrations" ("version" INTEGER PRIMARY KEY)');
@@ -69,7 +71,12 @@ export async function createDatabase(url?: string, directory?: string): Promise<
         await sql.query('INSERT INTO "SchemaMigrations" VALUES ($1)', [migration.version]);
       }
     }
-  });
+    });
+  } catch (error) {
+    // A failed migration must not leave pool connections or a local file lock open.
+    await db.close().catch(() => undefined);
+    throw error;
+  }
   return db;
 }
 const cache = globalThis as typeof globalThis & { tinyHrisDatabase?: Promise<Database> };
