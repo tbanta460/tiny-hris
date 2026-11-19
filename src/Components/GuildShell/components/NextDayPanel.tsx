@@ -8,9 +8,12 @@ import {
   Tent,
   AlertTriangle,
 } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
-import { dailyUpkeep, formatGold } from "@/Data/guildPrototype";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
+import { formatGold } from "@/Data/guildPrototype";
 import { Button, Drawer, Gold } from "@/Components/GuildUI";
+
+import { useNextDayPreviewQuery } from "@/Stores/api/guild/useNextDayPreviewQuery";
+import { useNextDayMutation } from "@/Stores/api/guild/useNextDayMutation";
 
 export default function NextDayPanel({
   onClose,
@@ -19,19 +22,13 @@ export default function NextDayPanel({
   onClose: () => void;
   onAdvanced: () => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const close = useCallback(() => onClose(), [onClose]);
-  const due = state.members.filter(
-    (member) => member.availableDay === state.day + 1,
-  );
-  const coming = state.expeditions.filter(
-    (expedition) =>
-      expedition.status === "active" && expedition.returnDay === state.day + 1,
-  );
-  const dungeonComing =
-    state.dungeon?.runs.filter(
-      (run) => run.phase === "returning" && run.returnDay === state.day + 1,
-    ).length ?? 0;
+  const preview = useNextDayPreviewQuery(state.account.id, state.day);
+  const nextDay = useNextDayMutation(state.account.id);
+  const due = preview.data?.due ?? [];
+  const coming = { length: preview.data?.returningExpeditions ?? 0 };
+  const dungeonComing = preview.data?.returningDungeon ?? 0;
   return (
     <Drawer
       title="Menutup hari ini"
@@ -45,15 +42,17 @@ export default function NextDayPanel({
           <strong>{calendarLabel(state.day + 1)}</strong>
         </div>
       </div>
+      {preview.isPending ? (
+        <p role="status">Memeriksa kegiatan guild…</p>
+      ) : null}
+      {preview.error ? <p role="alert">{preview.error.message}</p> : null}
       <h3 className="g-section-label">YANG DIPERKIRAKAN BESOK</h3>
       <div className="g-summary-row">
         <span>
           <Coins size={17} />
-          Kebutuhan{" "}
-          {state.members.filter((entry) => entry.status !== "dead").length}{" "}
-          anggota
+          Kebutuhan {preview.data?.living ?? 0} anggota
         </span>
-        <strong>−{dailyUpkeep(state)} G</strong>
+        <strong>−{preview.data?.upkeep ?? 0} G</strong>
       </div>
       <div className="g-summary-row">
         <span>
@@ -76,9 +75,7 @@ export default function NextDayPanel({
           </span>
         </div>
       ))}
-      {state.members.some(
-        (member) => member.injury && member.status !== "treatment",
-      ) ? (
+      {preview.data?.untreated ? (
         <div className="g-callout g-callout-warning">
           <AlertTriangle size={18} />
           <p>
@@ -92,7 +89,7 @@ export default function NextDayPanel({
         <Gold amount={formatGold(state.gold)} />
         <span>Perkiraan setelah kebutuhan harian*</span>
         <strong>
-          {formatGold(Math.max(0, state.gold - dailyUpkeep(state)))} G
+          {formatGold(Math.max(0, state.gold - (preview.data?.upkeep ?? 0)))} G
         </strong>
         <small>*Belum termasuk imbalan ekspedisi yang kembali.</small>
       </div>
@@ -101,9 +98,14 @@ export default function NextDayPanel({
           Kembali mengelola
         </Button>
         <Button
-          disabled={state.busy}
+          disabled={state.busy || preview.isPending || !!preview.error}
           onClick={async () => {
-            if (await state.nextDay()) onAdvanced();
+            try {
+              await nextDay.mutateAsync();
+              onAdvanced();
+            } catch {
+              /* Notice is handled by the mutation. */
+            }
           }}
         >
           Lanjut ke hari {state.day + 1}

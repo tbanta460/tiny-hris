@@ -1,10 +1,10 @@
 import { calendarAt, calendarLabel } from "@/Data/calendar";
 import { attackTiers } from "@/Data/monsterAttack";
 import { locationById } from "@/Data/world";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 
 export default function SeasonSchedule() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const date = calendarAt(state.day);
   const entries = state.eventSystem!.schedule.filter(
     (entry) => entry.seasonKey === `${date.year}-${date.seasonIndex}`,

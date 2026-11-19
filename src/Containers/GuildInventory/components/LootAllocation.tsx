@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { equipmentSummary } from "@/Data/equipment";
 import type { EquipmentLoot, GuildEquipment } from "@/Types/guild";
 
@@ -12,7 +12,7 @@ export default function LootAllocation({
   batch: EquipmentLoot;
   item: GuildEquipment;
 }) {
-  const { members, busy, claimLoot } = useGuildPrototypeStore();
+  const { members, busy, claimLoot } = useGuildData();
   const [recipient, setRecipient] = useState("");
   const eligible = members.filter(
     (member) =>

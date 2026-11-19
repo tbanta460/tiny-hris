@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
 import { ArrowRight, UsersRound } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   graduateQualityLabels,
   graduationPeriod,
@@ -26,7 +26,7 @@ export default function ApplicantReview({
   applicantId: string;
   onClose: () => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const applicant = state.applicants.find((entry) => entry.id === applicantId);
   const close = useCallback(() => onClose(), [onClose]);
   if (!applicant) return null;

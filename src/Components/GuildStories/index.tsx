@@ -1,11 +1,11 @@
 "use client";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { storySummaries } from "@/Data/story";
 import type { StoryId } from "@/Types/guild";
 
 export function StoryPanel({ id }: { id: StoryId }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const definition = storySummaries[id];
   const progress = state.stories[id];
   const chapters = state.reports.filter((entry) => entry.storyId === id);
@@ -91,7 +91,7 @@ export function StoryPanel({ id }: { id: StoryId }) {
 }
 
 export default function StoryShelf() {
-  const eventSystem = useGuildPrototypeStore((state) => state.eventSystem);
+  const eventSystem = useGuildData((state) => state.eventSystem);
   if (eventSystem) return null;
   return (
     <div className="g-story-shelf">

@@ -1,10 +1,15 @@
 "use client";
 import { BookOpen } from "lucide-react";
-import { Badge, EmptyState, Panel } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { Badge, Button, EmptyState, Panel } from "@/Components/GuildUI";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
+
+import { useReportsListQuery } from "@/Stores/api/reports/useReportsListQuery";
 
 export default function MemberHistory({ memberId }: { memberId: string }) {
-  const reports = useGuildPrototypeStore((state) => state.reports);
+  const account = useGuildData((state) => state.account);
+  const query = useReportsListQuery(account.id, { memberId });
+  const reports =
+    query.data?.pages.flatMap((page) => page.data.reports ?? []) ?? [];
   const history = reports.filter((report) =>
     report.memberIds?.includes(memberId),
   );
@@ -30,6 +35,16 @@ export default function MemberHistory({ memberId }: { memberId: string }) {
           />
         )}
       </div>
+      {query.isPending ? <p role="status">Membuka riwayat…</p> : null}
+      {query.error ? <p role="alert">{query.error.message}</p> : null}
+      {query.hasNextPage ? (
+        <Button
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
+          Muat riwayat berikutnya
+        </Button>
+      ) : null}
     </Panel>
   );
 }

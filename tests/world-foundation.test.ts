@@ -86,11 +86,8 @@ test("remains from victories create work, delayed bodies affect health, and clea
     const old = structuredClone(courier);
     delete (old as Partial<typeof old>).world;
     delete (old as Partial<typeof old>).stories;
-    await db.query(
-      'UPDATE "GuildSaves" SET "state" = $1::jsonb WHERE "tokenHash" = $2',
-      [JSON.stringify(old), "remains"],
-    );
-    const upgraded = (await getGuildSave(db, "remains")).state;
+    await createGuildSave(db, "remains-old", old);
+    const upgraded = (await getGuildSave(db, "remains-old")).state;
     assert.equal(upgraded.day, old.day);
     assert.equal(upgraded.gold, old.gold);
     assert.equal(upgraded.world.serviceAreas.length, 3);

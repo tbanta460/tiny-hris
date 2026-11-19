@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Hammer, Backpack } from "lucide-react";
 import { Badge, Button, EmptyState } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { institutionQuote } from "@/Data/institutions";
 import { equipmentOwner } from "@/Data/equipment";
 import EquipmentCard from "./components/EquipmentCard";
@@ -12,7 +12,7 @@ import LootAllocation from "./components/LootAllocation";
 
 export default function GuildInventoryContainer() {
   const { equipment, loot, members, institutions, repair, gold, busy } =
-    useGuildPrototypeStore();
+    useGuildData();
   const params = useSearchParams();
   const [tab, setTab] = useState(
     params.get("tab") === "loot" ? "loot" : "stock",

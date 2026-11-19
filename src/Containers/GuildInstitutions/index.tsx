@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import GuildServiceDrawer from "@/Components/GuildServiceDrawer";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { relationTiers } from "@/Data/institutions";
 import InstitutionCard from "./components/InstitutionCard";
 
@@ -10,7 +10,7 @@ export default function GuildInstitutionsContainer({
 }: {
   initialInstitution?: string;
 }) {
-  const { institutions, members } = useGuildPrototypeStore();
+  const { institutions, members } = useGuildData();
   const [selected, setSelected] = useState<string | null>(
     initialInstitution ?? null,
   );

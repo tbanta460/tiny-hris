@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { epidemicLabel } from "@/Data/epidemic";
 
 export default function EpidemicStatus({ regionId }: { regionId: string }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const outbreaks =
     state.epidemics?.outbreaks.filter(
       (item) => item.regionId === regionId && item.status !== "resolved",

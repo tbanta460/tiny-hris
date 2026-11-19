@@ -17,7 +17,7 @@ import {
   riverPath,
   routeMapPath,
 } from "@/Data/mapGeography";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 
 const hills = [
   [51, 61, 0.9],
@@ -98,8 +98,8 @@ export default function GuildWorldMap({
   selected: string | null;
   onSelect: (id: string) => void;
 }) {
-  const discovered = useGuildPrototypeStore((state) => state.world.discovered);
-  const forests = useGuildPrototypeStore((state) => state.forests);
+  const discovered = useGuildData((state) => state.world.discovered);
+  const forests = useGuildData((state) => state.forests);
   const icons = {
     capital: Castle,
     village: Landmark,

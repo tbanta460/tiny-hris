@@ -7,7 +7,7 @@ import {
   rankProgress,
 } from "@/Data/memberProgression";
 import { Badge, Button, Meter, Panel } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import type { Adventurer, Attribute } from "@/Types/guild";
 
 export default function MemberProgression({
@@ -17,7 +17,7 @@ export default function MemberProgression({
   member: Adventurer;
   onService: (id: string) => void;
 }) {
-  const { examine, gold, busy } = useGuildPrototypeStore();
+  const { examine, gold, busy } = useGuildData();
   const exam = examReadiness(member);
   const progress = rankProgress(member);
   return (

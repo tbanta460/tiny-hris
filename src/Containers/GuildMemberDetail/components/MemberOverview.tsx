@@ -1,5 +1,5 @@
 "use client";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { memberTechniques } from "@/Data/memberSkills";
 import { memberBattleProfile } from "@/Data/mission";
 import { Sparkles } from "lucide-react";
@@ -9,7 +9,7 @@ import type { Adventurer, Attribute } from "@/Types/guild";
 import { battleLabels } from "@/Data/monsters";
 
 export default function MemberOverview({ member }: { member: Adventurer }) {
-  const equipment = useGuildPrototypeStore((state) => state.equipment);
+  const equipment = useGuildData((state) => state.equipment);
   const profile = memberBattleProfile(member, equipment);
   return (
     <div className="g-stack">

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Sword, Shield, Shirt, WandSparkles } from "lucide-react";
 import { Badge, Button, Meter } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   equipmentOwner,
   equipmentPrice,
@@ -18,7 +18,7 @@ export default function EquipmentCard({
   equipment: GuildEquipment;
   personal?: boolean;
 }) {
-  const { members, equip, buyEquipment, busy } = useGuildPrototypeStore();
+  const { members, equip, buyEquipment, busy } = useGuildData();
   const [buyerId, setBuyerId] = useState("");
   const owner = members.find(
     (member) => member.id === equipmentOwner(equipment),

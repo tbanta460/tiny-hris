@@ -3,15 +3,25 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, UserRoundPlus, UsersRound } from "lucide-react";
 import { Badge, EmptyState } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import MemberCard from "./components/MemberCard";
 
+import { useMembersListQuery } from "@/Stores/api/members/useMembersListQuery";
+
 export default function GuildMembersContainer() {
-  const { members, capacity } = useGuildPrototypeStore();
+  const account = useGuildData((state) => state.account);
+
+  const { capacity, counts } = useGuildData();
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [job, setJob] = useState("all");
-  const living = members.filter((member) => member.status !== "dead");
+  const listQuery = useMembersListQuery(account.id, true, {
+    search,
+    status: filter,
+    job,
+  });
+  const members =
+    listQuery.data?.pages.flatMap((page) => page.data.members ?? []) ?? [];
   const visible = members.filter(
     (member) =>
       (filter === "fallen"
@@ -40,7 +50,7 @@ export default function GuildMembersContainer() {
         </div>
         <div className="g-heading-actions">
           <Badge>
-            {living.length}/{capacity} tempat terisi
+            {counts.members}/{capacity} tempat terisi
           </Badge>
           <Link className="g-button g-button-primary" href="/recruitment">
             <UserRoundPlus size={14} />
@@ -113,6 +123,19 @@ export default function GuildMembersContainer() {
         Anggota yang sedang belajar, dirawat, atau berekspedisi akan kembali
         tersedia setelah kegiatannya selesai.
       </p>
+      {listQuery.hasNextPage ? (
+        <button
+          className="g-button g-button-secondary"
+          disabled={listQuery.isFetchingNextPage}
+          onClick={() => void listQuery.fetchNextPage()}
+        >
+          Muat berikutnya
+        </button>
+      ) : null}
+      {listQuery.isPending ? (
+        <p role="status">Membuka daftar petualang…</p>
+      ) : null}
+      {listQuery.error ? <p role="alert">{listQuery.error.message}</p> : null}
     </>
   );
 }

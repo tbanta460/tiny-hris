@@ -14,8 +14,7 @@ import {
   UserRoundPlus,
   UsersRound,
 } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
-import { canDeploy } from "@/Data/guildPrototype";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { attackProfiles, siteKey } from "@/Data/monsterAttack";
 import { locationById } from "@/Data/world";
 import { forestZones } from "@/Data/forests";
@@ -23,25 +22,12 @@ import HomeRow from "./HomeRow";
 import CommunityOverview from "./CommunityOverview";
 
 export default function GuildHome() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const router = useRouter();
-  const ready = state.members.filter(canDeploy).length;
-  const open = state.requests.filter(
-    (request) =>
-      request.status === "open" &&
-      request.kind !== "story" &&
-      (!request.locationId ||
-        state.world.discovered[request.locationId] !== undefined),
-  );
-  const away = state.expeditions.filter(
-    (expedition) => expedition.status === "active",
-  );
-  const dungeonAway =
-    state.dungeon?.runs.filter((run) => run.phase !== "completed").length ?? 0;
-  const injured = state.members.filter(
-    (member) =>
-      member.status !== "dead" && (member.injury || member.health < 70),
-  );
+  const ready = state.counts.ready;
+  const injured = state.counts.injured;
+  const away = state.counts.expeditions;
+  const dungeonAway = state.counts.dungeonRuns;
   const system = state.eventSystem;
   const outbreaks =
     state.epidemics?.outbreaks.filter((item) => item.status !== "resolved") ??
@@ -170,19 +156,17 @@ export default function GuildHome() {
                   urgent
                 />
               ))}
-              {injured.length ? (
+              {injured ? (
                 <HomeRow
                   href="/adventurers"
                   icon={Stethoscope}
-                  title={`${injured.length} anggota membutuhkan perawatan`}
-                  detail={injured
-                    .map((member) => member.name.split(" ")[0])
-                    .join(", ")}
+                  title={`${injured} anggota membutuhkan perawatan`}
+                  detail="Tinjau kondisi anggota di daftar petualang"
                   urgent
                 />
               ) : null}
               {!notices.length &&
-              !injured.length &&
+              !injured &&
               !outbreaks.length &&
               !pendingBodies.length ? (
                 <div className="home-quiet">
@@ -202,21 +186,21 @@ export default function GuildHome() {
                 icon={ClipboardList}
                 title="Papan Permintaan"
                 detail="Pilih pekerjaan dan susun tim."
-                meta={`${open.length} tersedia`}
+                meta={`${state.counts.requests} tersedia`}
               />
               <HomeRow
                 href="/adventurers"
                 icon={UsersRound}
                 title="Anggota Guild"
                 detail="Penugasan, pendidikan, dan perawatan."
-                meta={`${ready}/${state.members.filter((member) => member.status !== "dead").length} siap`}
+                meta={`${ready}/${state.counts.members} siap`}
               />
               <HomeRow
                 href="/recruitment"
                 icon={UserRoundPlus}
                 title="Pendaftaran"
                 detail="Kenali calon petualang baru."
-                meta={`${state.applicants.length} pelamar`}
+                meta={`${state.counts.applicants} pelamar`}
               />
             </div>
           </section>
@@ -244,54 +228,36 @@ export default function GuildHome() {
               })}
             </div>
           </section>
-          {away.length || dungeonAway ? (
+          {away || dungeonAway ? (
             <section className="home-section" aria-labelledby="home-away">
               <div className="home-section-heading">
                 <h2 id="home-away">Dalam penugasan</h2>
-                <span>{away.length + dungeonAway} tim</span>
+                <span>{away + dungeonAway} tim</span>
               </div>
               <div className="home-list">
-                {state.dungeon?.runs
-                  .filter((run) => run.phase !== "completed")
-                  .map((run) => (
-                    <HomeRow
-                      key={run.id}
-                      href="/world/silverdeep"
-                      icon={ClipboardList}
-                      title={`Silverdeep · Lantai ${run.floor}`}
-                      detail={
-                        run.phase === "returning"
-                          ? "Dalam perjalanan pulang"
-                          : `Estimasi kembali hari ${run.returnDay}`
-                      }
-                    />
-                  ))}
-                {away.map((expedition) => (
+                {dungeonAway ? (
                   <HomeRow
-                    key={expedition.id}
-                    href={`/requests?status=active&request=${encodeURIComponent(expedition.requestId)}`}
+                    href="/world/silverdeep"
                     icon={ClipboardList}
-                    title={
-                      state.requests.find(
-                        (request) => request.id === expedition.requestId,
-                      )?.title ?? "Penugasan guild"
-                    }
-                    detail={
-                      expedition.outcome === "success"
-                        ? "Tujuan selesai · Dalam perjalanan pulang"
-                        : `Kembali hari ${expedition.returnDay}`
-                    }
+                    title={`${dungeonAway} tim menjelajahi Silverdeep`}
+                    detail="Tinjau perkembangan penjelajahan"
                   />
-                ))}
+                ) : null}
+                {away ? (
+                  <HomeRow
+                    href="/requests?status=active"
+                    icon={ClipboardList}
+                    title={`${away} tim menjalankan permintaan`}
+                    detail="Tinjau penugasan yang sedang berjalan"
+                  />
+                ) : null}
               </div>
             </section>
           ) : null}
           <Link className="home-mail-link" href="/reports">
             <BookOpen size={17} />
             Buku Laporan
-            <span>
-              {state.reports.filter((report) => report.unread).length} baru
-            </span>
+            <span>{state.counts.unread} baru</span>
             <ArrowUpRight size={14} />
           </Link>
         </aside>

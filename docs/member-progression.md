@@ -86,7 +86,7 @@ gugur tetap hilang; inventori tersimpan miliknya tidak menjadi stok guild.
 `memberSystemVersion:1` menginisialisasi wallet, memisahkan EXP, dan mengubah
 barang yang dipinjam menjadi milik pemegangnya sekali saja. Dunia, tanggal,
 kas, cerita dan snapshot ekspedisi berjalan dipertahankan. Tidak perlu reset.
-Database tetap JSONB dan optimistic revision, sehingga transaksi pembelian,
+Database memakai tabel relasional dan optimistic revision, sehingga transaksi pembelian,
 latihan, pembagian loot dan reload dilindungi aturan server yang sama.
 
 `tests/member-systems.test.ts` memeriksa rank vs combat, bonus sekali, efek teknik,

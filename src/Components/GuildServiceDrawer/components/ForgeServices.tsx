@@ -10,7 +10,7 @@ import {
 } from "@/Data/equipment";
 import { institutionQuote } from "@/Data/institutions";
 import { formatGold } from "@/Data/guildPrototype";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import type { Institution } from "@/Types/guild";
 
 export default function ForgeServices({
@@ -18,7 +18,7 @@ export default function ForgeServices({
 }: {
   institution: Institution;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [quantity, setQuantity] = useState(1);
   const repairQuote = institutionQuote(institution);
   const damaged = state.equipment.some(

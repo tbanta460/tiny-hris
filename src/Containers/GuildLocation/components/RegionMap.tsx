@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import type { WorldLocation } from "@/Data/world";
 import { siteKey } from "@/Data/monsterAttack";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import MapArtwork from "./MapArtwork";
 import { sitePositions } from "./regionMapData";
 
@@ -30,7 +30,7 @@ function siteIcon(id: string) {
 
 export default function RegionMap({ place }: { place: WorldLocation }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const conditions = useGuildPrototypeStore(
+  const conditions = useGuildData(
     (state) => state.eventSystem?.sites,
   );
   const sites = place.sites.length

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { monsters } from "@/Data/monsters";
 import { Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   attackProfiles,
   attackTiers,
@@ -13,7 +13,7 @@ import { locationById } from "@/Data/world";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
 export default function AttackControls() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [region, setRegion] = useState<AttackRegion>("alderfall");
   const [site, setSite] = useState("west-fields");
   const [tier, setTier] = useState<AttackTier>("low");

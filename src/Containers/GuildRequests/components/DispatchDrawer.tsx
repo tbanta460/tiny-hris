@@ -11,7 +11,7 @@ import { memberStamina } from "@/Data/memberCondition";
 import type { MissionStance } from "@/Types/mission";
 import MissionAdvice from "./MissionAdvice";
 import { Clock3, MapPin, ArrowRight, Info } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { priorityLabel, requestPriority } from "@/Data/community";
 import { isChapterReady } from "@/Data/story";
 import {
@@ -30,6 +30,8 @@ import {
   Portrait,
 } from "@/Components/GuildUI";
 
+import { useRequestDetailQuery } from "@/Stores/api/requests/useRequestDetailQuery";
+
 export default function DispatchDrawer({
   requestId,
   onClose,
@@ -37,11 +39,28 @@ export default function DispatchDrawer({
   requestId: string;
   onClose: () => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const context = useGuildData();
+  const detail = useRequestDetailQuery(context.account.id, requestId);
+  const state = {
+    ...context,
+    requests: detail.data?.data.requests ?? context.requests,
+  };
   const [selected, setSelected] = useState<string[]>([]);
   const [stance, setStance] = useState<MissionStance>("safe");
   const close = useCallback(() => onClose(), [onClose]);
   const request = state.requests.find((entry) => entry.id === requestId);
+  if (detail.isPending)
+    return (
+      <Drawer title="Membuka permintaan…" onClose={close}>
+        <p role="status">Memuat surat dan kebutuhan tim.</p>
+      </Drawer>
+    );
+  if (detail.error)
+    return (
+      <Drawer title="Permintaan belum tersedia" onClose={close}>
+        <p role="alert">{detail.error.message}</p>
+      </Drawer>
+    );
   if (!request) return null;
   const priority = requestPriority(request, state);
   const institution = requestInstitution(state, request);

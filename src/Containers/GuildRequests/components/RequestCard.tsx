@@ -12,7 +12,7 @@ import { formatGold, KIND_LABELS } from "@/Data/guildPrototype";
 import type { GuildRequest } from "@/Types/guild";
 import { requiredLeaderRank } from "@/Data/memberProgression";
 import { priorityLabel, requestPriority } from "@/Data/community";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 
 export default function RequestCard({
   request,
@@ -21,7 +21,7 @@ export default function RequestCard({
   request: GuildRequest;
   onSelect: (id: string) => void;
 }) {
-  const priority = useGuildPrototypeStore((state) =>
+  const priority = useGuildData((state) =>
     requestPriority(request, state),
   );
   const Icon =

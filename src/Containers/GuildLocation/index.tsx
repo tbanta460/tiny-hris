@@ -8,14 +8,14 @@ import RegionMap from "./components/RegionMap";
 import "./location.css";
 import LocationDossier from "@/Components/GuildWorld/LocationDossier";
 import DispatchDrawer from "@/Containers/GuildRequests/components/DispatchDrawer";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 
 export default function GuildLocationContainer({
   locationId,
 }: {
   locationId: string;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const place = locationById(locationId);
   const known = state.world.discovered[locationId] !== undefined;
   const scores = localScores(state, locationId);

@@ -1,5 +1,5 @@
 "use client";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   attackTiers,
   damageLabel,
@@ -17,7 +17,7 @@ export function GuildEventOverview({
 }: {
   onLocation?: (id: string) => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const system = state.eventSystem;
   if (!system) return null;
   const level = guildLevel(system.guildXp);
@@ -68,7 +68,7 @@ export default function SettlementAttackStatus({
 }: {
   regionId: string;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const system = state.eventSystem;
   const profile = profileFor(regionId);
   if (!system || !profile) return null;

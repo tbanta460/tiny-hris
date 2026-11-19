@@ -8,7 +8,7 @@ import {
   trainingPreview,
   trainingPrograms,
 } from "@/Data/education";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import type { Adventurer, Attribute, Institution } from "@/Types/guild";
 
 export default function TrainingForm({
@@ -22,7 +22,7 @@ export default function TrainingForm({
   full: boolean;
   onClose: () => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const initial: Attribute = {
     Warrior: "strength",
     Archer: "perception",

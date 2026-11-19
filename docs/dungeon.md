@@ -31,6 +31,6 @@ Poison is an actual per-round HP effect in the shared combat engine. A Priest re
 
 ## Persistence and testing
 
-`GuildState.dungeon` is versioned save data; no extra table is required while saves use JSONB. Existing saves initialize with empty progress, without reset. The browser submits only floor, member IDs and stance. Locked floors, readiness, cost, route, party size/duplicates and concurrent runs are rechecked on the server.
+`GuildState.dungeon` remains an internal simulation view. PostgreSQL stores runs, party membership, drops and logs in separate relational tables; permanent boss progress is stored as individual ledger records. Existing saves initialize with empty progress, without reset. The browser submits only floor, member IDs and stance. Locked floors, readiness, cost, route, party size/duplicates and concurrent runs are rechecked on the server.
 
 Reset clears dungeon progress/runs; admin calendar shifts active deadlines and logs without fighting skipped encounters. History retains 20 runs and permanent boss records remain separate. Tests cover progression, partial loot, poison, range, death, reset, calendar and database/revision behavior.

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { GraduationCap, HeartPulse, Hammer } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { Button, Drawer } from "@/Components/GuildUI";
 import { institutionQuote } from "@/Data/institutions";
 import ServicePrice from "@/Components/GuildUI/ServicePrice";
@@ -17,7 +17,7 @@ export default function GuildServiceDrawer({
   memberId?: string;
   onClose: () => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [selected, setSelected] = useState(memberId ?? "");
   const close = useCallback(() => onClose(), [onClose]);
   const institution = state.institutions.find(

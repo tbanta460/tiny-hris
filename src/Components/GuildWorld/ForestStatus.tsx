@@ -9,7 +9,7 @@ import {
   forestStageLabel,
 } from "@/Data/forests";
 import { monsterById } from "@/Data/monsters";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { Badge } from "@/Components/GuildUI";
 import "./forest.css";
 
@@ -20,7 +20,7 @@ export default function ForestStatus({
   locationId: string;
   onRequest?: (id: string) => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   if (!state.forests) return null;
   const system = state.forests;
   const zones = forestZones.filter(

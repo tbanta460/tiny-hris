@@ -8,7 +8,7 @@ import {
   MemberStatus,
   Portrait,
 } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { canDeploy } from "@/Data/guildPrototype";
 import {
   dungeonCost,
@@ -32,7 +32,7 @@ export default function DungeonDispatch({
   floor: number;
   onClose: () => void;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [selected, setSelected] = useState<string[]>([]);
   const [stance, setStance] = useState<MissionStance>("safe");
   const members = state.members.filter((member) =>

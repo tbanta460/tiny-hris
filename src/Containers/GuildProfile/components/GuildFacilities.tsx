@@ -1,10 +1,10 @@
 "use client";
 import { BedDouble, Library, HeartPulse, Backpack, Plus } from "lucide-react";
 import { Button, Meter, Panel } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 
 export default function GuildFacilities() {
-  const { members, capacity, expand, gold } = useGuildPrototypeStore();
+  const { members, capacity, expand, gold } = useGuildData();
   return (
     <Panel title="Tempat untuk tumbuh" eyebrow="FASILITAS GUILD">
       <div className="g-facility-grid">

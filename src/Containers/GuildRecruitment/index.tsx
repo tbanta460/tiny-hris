@@ -2,7 +2,7 @@
 import { useCallback, useState } from "react";
 import { UserRoundPlus } from "lucide-react";
 import { Badge, EmptyState } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { graduationPeriod } from "@/Data/academyGraduation";
 import ApplicantCard from "./components/ApplicantCard";
 import ApplicantReview from "./components/ApplicantReview";
@@ -12,7 +12,7 @@ export default function GuildRecruitmentContainer({
 }: {
   initialSource?: "public" | "academy";
 }) {
-  const { applicants, capacity, members, day } = useGuildPrototypeStore();
+  const { applicants, capacity, members, day } = useGuildData();
   const [source, setSource] = useState(initialSource);
   const [selected, setSelected] = useState<string | null>(null);
   const close = useCallback(() => setSelected(null), []);

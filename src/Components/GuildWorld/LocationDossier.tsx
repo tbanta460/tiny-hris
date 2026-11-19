@@ -3,7 +3,7 @@ import EpidemicStatus from "./EpidemicStatus";
 import ForestStatus from "./ForestStatus";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   infrastructureState,
   localScores,
@@ -29,7 +29,7 @@ export default function LocationDossier({
   asPage?: boolean;
   showOverview?: boolean;
 }) {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const place = locationById(id);
   if (!place || state.world.discovered[id] === undefined) return null;
   const scores = localScores(state, id);

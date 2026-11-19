@@ -10,7 +10,7 @@ import {
   Gem,
 } from "lucide-react";
 import { Badge, Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   dungeonFloors,
   dungeonFloor,
@@ -25,7 +25,7 @@ import RunStatus from "./components/RunStatus";
 import "./dungeon.css";
 
 export default function GuildDungeonContainer() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [selection, setSelection] = useState(1);
   const [preparing, setPreparing] = useState(false);
   const highest = highestDungeonFloor(state);

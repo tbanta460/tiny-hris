@@ -1,78 +1,44 @@
-# Silverbranch: local UI prototype
+# Silverbranch guild interface
 
-This iteration explores the fantasy guild design in an interactive browser-local
-prototype. It does not change the migrated C# game API or its PostgreSQL schema.
-The primary routes now open the new guild UI; the old HR prototype is retained
-at `/agency` and its existing legacy page routes.
+The medieval guild UI runs on Next.js App Router. Shared navigation remains
+mounted while page content changes through client navigation. Every player signs
+in with a username and password; progress belongs to that account in PostgreSQL.
 
 ## Structure
 
-Every guild page has a dedicated container:
+Each page has its own `src/Containers/Guild*/index.tsx` entry point and
+page-specific `components/`. Shared presentation lives in `Components/GuildUI`,
+navigation and Next Day in `Components/GuildShell`, and institution services in
+`Components/GuildServiceDrawer`. Route files remain small entry points.
 
-- `Containers/GuildDashboard/index.tsx` and `components/`
-- `Containers/GuildRequests/index.tsx` and `components/`
-- `Containers/GuildMembers/index.tsx` and `components/`
-- `Containers/GuildMemberDetail/index.tsx` and `components/`
-- `Containers/GuildRecruitment/index.tsx` and `components/`
-- `Containers/GuildInstitutions/index.tsx` and `components/`
-- `Containers/GuildInventory/index.tsx` and `components/`
-- `Containers/GuildReports/index.tsx` and `components/`
-- `Containers/GuildProfile/index.tsx` and `components/`
+Feature hooks live under `Stores/api`, using the shared Axios client and TanStack
+Query. `GuildDataProvider` composes active page queries for the existing UI;
+`Stores/ui/useGuildUiStore.ts` contains only temporary interface state. Progress
+is never saved to localStorage or copied into a global Zustand save.
 
-Shared presentation primitives live in `Components/GuildUI`; navigation, date,
-Next Day confirmation and summaries in `Components/GuildShell`; the shared
-institution service flow in `Components/GuildServiceDrawer`.
-Route files are small entry points. Types live in `Types/guild.ts`, sample
-fixtures in `Data/guildPrototype.ts`, browser interactions in
-`Stores/useGuildPrototypeStore.ts`.
+## Preview and flows
 
-## Preview
+Run `pnpm dev` and open its Local URL, normally http://localhost:3000. Register a
+username or sign in. A new guild starts on day 1 with six adventurers. The
+interface is Indonesian; monster and world definitions remain balancing data.
 
-Run `pnpm dev` and open its printed Local URL (normally http://localhost:3000).
-Reuse an already running development server for this checkout rather than starting
-a second one on a different port.
-The demo begins on day 18 with six members, three applicants, an active expedition,
-an academy student and an injured member. All names, prices, lore and progression
-values are provisional. The interface is in Indonesian.
+- The dashboard shows the map and aggregated welfare; location pages show local
+  sites and welfare.
+- Requests have filtered lists and separate details/team assessment. Events,
+  stories and dungeon exploration retain their existing simulation rules.
+- Member pages show derived combat stats, training, certification, condition,
+  personal equipment and paginated history.
+- Institution relations affect service prices/durations and academy recruitment.
+- Next Day previews upkeep and due activities, then advances the server simulation.
+- Reports use their own filtered and paginated endpoint.
+- Debug controls require the admin role and `GUILD_DEBUG_ADMIN=true` on the server.
 
-## Flows that can be tried
-
-1. Filter/search the request board; read the main-story letter or a regular request.
-2. Select available adventurers, compare team readiness and preparation cost, dispatch.
-3. Inspect an NPC's stats, personal profile, skills, progression, history and equipment.
-4. Enroll an available healthy member at the academy, or book Whitehaven treatment.
-5. Recruit an applicant, consuming a guild slot and increasing daily upkeep.
-6. Assign/return equipment or repair unassigned inventory through Ironroot.
-7. Establish a partnership, expand the lodging, or rename the guild.
-8. Review Next Day commitments, advance time, and read the resulting daily reports.
-
-Saves persist under `silverbranch-ui-prototype-v1` in localStorage, separately
-from old game data. Use the sidebar's **Panduan & skenario demo → Ulangi skenario
-demo** to start over. A reset affects this prototype only.
-
-## Deliberate prototype limits
-
-- No new backend endpoints, account system, or server-side simulation is added.
-- Mission results use a transparent readiness threshold; this is not a finished
-  combat simulator. Upkeep, learning, injuries, trust and threat changes are samples.
-- NPC class techniques and item bonuses are presentation data; equipment bonuses
-  do not yet affect readiness. This is disclosed on the inventory page.
-- Education completes after its scheduled days. Rank exams at 100 mastery succeed
-  deterministically in this prototype; the actual exam system remains to be designed.
-- There are three recruitment candidates; a procedural applicant arrival system,
-  true historical trend series, and institution-specific course catalogs are pending.
-- Monster pressure appears through requests and reports, not a territorial economy.
-  A mana-disease system is not yet implemented.
-- Main story requests have no deadline. The demo provides two sequential chapters;
-  completing a chapter opens the next when present. Timed regular requests use a
-  visible acceptance deadline; accepted expeditions can finish after it.
-
-The guild facade is intentionally separate from HR domain models so the design
-can be revised before deciding the future server-side game schema.
+Account settings provide logout and guild reset. Reset affects the signed-in
+account's guild only. The retired HRIS routes and browser-local prototype stores
+have been removed. See [architecture](ARCHITECTURE.md) for API and storage details.
 
 ## Visual assets
 
-The parchment/forest-green design uses locally authored SVG map art, guild crest,
-and NPC portrait components. Cormorant Garamond is bundled as a local variable font
-from the official Google Fonts repository; its OFL license is retained alongside
-the font in `src/app/fonts/`. Existing Geist typography is retained for UI text.
+Maps, guild crests and portraits are authored SVG components. Cormorant Garamond
+is bundled locally with its OFL license in `src/app/fonts/`; Geist remains the
+interface font.

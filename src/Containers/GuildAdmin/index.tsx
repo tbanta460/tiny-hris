@@ -3,7 +3,7 @@ import CalendarControls from "./components/CalendarControls";
 import ForestControls from "./components/ForestControls";
 import EpidemicControls from "./components/EpidemicControls";
 import { Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import SettlementAttackStatus, {
   GuildEventOverview,
 } from "@/Components/GuildWorld/AttackStatus";
@@ -13,7 +13,7 @@ import AttackControls from "./components/AttackControls";
 import SeasonSchedule from "./components/SeasonSchedule";
 
 export default function GuildAdminContainer() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   return (
     <>
       <header className="g-page-heading">

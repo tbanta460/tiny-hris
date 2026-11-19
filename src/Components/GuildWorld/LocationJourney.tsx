@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { locationById, worldLocations } from "@/Data/world";
 import { formatTravelDays, GUILD_ORIGIN, requestTravel } from "@/Data/travel";
 
@@ -11,7 +11,7 @@ export default function LocationJourney({
 }) {
   const [origin, setOrigin] = useState(GUILD_ORIGIN);
   const [workDays, setWorkDays] = useState(1);
-  const discovered = useGuildPrototypeStore((state) => state.world.discovered);
+  const discovered = useGuildData((state) => state.world.discovered);
   const known = Object.keys(discovered);
   const journey = requestTravel(
     { locationId: destination, workDays },

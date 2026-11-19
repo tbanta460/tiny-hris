@@ -9,11 +9,11 @@ import {
 } from "lucide-react";
 import { Badge, Button, GuildEmblem, Panel } from "@/Components/GuildUI";
 import { dailyUpkeep, formatGold } from "@/Data/guildPrototype";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import GuildFacilities from "./components/GuildFacilities";
 
 export default function GuildProfileContainer() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [name, setName] = useState("");
   return (
     <>

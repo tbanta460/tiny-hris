@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Badge } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
   forestZones,
   forestZone,
@@ -17,7 +17,7 @@ import type { AttackTier } from "@/Types/monsterAttack";
 import "@/Components/GuildWorld/forest.css";
 
 export default function ForestControls() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [zoneId, setZoneId] = useState<ForestZoneId>("mistwood");
   const [tier, setTier] = useState<AttackTier>("low");
   const [dryness, setDryness] = useState(85);

@@ -21,11 +21,12 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { guildLevel, xpForLevel } from "@/Data/monsterAttack";
 import { formatGold } from "@/Data/guildPrototype";
 import { calendarLabel } from "@/Data/calendar";
 import { Button, Drawer, GuildEmblem } from "@/Components/GuildUI";
+import { useLogoutMutation } from "@/Stores/api/auth/useLogoutMutation";
 import NextDayPanel from "./components/NextDayPanel";
 import DaySummary from "./components/DaySummary";
 import "./guild.css";
@@ -55,7 +56,9 @@ const navigation = [
 
 export default function GuildShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
+  const logout = useLogoutMutation();
+  const { notice, dismissNotice } = state;
   const [mobile, setMobile] = useState(false);
   const [panel, setPanel] = useState<
     "next" | "summary" | "settings" | "reset" | null
@@ -63,17 +66,11 @@ export default function GuildShell({ children }: { children: ReactNode }) {
   const close = useCallback(() => setPanel(null), []);
   const summary = useCallback(() => setPanel("summary"), []);
   useEffect(() => {
-    void useGuildPrototypeStore.getState().load();
-  }, []);
-  useEffect(() => {
-    if (!state.notice) return;
-    const timer = window.setTimeout(
-      () => useGuildPrototypeStore.getState().dismissNotice(),
-      6500,
-    );
+    if (!notice) return;
+    const timer = window.setTimeout(() => dismissNotice(), 6500);
     return () => window.clearTimeout(timer);
-  }, [state.notice]);
-  const unread = state.reports.filter((report) => report.unread).length;
+  }, [notice, dismissNotice]);
+  const unread = state.counts.unread;
   const level = state.eventSystem ? guildLevel(state.eventSystem.guildXp) : 1;
   const xp = state.eventSystem
     ? state.eventSystem.guildXp - xpForLevel(level)
@@ -117,15 +114,9 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             path.startsWith(href + "/");
           const count =
             href === "/requests"
-              ? state.requests.filter(
-                  (request) =>
-                    request.kind !== "story" &&
-                    request.status === "open" &&
-                    (!request.locationId ||
-                      state.world.discovered[request.locationId] !== undefined),
-                ).length
+              ? state.counts.requests
               : href === "/recruitment"
-                ? state.applicants.length
+                ? state.counts.applicants
                 : href === "/reports"
                   ? unread
                   : 0;
@@ -286,6 +277,14 @@ export default function GuildShell({ children }: { children: ReactNode }) {
       ) : panel === "settings" ? (
         <Drawer title="Panduan & pengaturan" onClose={close}>
           <div className="shell-help">
+            <h3>Akun {state.account.username}</h3>
+            <Button
+              variant="secondary"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
+              Keluar akun
+            </Button>
             <h3>Kelola guild</h3>
             <p>
               Terima permintaan, susun tim, dan lanjutkan hari untuk mengikuti

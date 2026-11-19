@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { attackProfiles } from "@/Data/monsterAttack";
 import { locationById } from "@/Data/world";
 import type { AttackRegion } from "@/Types/monsterAttack";
 
 export default function GuildImportsContainer() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [region, setRegion] = useState<AttackRegion>("alderfall");
   const pending = state.requests.filter(
     (item) =>

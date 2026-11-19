@@ -2,13 +2,13 @@
 import { Backpack } from "lucide-react";
 import Link from "next/link";
 import { EmptyState, Panel } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { equipmentOwner } from "@/Data/equipment";
 import { formatGold } from "@/Data/guildPrototype";
 import EquipmentCard from "@/Containers/GuildInventory/components/EquipmentCard";
 
 export default function MemberEquipment({ memberId }: { memberId: string }) {
-  const { equipment, members } = useGuildPrototypeStore();
+  const { equipment, members } = useGuildData();
   const member = members.find((entry) => entry.id === memberId);
   const items = equipment.filter((entry) => equipmentOwner(entry) === memberId);
   return (

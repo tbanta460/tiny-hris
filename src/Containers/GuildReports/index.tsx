@@ -2,12 +2,16 @@
 import { useState } from "react";
 import { CheckCheck, BookOpen } from "lucide-react";
 import { Button, EmptyState, Panel } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
+import { useReportsListQuery } from "@/Stores/api/reports/useReportsListQuery";
 import ReportEntry from "./components/ReportEntry";
 
 export default function GuildReportsContainer() {
-  const { reports, readReports } = useGuildPrototypeStore();
+  const { account, readReports } = useGuildData();
   const [filter, setFilter] = useState("all");
+  const query = useReportsListQuery(account.id, { type: filter });
+  const reports =
+    query.data?.pages.flatMap((page) => page.data.reports ?? []) ?? [];
   const visible = reports.filter(
     (report) =>
       filter === "all" ||
@@ -71,6 +75,16 @@ export default function GuildReportsContainer() {
           ) : null}
         </div>
       </Panel>
+      {query.isPending ? <p role="status">Membuka buku laporan…</p> : null}
+      {query.error ? <p role="alert">{query.error.message}</p> : null}
+      {query.hasNextPage ? (
+        <Button
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
+          Muat laporan berikutnya
+        </Button>
+      ) : null}
     </>
   );
 }

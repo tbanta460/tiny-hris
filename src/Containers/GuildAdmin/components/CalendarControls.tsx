@@ -4,10 +4,10 @@ import Link from "next/link";
 import { calendarAt, calendarLabel, seasons } from "@/Data/calendar";
 import { nextCalendarDate, graduationPeriod } from "@/Data/academyGraduation";
 import { Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 
 export default function CalendarControls() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const current = calendarAt(state.day);
   const [season, setSeason] = useState(current.seasonIndex);
   const [day, setDay] = useState(current.dayOfSeason);

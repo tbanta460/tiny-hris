@@ -22,19 +22,41 @@ import {
   createForestMigration,
   adminExtinguishForest,
 } from "./forests";
+import { entitySpecs } from "@/server/db/guildSchema";
 import { calendarLabel } from "@/Data/calendar";
 import { normalizeWorld } from "./world";
 
+import {
+  insertRelationalGuild,
+  loadGuildRows,
+  inflateGuild,
+  persistGuildRows,
+} from "./relational";
 type Save = { state: GuildState; revision: number };
+async function findGuild(
+  sql: import("@/server/db").Sql,
+  key: string,
+  lock = false,
+) {
+  const [row] = await sql.query<{ id: string; revision: number }>(
+    "SELECT id,revision FROM guilds WHERE id::text=$1 OR legacy_token_hash=$1" +
+      (lock ? " FOR UPDATE" : ""),
+    [key],
+  );
+  return row;
+}
 
 export async function getGuildSave(db: Database, tokenHash: string) {
-  const [save] = await db.query<Save>(
-    'SELECT "state", "revision" FROM "GuildSaves" WHERE "tokenHash" = $1',
-    [tokenHash],
-  );
-  return save
-    ? { ...save, state: normalizeWorld(save.state, seedFromString(tokenHash)) }
-    : save;
+  const row = await findGuild(db, tokenHash);
+  if (!row) throw new Error("Guild not found");
+  const state = inflateGuild(await loadGuildRows(db, row.id));
+  return {
+    state: normalizeWorld(
+      state,
+      state.eventSystem?.seed ?? seedFromString(tokenHash),
+    ),
+    revision: row.revision,
+  };
 }
 
 export async function createGuildSave(
@@ -43,10 +65,9 @@ export async function createGuildSave(
   initialState: GuildState = createGuildStart(),
 ): Promise<Save> {
   const state = normalizeWorld(initialState, seedFromString(tokenHash));
-  await db.query(
-    'INSERT INTO "GuildSaves" ("tokenHash", "state") VALUES ($1, $2::jsonb)',
-    [tokenHash, JSON.stringify(state)],
-  );
+  await db.transaction(async (sql) => {
+    await insertRelationalGuild(sql, state, tokenHash);
+  });
   return { state, revision: 0 };
 }
 
@@ -58,12 +79,17 @@ export async function updateGuildSave(
   context: { allowDebug?: boolean } = {},
 ) {
   return db.transaction(async (sql) => {
-    const [save] = await sql.query<Save>(
-      'SELECT "state", "revision" FROM "GuildSaves" WHERE "tokenHash" = $1 FOR UPDATE',
-      [tokenHash],
-    );
-    if (!save) return null;
-    save.state = normalizeWorld(save.state, seedFromString(tokenHash));
+    const row = await findGuild(sql, tokenHash, true);
+    if (!row) return null;
+    const before = await loadGuildRows(sql, row.id, true);
+    const loaded = inflateGuild(before);
+    const save: Save = {
+      state: normalizeWorld(
+        loaded,
+        loaded.eventSystem?.seed ?? seedFromString(tokenHash),
+      ),
+      revision: row.revision,
+    };
     if (save.revision !== revision) {
       return {
         ...save,
@@ -84,6 +110,12 @@ export async function updateGuildSave(
           text: "Panel admin debugging tidak aktif pada server ini.",
         },
       } as const;
+    const originalFields = Object.fromEntries(
+      Object.entries(save.state).map(([key, value]) => [
+        key,
+        JSON.stringify(value),
+      ]),
+    );
     let state = { ...save.state, notice: null as GuildNotice | null };
     const actions = guildRules(
       () => state,
@@ -317,13 +349,39 @@ export async function updateGuildSave(
         actions[command[0]]();
     }
     const { notice, ...payload } = state;
-    const next = normalizeWorld(payload, seedFromString(tokenHash));
+    const next = normalizeWorld(
+      payload,
+      save.state.eventSystem?.seed ?? seedFromString(tokenHash),
+    );
     if (notice?.tone === "error") return { ...save, ok: false, notice };
     const nextRevision = revision + 1;
-    await sql.query(
-      'UPDATE "GuildSaves" SET "state" = $1::jsonb, "revision" = $2 WHERE "tokenHash" = $3',
-      [JSON.stringify(next), nextRevision, tokenHash],
-    );
-    return { state: next, revision: nextRevision, notice, ok: true };
+    if (command[0] === "reset") {
+      for (const spec of entitySpecs)
+        await sql.query(`DELETE FROM ${spec.table} WHERE guild_id=$1`, [
+          row.id,
+        ]);
+      await persistGuildRows(sql, row.id, next);
+    } else await persistGuildRows(sql, row.id, next, before);
+    if (command[0] === "readReports")
+      await sql.query(
+        "UPDATE guild_reports SET unread=false WHERE guild_id=$1",
+        [row.id],
+      );
+    await sql.query("UPDATE guilds SET revision=$1 WHERE id=$2", [
+      nextRevision,
+      row.id,
+    ]);
+    const changedFields = Object.entries(next)
+      .filter(([key, value]) => originalFields[key] !== JSON.stringify(value))
+      .map(([key]) => key);
+    if (command[0] === "readReports" && !changedFields.includes("reports"))
+      changedFields.push("reports");
+    return {
+      state: next,
+      revision: nextRevision,
+      notice,
+      ok: true,
+      changedFields,
+    };
   });
 }

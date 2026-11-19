@@ -9,7 +9,7 @@ import {
   Meter,
   Portrait,
 } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import type { Adventurer } from "@/Types/guild";
 
 export default function MemberIdentity({
@@ -19,7 +19,7 @@ export default function MemberIdentity({
   member: Adventurer;
   onService: (id: string) => void;
 }) {
-  const rest = useGuildPrototypeStore((state) => state.rest);
+  const rest = useGuildData((state) => state.rest);
   const available = ["ready", "rest"].includes(member.status);
   const stamina = memberStamina(member);
   const condition = [

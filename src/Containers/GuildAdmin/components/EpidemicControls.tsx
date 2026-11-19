@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { attackProfiles, attackTiers } from "@/Data/monsterAttack";
 import { locationById } from "@/Data/world";
 import { calendarLabel } from "@/Data/calendar";
@@ -9,7 +9,7 @@ import { waterIntake, epidemicLabel } from "@/Data/epidemic";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
 export default function EpidemicControls() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
   const [region, setRegion] = useState<AttackRegion>("alderfall");
   const [tier, setTier] = useState<AttackTier>("low");
   const [site, setSite] = useState("west-fields");

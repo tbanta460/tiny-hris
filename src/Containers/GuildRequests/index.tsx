@@ -4,14 +4,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Search, Filter, ScrollText } from "lucide-react";
 import { Badge, EmptyState } from "@/Components/GuildUI";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import RequestCard from "./components/RequestCard";
 import StoryShelf from "@/Components/GuildStories";
 import { isEventWork } from "@/Data/memberProgression";
 import DispatchDrawer from "./components/DispatchDrawer";
 
+import { useRequestsListQuery } from "@/Stores/api/requests/useRequestsListQuery";
+
 export default function GuildRequestsContainer() {
-  const { requests, world, institutions } = useGuildPrototypeStore();
+  const account = useGuildData((state) => state.account);
+
+  const { world, institutions } = useGuildData();
   const router = useRouter();
   const params = useSearchParams();
   const candidate = params.get("status") ?? "open";
@@ -38,6 +42,15 @@ export default function GuildRequestsContainer() {
       }),
     [router, filter, eventQuery],
   );
+  const listQuery = useRequestsListQuery(account.id, true, {
+    status: filter,
+    search,
+    event: eventId ?? undefined,
+    institution: institutionId ?? undefined,
+  });
+  const requests =
+    listQuery.data?.pages.flatMap((page) => page.data.requests ?? []) ?? [];
+  const statusCounts = listQuery.data?.pages[0].statusCounts ?? {};
   const boardRequests = requests.filter(
     (request) =>
       request.kind !== "story" &&
@@ -68,11 +81,7 @@ export default function GuildRequestsContainer() {
         <div className="g-heading-actions">
           <Badge tone="gold">
             <ScrollText size={11} />
-            {
-              boardRequests.filter((request) => request.status === "open")
-                .length
-            }{" "}
-            permintaan tersedia
+            {statusCounts.open ?? 0} permintaan tersedia
           </Badge>
         </div>
       </header>
@@ -105,13 +114,7 @@ export default function GuildRequestsContainer() {
               onClick={() => setFilter(value)}
             >
               {label}
-              <span>
-                {
-                  boardRequests.filter(
-                    (request) => value === "all" || request.status === value,
-                  ).length
-                }
-              </span>
+              <span>{statusCounts[value] ?? 0}</span>
             </button>
           ))}
         </div>
@@ -149,6 +152,19 @@ export default function GuildRequestsContainer() {
       {selected ? (
         <DispatchDrawer requestId={selected} onClose={close} />
       ) : null}
+      {listQuery.hasNextPage ? (
+        <button
+          className="g-button g-button-secondary"
+          disabled={listQuery.isFetchingNextPage}
+          onClick={() => void listQuery.fetchNextPage()}
+        >
+          Muat berikutnya
+        </button>
+      ) : null}
+      {listQuery.isPending ? (
+        <p role="status">Membuka papan permintaan…</p>
+      ) : null}
+      {listQuery.error ? <p role="alert">{listQuery.error.message}</p> : null}
     </>
   );
 }

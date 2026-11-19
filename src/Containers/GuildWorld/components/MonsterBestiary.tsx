@@ -1,14 +1,20 @@
-import { battleLabels, monsterById, monsters } from "@/Data/monsters";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { battleLabels, monsterById } from "@/Data/monsters";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { locationById, needLabels } from "@/Data/world";
 import { Badge } from "@/Components/GuildUI";
 import { forestZones } from "@/Data/forests";
 import { Gem, Skull, Swords } from "lucide-react";
 
+import { useMonstersQuery } from "@/Stores/api/catalog/useMonstersQuery";
+
 export default function MonsterBestiary() {
-  const state = useGuildPrototypeStore();
+  const state = useGuildData();
+  const query = useMonstersQuery(state.account.id);
+  const monsters = query.data ?? [];
   return (
     <>
+      {query.isPending ? <p role="status">Membuka bestiari…</p> : null}
+      {query.error ? <p role="alert">{query.error.message}</p> : null}
       <div className="w-bestiary-grid">
         {monsters.map((monster) => (
           <article className="g-panel w-monster-card" key={monster.id}>

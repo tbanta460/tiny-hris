@@ -2,12 +2,17 @@
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { useCallback } from "react";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { Badge, Button, Drawer } from "@/Components/GuildUI";
 
+import { useReportsListQuery } from "@/Stores/api/reports/useReportsListQuery";
+
 export default function DaySummary({ onClose }: { onClose: () => void }) {
-  const { day, reports } = useGuildPrototypeStore();
-  const close = useCallback(onClose, [onClose]);
+  const { day, account } = useGuildData();
+  const query = useReportsListQuery(account.id, { day });
+  const reports =
+    query.data?.pages.flatMap((page) => page.data.reports ?? []) ?? [];
+  const close = useCallback(() => onClose(), [onClose]);
   return (
     <Drawer
       title="Hari baru, cerita baru."
@@ -19,6 +24,8 @@ export default function DaySummary({ onClose }: { onClose: () => void }) {
         guild sejak kemarin.
       </p>
       <div className="g-summary-list">
+        {query.isPending ? <p role="status">Membuka kabar hari ini…</p> : null}
+        {query.error ? <p role="alert">{query.error.message}</p> : null}
         {reports
           .filter((report) => report.day === day)
           .map((report) => (

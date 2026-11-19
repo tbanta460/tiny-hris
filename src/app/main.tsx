@@ -1,14 +1,4 @@
-import { ReactQueryProvider } from "@/provider/queryProvider";
-export default function Main({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <ReactQueryProvider>
-        <div>
-            {children}
-        </div>
-    </ReactQueryProvider>
-  );
+import QueryProvider from "@/Stores/provider/QueryProvider";
+export default function Main({ children }: { children: React.ReactNode }) {
+  return <QueryProvider>{children}</QueryProvider>;
 }

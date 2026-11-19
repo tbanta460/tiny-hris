@@ -4,12 +4,14 @@ import Link from "next/link";
 import { ArrowLeft, UsersRound } from "lucide-react";
 import { EmptyState } from "@/Components/GuildUI";
 import GuildServiceDrawer from "@/Components/GuildServiceDrawer";
-import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
+import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import MemberIdentity from "./components/MemberIdentity";
 import MemberOverview from "./components/MemberOverview";
 import MemberProgression from "./components/MemberProgression";
 import MemberHistory from "./components/MemberHistory";
 import MemberEquipment from "./components/MemberEquipment";
+
+import { useMemberDetailQuery } from "@/Stores/api/members/useMemberDetailQuery";
 
 export default function GuildMemberDetailContainer({
   memberId,
@@ -18,7 +20,9 @@ export default function GuildMemberDetailContainer({
   memberId: string;
   initialTab?: string;
 }) {
-  const members = useGuildPrototypeStore((state) => state.members);
+  const account = useGuildData((state) => state.account);
+  const detail = useMemberDetailQuery(account.id, memberId);
+  const members = detail.data?.data.members ?? [];
   const member = members.find((entry) => entry.id === memberId);
   const [tab, setTab] = useState(initialTab);
   const [service, setService] = useState<string | null>(null);
