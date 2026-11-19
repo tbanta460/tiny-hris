@@ -1,4 +1,5 @@
 import { profileFor, siteCapacity, siteKey } from "./monsterAttack";
+import { forestPenalties, forestZones } from "./forests";
 import type { AttackRegion } from "@/Types/monsterAttack";
 import type { CommunityArea, GuildState, WorldState } from "@/Types/guild";
 
@@ -434,6 +435,10 @@ export function localScores(state: GuildState, id: string): Scores | null {
     scores.access -= outbreak.illness * 0.2;
     scores.livelihood -= outbreak.illness * 0.45;
   }
+  const forestImpact = forestPenalties(state, id);
+  scores.health -= forestImpact.health;
+  scores.access -= forestImpact.access;
+  scores.livelihood -= forestImpact.livelihood;
   for (const incident of state.eventSystem ? [] : state.world.incidents) {
     if (incident.locationId !== id || incident.resolvedDay !== undefined)
       continue;
@@ -478,6 +483,18 @@ export function prosperity(state: GuildState, id: string) {
 }
 
 export function infrastructureState(state: GuildState, id: string) {
+  const zone = forestZones.find((zone) => zone.locationId === id);
+  if (zone && state.forests) {
+    const active = state.forests.fires.find(
+      (fire) =>
+        fire.zoneId === zone.id &&
+        ["burning", "contained"].includes(fire.status),
+    );
+    if (active)
+      return "Aktivitas di hutan sekitar dibatasi. Jalur bantuan pemadaman tetap tersedia.";
+    if (state.forests.zones[zone.id].damage > 0)
+      return "Akses dan hasil hutan sekitar masih dalam pemulihan.";
+  }
   if (state.simulationMode === "foundation")
     return id === "river"
       ? "Titik pengambilan air dapat diakses"

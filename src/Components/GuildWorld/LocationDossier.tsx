@@ -1,5 +1,6 @@
 "use client";
 import EpidemicStatus from "./EpidemicStatus";
+import ForestStatus from "./ForestStatus";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -34,7 +35,12 @@ export default function LocationDossier({
   const scores = localScores(state, id);
   const requests = state.requests.filter(
     (request) =>
-      request.locationId === id && ["open", "active"].includes(request.status),
+      request.locationId === id &&
+      ["open", "active"].includes(request.status) &&
+      !request.forestAction &&
+      !state.forests?.migrations.some(
+        (group) => !!group.attackId && group.attackId === request.eventId,
+      ),
   );
   const reports = state.reports
     .filter((report) => report.locationIds?.includes(id))
@@ -51,6 +57,7 @@ export default function LocationDossier({
           <p>{place.role}</p>
         </header>
       ) : null}
+      <ForestStatus locationId={id} onRequest={onRequest} />
       <EpidemicStatus regionId={id} />
       {id === "silverdeep" ? (
         <Link className="g-button g-button-primary" href="/world/silverdeep">

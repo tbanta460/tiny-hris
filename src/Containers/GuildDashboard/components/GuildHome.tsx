@@ -18,6 +18,7 @@ import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { canDeploy } from "@/Data/guildPrototype";
 import { attackProfiles, siteKey } from "@/Data/monsterAttack";
 import { locationById } from "@/Data/world";
+import { forestZones } from "@/Data/forests";
 import HomeRow from "./HomeRow";
 import CommunityOverview from "./CommunityOverview";
 
@@ -85,6 +86,27 @@ export default function GuildHome() {
       },
     ];
   });
+  notices.push(
+    ...forestZones.flatMap((zone) => {
+      const fire = state.forests?.fires.find(
+        (fire) => fire.zoneId === zone.id && fire.status === "burning",
+      );
+      const group = state.forests?.migrations.find(
+        (group) => group.zoneId === zone.id && group.status === "moving",
+      );
+      if (!fire && !group) return [];
+      return [
+        {
+          href: `/world/${zone.locationId}`,
+          title: fire ? `Kebakaran ${zone.name}` : `Migrasi dari ${zone.name}`,
+          detail: group
+            ? "Kawanan keluar dari habitat · Pencegatan diperlukan"
+            : "Bantuan pemadaman diperlukan",
+          urgent: true,
+        },
+      ];
+    }),
+  );
   return (
     <div className="guild-home">
       <header className="home-heading">

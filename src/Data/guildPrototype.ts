@@ -29,6 +29,7 @@ export const KIND_LABELS = {
   escort: "Pengawalan",
   exploration: "Eksplorasi",
   gathering: "Pengumpulan",
+  support: "Penanganan",
 };
 export const ATTRIBUTE_LABELS = {
   strength: "Strength",
@@ -54,6 +55,18 @@ export function taskProfile(request: GuildRequest): {
   specialty: TaskSpecialty;
   weights: Partial<Record<Attribute, number>>;
 } {
+  if (request.forestAction === "suppress")
+    return {
+      label: "Pemadaman dan batas api",
+      specialty: "labor",
+      weights: {
+        vitality: 0.3,
+        strength: 0.25,
+        intelligence: 0.2,
+        perception: 0.15,
+        willpower: 0.1,
+      },
+    };
   if (request.epidemicAction === "purify")
     return {
       label: "Pemurnian",

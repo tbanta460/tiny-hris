@@ -1,5 +1,6 @@
 import {
   Castle,
+  Flame,
   Trees,
   Route,
   Waves,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { worldRoutes } from "@/Data/travel";
 import { worldLocations } from "@/Data/world";
+import { forestZones } from "@/Data/forests";
 import {
   bridgePoint,
   irrigationPath,
@@ -97,6 +99,7 @@ export default function GuildWorldMap({
   onSelect: (id: string) => void;
 }) {
   const discovered = useGuildPrototypeStore((state) => state.world.discovered);
+  const forests = useGuildPrototypeStore((state) => state.forests);
   const icons = {
     capital: Castle,
     village: Landmark,
@@ -284,11 +287,20 @@ export default function GuildWorldMap({
       </svg>
       {worldLocations.map((place) => {
         const known = discovered[place.id] !== undefined;
-        const Icon = known ? icons[place.kind] : LockKeyhole;
+        const burning =
+          place.id === "mistwood" &&
+          forests?.fires.some(
+            (fire) => fire.zoneId === "mistwood" && fire.status === "burning",
+          );
+        const Icon = known
+          ? burning
+            ? Flame
+            : icons[place.kind]
+          : LockKeyhole;
         return (
           <button
             type="button"
-            className={known ? "c-map-pin" : "c-map-pin w-map-locked"}
+            className={`${known ? "c-map-pin" : "c-map-pin w-map-locked"}${burning ? " is-forest-burning" : ""}`}
             key={place.id}
             data-location={place.id}
             style={{
@@ -296,7 +308,9 @@ export default function GuildWorldMap({
               top: place.position[1] + "%",
             }}
             aria-label={
-              known ? "Buka profil " + place.name : "Wilayah belum dikenal"
+              known
+                ? "Buka profil " + place.name + (burning ? " · Kebakaran" : "")
+                : "Wilayah belum dikenal"
             }
             disabled={!known}
             aria-pressed={selected === place.id}
@@ -309,6 +323,36 @@ export default function GuildWorldMap({
           </button>
         );
       })}
+      {forestZones
+        .filter(
+          (zone) =>
+            zone.id !== "mistwood" && discovered[zone.locationId] !== undefined,
+        )
+        .map((zone) => {
+          const burning = forests?.fires.some(
+            (fire) => fire.zoneId === zone.id && fire.status === "burning",
+          );
+          const Icon = burning ? Flame : Trees;
+          return (
+            <button
+              type="button"
+              className={`c-map-pin${burning ? " is-forest-burning" : ""}`}
+              key={zone.id}
+              data-location={zone.id}
+              style={{
+                left: `${zone.position[0]}%`,
+                top: `${zone.position[1]}%`,
+              }}
+              aria-label={`Buka habitat ${zone.name}${burning ? " · Kebakaran" : ""}`}
+              onClick={() => onSelect(zone.locationId)}
+            >
+              <span>
+                <Icon size={16} aria-hidden="true" />
+              </span>
+              <strong>{zone.name}</strong>
+            </button>
+          );
+        })}
       <span className="c-map-caption">PETA GUILD · LEMBAH VALENWOOD</span>
       <span className="c-map-legend" aria-label="Legenda peta">
         <span>

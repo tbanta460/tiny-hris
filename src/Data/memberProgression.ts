@@ -8,6 +8,7 @@ export const isEventWork = (request: GuildRequest) =>
     request.eventAction ||
     request.epidemicId ||
     request.epidemicAction ||
+    request.forestAction ||
     request.remainsId ||
     request.resolveIncidentIds?.length ||
     request.kind === "story"

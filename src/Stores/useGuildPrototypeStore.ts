@@ -107,6 +107,7 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     institutionRelations: undefined,
     academyGraduation: undefined,
     dungeon: undefined,
+    forests: undefined,
     runCommand: send,
     guildName: "Silverbranch",
     day: 0,

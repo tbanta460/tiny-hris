@@ -39,6 +39,7 @@ import "./relations.css";
 import "./graduation.css";
 import "@/Containers/GuildRequests/components/mission.css";
 import "@/Components/GuildWorld/epidemic.css";
+import "@/Components/GuildWorld/forest.css";
 
 const navigation = [
   { href: "/dashboard", label: "Beranda Guild", icon: LayoutGrid },

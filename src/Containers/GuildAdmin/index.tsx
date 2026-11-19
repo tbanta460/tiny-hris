@@ -1,5 +1,6 @@
 "use client";
 import CalendarControls from "./components/CalendarControls";
+import ForestControls from "./components/ForestControls";
 import EpidemicControls from "./components/EpidemicControls";
 import { Button } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -20,7 +21,7 @@ export default function GuildAdminContainer() {
           <span className="g-eyebrow">MEJA PENGUJIAN VALENWOOD</span>
           <h1>Admin · Uji Event</h1>
           <p>
-            Uji serangan monster, pembersihan sisa pertempuran, dan wabah air.
+            Uji serangan monster, kebakaran hutan, migrasi, dan wabah air.
             Jadwal tersimpan tidak berubah ketika halaman dimuat ulang.
           </p>
         </div>
@@ -40,6 +41,7 @@ export default function GuildAdminContainer() {
       ) : (
         <>
           <CalendarControls key={state.resetGeneration} />
+          <ForestControls key={`forests-${state.resetGeneration}`} />
           <GuildEventOverview />
           <EpidemicControls />
           <div className="a-admin-grid">

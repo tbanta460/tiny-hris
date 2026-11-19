@@ -17,6 +17,11 @@ import {
   triggerMonsterAttack,
 } from "./monsterAttack";
 import { setDebugCalendar } from "./debugCalendar";
+import {
+  triggerForestFire,
+  createForestMigration,
+  adminExtinguishForest,
+} from "./forests";
 import { calendarLabel } from "@/Data/calendar";
 import { normalizeWorld } from "./world";
 
@@ -87,6 +92,54 @@ export async function updateGuildSave(
       },
     );
     switch (command[0]) {
+      case "adminForestFire": {
+        const error = triggerForestFire(state, command[1], command[2], true);
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ?? "Kebakaran dipicu; syarat musim dan kekeringan dilewati.",
+        };
+        break;
+      }
+      case "adminForestMigration": {
+        const fire = state.forests?.fires.find(
+          (fire) => fire.id === command[1],
+        );
+        const error = fire
+          ? createForestMigration(state, fire)
+          : "Kebakaran tidak ditemukan.";
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ??
+            "Kawanan habitat bermigrasi; populasi asal telah dikurangi.",
+        };
+        break;
+      }
+      case "adminExtinguishForest": {
+        const error = adminExtinguishForest(state, command[1]);
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ??
+            "Api dipadamkan tanpa EXP. Kerusakan dan kawanan migrasi tetap tersimpan.",
+        };
+        break;
+      }
+      case "adminForestDryness": {
+        if (!state.forests) {
+          state.notice = { tone: "error", text: "Sistem hutan belum aktif." };
+          break;
+        }
+        state.forests.zones[command[1]].dryness = command[2];
+        state.forests.dryDays = Math.max(3, state.forests.dryDays);
+        state.forests.weather = "dry";
+        state.notice = {
+          tone: "success",
+          text: "Kekeringan zona diterapkan; cuaca uji diatur kering minimal 3 hari.",
+        };
+        break;
+      }
       case "enterDungeon":
         actions.enterDungeon(command[1], command[2], command[3]);
         break;

@@ -93,6 +93,19 @@ function recommendations(
     override ?? (request.encounter && monsterById(request.encounter.monsterId));
   const medical = !!request.epidemicAction;
   if (!monster) {
+    if (request.forestAction === "suppress")
+      return [
+        {
+          job: "Warrior",
+          reason:
+            "Tenaga dan ketahanan untuk membuat batas api serta memasok air",
+        },
+        {
+          job: "Priest",
+          reason: "Dukungan penyembuhan dan perlindungan terhadap paparan asap",
+        },
+        { job: "Archer", reason: "Pengamatan arah api dan jalur evakuasi" },
+      ];
     if (request.epidemicAction === "purify")
       return [
         {
@@ -214,10 +227,15 @@ export function assessMission(
           : 0),
       0,
     );
-    const medical = !!request.epidemicAction;
-    const burden = medical
-      ? { low: 8, medium: 18, high: 35 }[request.eventPriority ?? "low"]
-      : 0;
+    const medical =
+      !!request.epidemicAction || request.forestAction === "suppress";
+    const burden =
+      request.forestAction === "suppress"
+        ? { low: 8, medium: 18, high: 30 }[request.eventPriority ?? "low"] *
+          { safe: 0.75, balanced: 1, determined: 1.25 }[stance]
+        : medical
+          ? { low: 8, medium: 18, high: 35 }[request.eventPriority ?? "low"]
+          : 0;
     const risks = profiles.map((entry) => ({
       memberId: entry.member.id,
       canReach: true,

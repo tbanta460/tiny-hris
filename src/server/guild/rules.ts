@@ -1,5 +1,6 @@
 import { recommendationAvailable } from "./academyGraduation";
 import { enterDungeon, advanceDungeonDay } from "./dungeon";
+import { advanceForestWorld } from "./forests";
 import { institutionQuote } from "@/Data/institutions";
 import {
   purchaseIronrootStock,
@@ -867,7 +868,7 @@ export function guildRules(
       set({
         ...(state.eventSystem
           ? advanceMonsterWorld(
-              advanceEpidemicWorld(next, completedRequests),
+              advanceForestWorld(advanceEpidemicWorld(next, completedRequests)),
               completedRequests,
             )
           : next),
@@ -882,6 +883,7 @@ export function guildRules(
         institutionRelations: undefined,
         academyGraduation: undefined,
         dungeon: undefined,
+        forests: undefined,
         notice: {
           text: "Progres guild direset ke Hari 1 Musim Semi, Tahun 1.",
           tone: "success",

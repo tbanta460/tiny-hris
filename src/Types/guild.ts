@@ -6,6 +6,7 @@ import type {
 import type { EpidemicSystem, EpidemicAction } from "./epidemic";
 import type { GuildEventSystem, AttackTier } from "./monsterAttack";
 import type { DungeonState } from "./dungeon";
+import type { ForestSystem } from "./forest";
 
 export type AdventurerJob = "Warrior" | "Archer" | "Mage" | "Priest";
 export type AdventurerStatus =
@@ -60,8 +61,13 @@ export type RequestKind =
   | "hunt"
   | "escort"
   | "exploration"
-  | "gathering";
+  | "gathering"
+  | "support";
 export interface GuildRequest {
+  forestFireId?: string;
+  forestMigrationId?: string;
+  forestZoneId?: string;
+  forestAction?: "suppress" | "intercept";
   id: string;
   title: string;
   kind: RequestKind;
@@ -211,6 +217,7 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  forests?: ForestSystem;
   dungeon?: DungeonState;
   academyGraduation?: AcademyGraduation;
   institutionRelations?: InstitutionRelations;

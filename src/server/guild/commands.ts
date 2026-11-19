@@ -1,9 +1,14 @@
 import { validTraining } from "@/Data/education";
 import type { TrainingSelection } from "@/Types/guild";
 import type { MissionStance } from "@/Types/mission";
+import type { ForestZoneId } from "@/Types/forest";
+import { isForestZoneId } from "@/Data/forests";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
 export type GuildCommand =
+  | ["adminForestFire", ForestZoneId, AttackTier]
+  | ["adminForestMigration" | "adminExtinguishForest", string]
+  | ["adminForestDryness", ForestZoneId, number]
   | ["enterDungeon", number, string[], MissionStance]
   | ["adminOutbreak", AttackRegion, AttackTier]
   | ["adminRemains", AttackRegion, string, string]
@@ -44,6 +49,23 @@ function isCommand(input: unknown): input is GuildCommand {
   if (!Array.isArray(input)) return false;
   const [action, first, second] = input;
   switch (action) {
+    case "adminForestFire":
+      return (
+        input.length === 3 &&
+        isForestZoneId(first) &&
+        ["low", "medium", "high"].includes(second as string)
+      );
+    case "adminForestMigration":
+    case "adminExtinguishForest":
+      return input.length === 2 && isId(first);
+    case "adminForestDryness":
+      return (
+        input.length === 3 &&
+        isForestZoneId(first) &&
+        Number.isSafeInteger(second) &&
+        second >= 0 &&
+        second <= 100
+      );
     case "enterDungeon":
       return (
         input.length === 4 &&

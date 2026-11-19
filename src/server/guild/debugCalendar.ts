@@ -1,6 +1,7 @@
 import { nextCalendarDate } from "@/Data/academyGraduation";
 import { generateSeasonSchedule } from "@/Data/monsterAttack";
 import { generateEpidemicSchedule } from "@/Data/epidemic";
+import { generateForestSchedule } from "@/Data/forests";
 import type { GuildState } from "@/Types/guild";
 
 /** Debug-only calendar translation. No daily costs, rewards or world ticks run. */
@@ -26,6 +27,30 @@ export function setDebugCalendar(
     typeof value === "number" ? value + delta : value;
   state.day = target;
   state.lastSummaryDay = null;
+  if (state.forests) {
+    const forests = state.forests;
+    for (const fire of forests.fires) {
+      fire.startDay += delta;
+      fire.graceUntil += delta;
+      if (fire.handledDay !== undefined) fire.handledDay += delta;
+      if (fire.extinguishedDay !== undefined) fire.extinguishedDay += delta;
+      if (fire.resolvedDay !== undefined) fire.resolvedDay += delta;
+    }
+    for (const group of forests.migrations) {
+      group.departureDay += delta;
+      group.arrivalDay += delta;
+      if (group.resolvedDay !== undefined) group.resolvedDay += delta;
+    }
+    forests.lastDay = target;
+    forests.schedule = [];
+    forests.generatedSeasons = [];
+    generateForestSchedule(
+      forests,
+      target,
+      state.eventSystem?.guildXp ?? 0,
+      target + 1,
+    );
+  }
   if (state.dungeon) {
     for (const floor of Object.keys(state.dungeon.clearedFloors))
       state.dungeon.clearedFloors[floor] += delta;

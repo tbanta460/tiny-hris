@@ -2,6 +2,7 @@ import { battleLabels, monsterById, monsters } from "@/Data/monsters";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import { locationById, needLabels } from "@/Data/world";
 import { Badge } from "@/Components/GuildUI";
+import { forestZones } from "@/Data/forests";
 import { Gem, Skull, Swords } from "lucide-react";
 
 export default function MonsterBestiary() {
@@ -43,6 +44,26 @@ export default function MonsterBestiary() {
               <br />
               <strong>Pendekatan:</strong> {monster.temperament.approach}
             </p>
+            {forestZones.some((zone) =>
+              zone.residents.some(
+                (resident) => resident.monsterId === monster.id,
+              ),
+            ) ? (
+              <p>
+                <strong>Zona hutan:</strong>{" "}
+                {forestZones
+                  .filter((zone) =>
+                    zone.residents.some(
+                      (resident) => resident.monsterId === monster.id,
+                    ),
+                  )
+                  .map(
+                    (zone) =>
+                      `${zone.name} (${state.forests?.zones[zone.id].population[monster.id] ?? zone.residents.find((resident) => resident.monsterId === monster.id)!.population})`,
+                  )
+                  .join(" · ")}
+              </p>
+            ) : null}
             <dl className="w-battle-stats">
               {Object.entries(battleLabels).map(([key, label]) => (
                 <div key={key}>

@@ -1,4 +1,11 @@
 import { resolveMissionOutcome } from "./mission";
+import {
+  closeForestRequests,
+  forestObjectiveAvailable,
+  resolveForestObjective,
+} from "./forestActions";
+import { forestPenalties, forestResponse, forestTier } from "@/Data/forests";
+import { assessMission, missionPlan } from "@/Data/mission";
 import { monsterById } from "@/Data/monsters";
 import { registerBattleRemains, resolveEpidemicObjective } from "./epidemic";
 import type { GuildReport, GuildRequest, GuildState } from "@/Types/guild";
@@ -145,6 +152,7 @@ function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
   if (existing && existing.status !== "open") return;
   const config = attackTiers[attack.tier];
   const reinforcements = attack.stage;
+  const count = attack.migrantCount ?? config.count + reinforcements * 2;
   const request: GuildRequest = {
     id,
     title: `Rebut kembali ${siteName(attack.regionId, siteId)}`,
@@ -158,10 +166,10 @@ function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
     issuer: `Petugas ${placeName(attack.regionId)}`,
     description:
       "Monster menguasai tempat ini. Hentikan pendudukan agar warga dapat memulihkannya.",
-    briefing: `${attackTiers[attack.tier].label}: ${config.count + reinforcements * 2} ${monsterById(attack.monsterId ?? "thorn-wolf")!.name} dilaporkan di lokasi. ${reinforcements ? "Kawanan tambahan telah memperkuat serangan." : "Cegat kawanan sebelum menyebar."} Rank adalah rekomendasi; kemampuan dan susunan tim menentukan kesiapan.`,
+    briefing: `${attackTiers[attack.tier].label}: ${count} ${monsterById(attack.monsterId ?? "thorn-wolf")!.name} dilaporkan di lokasi. ${attack.migrationId ? "Ini kawanan yang sama dari kebakaran hutan; membasminya menghentikan pendudukan di seluruh lokasi yang mereka kuasai." : reinforcements ? "Kawanan tambahan telah memperkuat serangan." : "Cegat kawanan sebelum menyebar."} Rank adalah rekomendasi; kemampuan dan susunan tim menentukan kesiapan.`,
     encounter: {
       monsterId: attack.monsterId ?? "thorn-wolf",
-      count: config.count + reinforcements * 2,
+      count,
     },
     reward: 240 + config.count * 30 + reinforcements * 50,
     cost: 20 + config.count * 5 + reinforcements * 10,
@@ -187,9 +195,23 @@ export function triggerMonsterAttack(
   tier: AttackTier,
   forced: boolean,
   monsterId = "thorn-wolf",
+  migration?: { migrationId: string; count: number },
 ) {
   if (!monsterById(monsterId)) return "Monster tidak ditemukan.";
   const system = state.eventSystem!;
+  if (
+    migration &&
+    !state.forests?.migrations.some(
+      (group) =>
+        group.id === migration.migrationId &&
+        group.status === "moving" &&
+        group.monsterId === monsterId &&
+        group.count === migration.count &&
+        group.regionId === regionId &&
+        group.siteId === siteId,
+    )
+  )
+    return "Kawanan migrasi tidak valid.";
   const place = locationById(regionId);
   if (!profileFor(regionId) || !place?.sites.some((site) => site.id === siteId))
     return "Tempat sasaran tidak ditemukan.";
@@ -198,6 +220,7 @@ export function triggerMonsterAttack(
     return "Tempat ini sudah dikuasai kawanan. Pilih tempat lain atau tuntaskan serangannya.";
   if (
     !forced &&
+    !migration &&
     system.attacks.some(
       (attack) =>
         attack.regionId === regionId &&
@@ -223,6 +246,9 @@ export function triggerMonsterAttack(
     status: "active",
     forced,
     resolvedDay: null,
+    ...(migration
+      ? { migrationId: migration.migrationId, migrantCount: migration.count }
+      : {}),
   };
   system.attacks.push(attack);
   const condition = (system.sites[key] ??= emptySite());
@@ -252,6 +278,15 @@ function finishIfCleared(
   if (Object.values(system.sites).some((site) => site.occupiedBy === attack.id))
     return;
   attack.status = "resolved";
+  if (attack.migrationId) {
+    const group = state.forests?.migrations.find(
+      (group) => group.id === attack.migrationId,
+    );
+    if (group) {
+      group.status = "resolved";
+      group.resolvedDay = day;
+    }
+  }
   attack.resolvedDay = day;
   for (const item of system.schedule)
     if (item.attackId === attack.id) item.status = "done";
@@ -368,6 +403,42 @@ export function resolveEventObjectives(
       expedition.outcome = "cancelled";
       continue;
     }
+    if (!forestObjectiveAvailable(state, request)) {
+      expedition.outcome = "cancelled";
+      request.status = "expired";
+      continue;
+    }
+    if (request.eventAction === "hunt") {
+      const attack = state.eventSystem.attacks.find(
+        (attack) => attack.id === request.eventId,
+      );
+      if (attack?.migrationId && attack.status !== "active") {
+        expedition.outcome = "cancelled";
+        request.status = "expired";
+        continue;
+      }
+    }
+    if (request.forestAction === "suppress") {
+      const fire = state.forests!.fires.find(
+        (fire) => fire.id === request.forestFireId,
+      )!;
+      const tier = forestTier(fire.intensity);
+      const crew = state.members.filter((member) =>
+        expedition.memberIds.includes(member.id),
+      );
+      expedition.mission = missionPlan(
+        assessMission(
+          crew,
+          {
+            ...request,
+            eventPriority: tier,
+            recommended: forestResponse[tier].readiness,
+          },
+          state.equipment,
+          expedition.mission?.stance ?? "safe",
+        ),
+      );
+    }
     const good = resolveMissionOutcome(state, expedition, request, day);
     expedition.outcome = good ? "success" : "failure";
     if (!good) {
@@ -382,9 +453,20 @@ export function resolveEventObjectives(
       );
       continue;
     }
-    if (request.encounter && request.eventAction !== "hunt")
+    if (
+      request.encounter &&
+      request.eventAction !== "hunt" &&
+      !request.forestAction
+    )
       registerBattleRemains(state, request, day);
-    if (request.epidemicAction) {
+    if (request.forestAction) {
+      const reason = resolveForestObjective(state, request, day);
+      if (reason) {
+        expedition.outcome = "cancelled";
+        request.status = "expired";
+        continue;
+      }
+    } else if (request.epidemicAction) {
       const reason = resolveEpidemicObjective(state, request, day);
       if (reason) {
         expedition.outcome = "cancelled";
@@ -408,6 +490,19 @@ export function resolveEventObjectives(
       }
       condition.occupiedBy = null;
       condition.clearedDay = day;
+      if (attack.migrationId) {
+        for (const occupied of Object.values(state.eventSystem.sites))
+          if (occupied.occupiedBy === attack.id) {
+            occupied.occupiedBy = null;
+            occupied.clearedDay = day;
+          }
+        closeForestRequests(
+          state,
+          (other) => other.eventId === attack.id,
+          day,
+          request.id,
+        );
+      }
       registerBattleRemains(state, request, day);
       report(
         state,
@@ -529,7 +624,9 @@ export function advanceMonsterWorld(
       day,
       `${attack.id}-spread-${next}`,
       `Serangan merembet ke ${siteName(attack.regionId, siteId)}`,
-      "Kawanan tambahan tiba dan memperluas pendudukan. Kebutuhan tim serta biaya penanganan meningkat. Lokasi yang telah dibebaskan tetap dapat dipulihkan selama aman.",
+      attack.migrationId
+        ? "Kawanan migrasi yang sama memperluas pendudukan. Jumlah monster tetap; kerusakan yang meluas membutuhkan penanganan lebih sulit."
+        : "Kawanan tambahan tiba dan memperluas pendudukan. Kebutuhan tim serta biaya penanganan meningkat. Lokasi yang telah dibebaskan tetap dapat dipulihkan selama aman.",
       attack.regionId,
       attack.id,
     );
@@ -559,7 +656,8 @@ export function advanceMonsterWorld(
     const demand = population(profile.id);
     const incoming =
       demand *
-      siteCapacity(system.sites[siteKey(profile.id, profile.foodSite)]);
+      siteCapacity(system.sites[siteKey(profile.id, profile.foodSite)]) *
+      Math.max(0, 1 - forestPenalties(state, profile.id).food / 100);
     const available = supply.stock + incoming;
     const deficit = Math.max(0, demand - available);
     supply.stock = Math.max(0, available - demand);

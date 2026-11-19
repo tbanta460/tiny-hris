@@ -1,0 +1,176 @@
+.forest-status {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.forest-card {
+  color: #49331f;
+  background: #edddb7;
+  border: 1px solid #b99c6a;
+  padding: 17px;
+}
+.forest-card.is-burning {
+  border-top: 3px solid #a65a36;
+}
+.forest-card > header,
+.forest-card > header > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.forest-card > header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.forest-card h3 {
+  font-family: var(--font-guild-serif), Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+  margin: 0;
+}
+.forest-description,
+.forest-note {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.forest-note {
+  color: #795635;
+  font-size: 11px;
+}
+.forest-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #c3a875;
+  margin: 15px 0;
+}
+.forest-values > div {
+  padding: 11px;
+  border-right: 1px solid #c3a875;
+}
+.forest-values > div:last-child {
+  border-right: 0;
+}
+.forest-values dt {
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+.forest-values dd {
+  margin: 0;
+  font-size: 20px;
+  font-family: Georgia, serif;
+}
+.forest-values small {
+  font:
+    10px Arial,
+    sans-serif;
+}
+.forest-actions {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+.forest-actions > :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid #b99c6a;
+  color: #49331f;
+  background: #e2cca0;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.forest-actions small {
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+}
+.forest-migration {
+  border-left: 3px solid #a46c3d;
+  background: #e1cca1;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+.forest-migration strong,
+.forest-migration span {
+  display: block;
+  font-size: 12px;
+}
+.forest-migration span {
+  margin-top: 5px;
+  font-size: 11px;
+}
+.forest-residents {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.forest-residents li {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.forest-residents p {
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 4px 0;
+}
+.c-map-pin.is-forest-burning > span {
+  background: #8f4229;
+  color: #ffe0aa;
+  box-shadow:
+    0 0 0 3px #a35a3740,
+    inset 0 0 0 3px #ab673e;
+}
+.c-map-pin.is-forest-burning > strong {
+  background: #ead1a0;
+  border-color: #a35a37;
+}
+.forest-debug {
+  margin-bottom: 20px;
+}
+.forest-debug-events {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.forest-debug-event {
+  padding: 14px;
+  border: 1px solid #b99c6a;
+  background: #f0e0bc;
+}
+.forest-debug-event h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.forest-debug-event p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.forest-debug-event .g-button {
+  font-size: 11px;
+}
+.forest-debug table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-top: 12px;
+}
+.forest-debug :is(th, td) {
+  text-align: left;
+  border-bottom: 1px solid #bda475;
+  padding: 9px;
+}
+@media (max-width: 550px) {
+  .forest-values > div {
+    padding: 9px 7px;
+  }
+  .forest-values dt {
+    font-size: 9px;
+  }
+  .forest-values dd {
+    font-size: 17px;
+  }
+}
