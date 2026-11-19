@@ -1,5 +1,6 @@
 "use client";
 import EpidemicStatus from "./EpidemicStatus";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 import {
@@ -51,6 +52,11 @@ export default function LocationDossier({
         </header>
       ) : null}
       <EpidemicStatus regionId={id} />
+      {id === "silverdeep" ? (
+        <Link className="g-button g-button-primary" href="/world/silverdeep">
+          Jelajahi dungeon <ArrowRight size={14} />
+        </Link>
+      ) : null}
       {hasAttackStatus ? (
         <SettlementAttackStatus regionId={id} />
       ) : (

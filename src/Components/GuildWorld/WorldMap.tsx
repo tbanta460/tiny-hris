@@ -3,13 +3,18 @@ import {
   Trees,
   Route,
   Waves,
-  Hammer,
   MapPin,
   Landmark,
   LockKeyhole,
 } from "lucide-react";
 import { worldRoutes } from "@/Data/travel";
 import { worldLocations } from "@/Data/world";
+import {
+  bridgePoint,
+  irrigationPath,
+  riverPath,
+  routeMapPath,
+} from "@/Data/mapGeography";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
 
 const hills = [
@@ -68,6 +73,22 @@ const woods = [
   [336, 306],
 ];
 
+function BridgeMarker({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <path d="M2 10h20M3 7v13m18-13v13M6 10v10m12-10v10M6 18a6 6 0 0 1 12 0M3 7h3m12 0h3" />
+    </svg>
+  );
+}
+
 export default function GuildWorldMap({
   selected,
   onSelect,
@@ -82,7 +103,7 @@ export default function GuildWorldMap({
     forest: Trees,
     road: Route,
     river: Waves,
-    bridge: Hammer,
+    bridge: BridgeMarker,
     site: MapPin,
   };
   return (
@@ -137,6 +158,7 @@ export default function GuildWorldMap({
             />
             <path d="M-5 5v5M5 7v6m10-4v5" stroke="#48563c" />
           </g>
+          <path id="c-river-channel" d={riverPath} />
         </defs>
         <rect width="640" height="360" fill="url(#c-map-wash)" />
         <rect width="640" height="360" fill="url(#c-map-grid)" />
@@ -159,25 +181,14 @@ export default function GuildWorldMap({
           />
         ))}
         <path
-          d="M350-12c-12 43-52 62-37 105s36 64 5 101-7 56-40 86-18 48-23 85"
+          d={riverPath}
           fill="none"
-          stroke="#616f67"
-          strokeWidth="12"
+          stroke="#617268"
+          strokeWidth="14"
           opacity=".7"
         />
-        <path
-          d="M350-12c-12 43-52 62-37 105s36 64 5 101-7 56-40 86-18 48-23 85"
-          fill="none"
-          stroke="#9ba28b"
-          strokeWidth="7"
-        />
-        <path
-          d="M149 112c56 24 84 54 125 63s60 16 75 28 56 32 129 51M224 220c38 0 64-41 102-41s84-13 135-62"
-          fill="none"
-          stroke="#82543b"
-          strokeWidth="2.2"
-          strokeDasharray="5 5"
-        />
+        <path d={riverPath} fill="none" stroke="#a1b2a0" strokeWidth="9" />
+        <path d={irrigationPath} fill="none" stroke="#819c86" strokeWidth="3" />
         {worldRoutes
           .filter(
             (route) =>
@@ -192,7 +203,7 @@ export default function GuildWorldMap({
             return (
               <path
                 key={route.id}
-                d={`M${from.position[0] * 6.4} ${from.position[1] * 3.6} L${to.position[0] * 6.4} ${to.position[1] * 3.6}`}
+                d={routeMapPath(route)}
                 fill="none"
                 stroke="#6d4f31"
                 strokeWidth="1.4"
@@ -204,6 +215,23 @@ export default function GuildWorldMap({
               </path>
             );
           })}
+        <g transform={`translate(${bridgePoint.join(" ")})`} aria-hidden="true">
+          <path
+            d="M-19-6H19V6H-19Z"
+            fill="#c7aa77"
+            stroke="#6b5034"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M-15-6V6M-9-6V6M-3-6V6M3-6V6M9-6V6M15-6V6M-21-8H21M-21 8H21"
+            fill="none"
+            stroke="#765838"
+            strokeWidth="1.3"
+          />
+        </g>
+        <g fill="none" stroke="#587263" strokeWidth="1.4" opacity=".85">
+          <path d="m323 114 4 5 5-4m-52 194 4 5 5-4" />
+        </g>
         {woods.map(([x, y]) => (
           <use key={x} href="#c-wood" transform={`translate(${x} ${y})`} />
         ))}
@@ -244,8 +272,13 @@ export default function GuildWorldMap({
           <text x="58" y="245" transform="rotate(-11 58 245)">
             Hutan Mistwood
           </text>
-          <text x="294" y="278" transform="rotate(-15 294 278)">
-            Sungai Barat
+          <text fill="#425b4b" letterSpacing="1" dy="-10">
+            <textPath href="#c-river-channel" startOffset="27%">
+              Sungai Barat
+            </textPath>
+          </text>
+          <text x="212" y="216" fontSize="8" letterSpacing=".5">
+            Saluran irigasi
           </text>
         </g>
       </svg>
@@ -257,6 +290,7 @@ export default function GuildWorldMap({
             type="button"
             className={known ? "c-map-pin" : "c-map-pin w-map-locked"}
             key={place.id}
+            data-location={place.id}
             style={{
               left: place.position[0] + "%",
               top: place.position[1] + "%",
@@ -276,6 +310,16 @@ export default function GuildWorldMap({
         );
       })}
       <span className="c-map-caption">PETA GUILD · LEMBAH VALENWOOD</span>
+      <span className="c-map-legend" aria-label="Legenda peta">
+        <span>
+          <i className="c-legend-river" />
+          Sungai
+        </span>
+        <span>
+          <i className="c-legend-road" />
+          Jalan
+        </span>
+      </span>
     </div>
   );
 }

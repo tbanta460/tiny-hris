@@ -38,12 +38,20 @@ test("journeys use actual route sums, support settlement origins and keep unknow
     assert.ok(route.distanceKm > 0);
   }
   const alderfall = planJourney("aurelia", "alderfall")!;
-  assert.deepEqual(alderfall.path, ["aurelia", "west-road", "alderfall"]);
+  assert.deepEqual(alderfall.path, [
+    "aurelia",
+    "bridge",
+    "west-road",
+    "alderfall",
+  ]);
   assert.equal(alderfall.distanceKm, 20);
   assert.equal(alderfall.oneWayDays, 1);
   assert.equal(alderfall.roundTripDays, 2);
   assert.equal(planJourney("alderfall", "aurelia")!.distanceKm, 20);
-  assert.equal(planJourney("alderfall", "willowmere")!.distanceKm, 32);
+  assert.equal(planJourney("alderfall", "willowmere")!.distanceKm, 28);
+  assert.equal(planJourney("aurelia", "willowmere")!.distanceKm, 20);
+  assert.equal(planJourney("aurelia", "river")!.distanceKm, 16);
+  assert.equal(planJourney("aurelia", "west-road")!.distanceKm, 8);
   assert.equal(planJourney("aurelia", "aurelia")!.roundTripDays, 0);
   assert.equal(planJourney("aurelia", "missing"), null);
   const known = worldLocations
@@ -56,8 +64,8 @@ test("journeys use actual route sums, support settlement origins and keep unknow
   assert.equal(
     planJourney("aurelia", "willowmere", {
       blockedRouteIds: ["aurelia-bridge"],
-    })!.distanceKm,
-    52,
+    }),
+    null,
   );
   assert.equal(
     planJourney("aurelia", "emberfall", {

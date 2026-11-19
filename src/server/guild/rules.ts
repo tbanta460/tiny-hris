@@ -1,4 +1,5 @@
 import { recommendationAvailable } from "./academyGraduation";
+import { enterDungeon, advanceDungeonDay } from "./dungeon";
 import { institutionQuote } from "@/Data/institutions";
 import {
   purchaseIronrootStock,
@@ -74,6 +75,18 @@ export function guildRules(
     return true;
   };
   return {
+    enterDungeon: (
+      floor: number,
+      ids: string[],
+      stance: MissionStance = "safe",
+    ) => {
+      const state = structuredClone(get());
+      const error = enterDungeon(state, floor, ids, stance);
+      if (error) return fail(error);
+      set(state);
+      success(`Tim berangkat menuju Silverdeep lantai ${floor}.`);
+      return true;
+    },
     dispatch: (
       requestId: string,
       ids: string[],
@@ -453,18 +466,30 @@ export function guildRules(
     nextDay: () => {
       let state = get();
       const day = state.day + 1;
+      const openingGold = state.gold;
+      const dungeonDay = advanceDungeonDay(state, day);
+      const dungeonIncome = dungeonDay.gold - openingGold;
+      const dungeonReturned = new Set(
+        dungeonDay
+          .dungeon!.runs.filter(
+            (run) => run.settledDay === day && run.outcome !== "fallen",
+          )
+          .flatMap((run) => run.memberIds),
+      );
+      state = { ...dungeonDay, gold: openingGold, notice: state.notice };
       if (state.eventSystem)
         state = { ...resolveEventObjectives(state, day), notice: null };
       const foundation = state.simulationMode === "foundation";
       const cost = dailyUpkeep(state);
       const additions: GuildReport[] = [];
-      let income = 0;
+      let income = dungeonIncome;
       let trust = state.publicTrust;
       let threat = foundation
         ? state.regionalThreat
         : Math.min(100, state.regionalThreat + (day % 2 === 0 ? 3 : 0));
       let members: Adventurer[] = state.members.map((member) => {
         if (member.status === "dead") return member;
+        if (dungeonReturned.has(member.id)) return member;
         if (
           member.status === "academy" &&
           (member.availableDay ?? Infinity) <= day
@@ -856,6 +881,7 @@ export function guildRules(
         epidemics: undefined,
         institutionRelations: undefined,
         academyGraduation: undefined,
+        dungeon: undefined,
         notice: {
           text: "Progres guild direset ke Hari 1 Musim Semi, Tahun 1.",
           tone: "success",

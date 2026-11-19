@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Hammer, Backpack } from "lucide-react";
 import { Badge, Button, EmptyState } from "@/Components/GuildUI";
 import { useGuildPrototypeStore } from "@/Stores/useGuildPrototypeStore";
@@ -12,7 +13,10 @@ import LootAllocation from "./components/LootAllocation";
 export default function GuildInventoryContainer() {
   const { equipment, loot, members, institutions, repair, gold, busy } =
     useGuildPrototypeStore();
-  const [tab, setTab] = useState("stock");
+  const params = useSearchParams();
+  const [tab, setTab] = useState(
+    params.get("tab") === "loot" ? "loot" : "stock",
+  );
   const forge = institutions.find(
     (institution) => institution.id === "ironroot",
   );

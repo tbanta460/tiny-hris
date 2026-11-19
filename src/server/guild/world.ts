@@ -1,4 +1,5 @@
 import { initializeAcademyGraduation } from "./academyGraduation";
+import { initializeDungeon } from "./dungeon";
 import { initializeInstitutionRelations } from "./institutions";
 import { initializeMemberSystems } from "./memberSystems";
 import { initializeEpidemics } from "./epidemic";
@@ -52,6 +53,7 @@ export function locateRequest(request: GuildRequest): GuildRequest {
 }
 
 export function normalizeWorld(state: GuildState, seed = 1): GuildState {
+  state = initializeDungeon(state);
   state = initializeMemberSystems(state);
   state = initializeMonsterEvents(
     { ...state, world: state.world ?? initialWorld(state.day) },

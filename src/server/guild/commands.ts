@@ -4,6 +4,7 @@ import type { MissionStance } from "@/Types/mission";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
 export type GuildCommand =
+  | ["enterDungeon", number, string[], MissionStance]
   | ["adminOutbreak", AttackRegion, AttackTier]
   | ["adminRemains", AttackRegion, string, string]
   | ["adminResolveEpidemic", string]
@@ -43,6 +44,19 @@ function isCommand(input: unknown): input is GuildCommand {
   if (!Array.isArray(input)) return false;
   const [action, first, second] = input;
   switch (action) {
+    case "enterDungeon":
+      return (
+        input.length === 4 &&
+        Number.isSafeInteger(first) &&
+        first >= 1 &&
+        first <= 10 &&
+        Array.isArray(second) &&
+        second.length >= 1 &&
+        second.length <= 4 &&
+        second.every(isId) &&
+        new Set(second).size === second.length &&
+        ["safe", "balanced", "determined"].includes(input[3] as string)
+      );
     case "adminOutbreak":
       return (
         input.length === 3 &&

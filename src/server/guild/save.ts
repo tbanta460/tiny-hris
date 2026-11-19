@@ -87,6 +87,9 @@ export async function updateGuildSave(
       },
     );
     switch (command[0]) {
+      case "enterDungeon":
+        actions.enterDungeon(command[1], command[2], command[3]);
+        break;
       case "adminSetCalendar": {
         const next = setDebugCalendar(state, command[1], command[2]);
         state = {

@@ -589,6 +589,7 @@ export function encounterSkillProfile(
   const stats = { ...monster.stats };
   const bonuses: Partial<Record<keyof BattleStats, number>> = {};
   let pressure = 0;
+  let poisonPercent = 0;
   const notes: { skillId: string; text: string; countered: boolean }[] = [];
   for (const skill of monster.skills) {
     for (const effect of skill.effects) {
@@ -599,6 +600,18 @@ export function encounterSkillProfile(
           skillId: skill.id,
           text: `${skill.name}: ${battleLabels[effect.stat]} +${effect.percent}%.`,
           countered: false,
+        });
+      } else if (effect.kind === "poison") {
+        const countered = members.some(
+          (member) => member.job === effect.counter.job,
+        );
+        const remaining =
+          effect.percent * (countered ? 1 - effect.counter.mitigation : 1);
+        poisonPercent += remaining;
+        notes.push({
+          skillId: skill.id,
+          text: `${skill.name}: racun ${remaining.toFixed(1)}% HP per ronde${countered ? ` · ditangani ${effect.counter.job}` : ""}.`,
+          countered,
         });
       } else {
         const countered = members.some(
@@ -620,7 +633,7 @@ export function encounterSkillProfile(
   for (const stat of Object.keys(bonuses) as (keyof BattleStats)[]) {
     stats[stat] = Math.round(stats[stat] * (1 + bonuses[stat]! / 100));
   }
-  return { stats, pressure, notes };
+  return { stats, pressure, notes, poisonPercent };
 }
 
 export function encounterAdvantage(

@@ -20,6 +20,32 @@
     serif;
   letter-spacing: 0.14em;
 }
+.c-map-legend {
+  position: absolute;
+  bottom: 5%;
+  right: 4%;
+  display: flex;
+  gap: 12px;
+  color: #493b29;
+  font:
+    10px Georgia,
+    serif;
+}
+.c-map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.c-map-legend i {
+  display: inline-block;
+  width: 17px;
+}
+.c-legend-river {
+  border-top: 3px solid #7b9784;
+}
+.c-legend-road {
+  border-top: 2px dashed #6d4f31;
+}
 .c-map-pin {
   position: absolute;
   display: grid;
@@ -52,6 +78,12 @@
   white-space: nowrap;
   font-family: Georgia, serif;
   font-size: 11px;
+}
+.c-map-pin[data-location="river"] strong {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 8px;
+  width: max-content;
 }
 .c-map-pin:is(:hover, [aria-pressed="true"]) {
   z-index: 2;

@@ -3,6 +3,12 @@ import type { AdventurerJob, BattleStats, CommunityArea } from "./guild";
 export type SkillCondition = "always" | "outnumbering";
 export type MonsterCombatEffect =
   | {
+      kind: "poison";
+      percent: number;
+      when: SkillCondition;
+      counter: { job: AdventurerJob; mitigation: number };
+    }
+  | {
       kind: "stat-percent";
       stat: keyof BattleStats;
       percent: number;

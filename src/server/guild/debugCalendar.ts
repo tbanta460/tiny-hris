@@ -26,6 +26,17 @@ export function setDebugCalendar(
     typeof value === "number" ? value + delta : value;
   state.day = target;
   state.lastSummaryDay = null;
+  if (state.dungeon) {
+    for (const floor of Object.keys(state.dungeon.clearedFloors))
+      state.dungeon.clearedFloors[floor] += delta;
+    for (const run of state.dungeon.runs) {
+      run.departedDay += delta;
+      run.nextActionDay += delta;
+      run.returnDay += delta;
+      if (run.settledDay !== undefined) run.settledDay += delta;
+      for (const entry of run.log) entry.day += delta;
+    }
+  }
   for (const member of state.members) {
     if (member.availableDay !== undefined) member.availableDay += delta;
     if (member.training) {

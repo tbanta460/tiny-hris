@@ -19,6 +19,7 @@ import type {
   MissionStance,
   RiskLevel,
 } from "@/Types/mission";
+import type { MonsterDefinition } from "@/Types/monster";
 import {
   adventurerBattleStats,
   encounterSkillProfile,
@@ -84,8 +85,12 @@ export function memberBattleProfile(
   return { stats, capabilities, attributes };
 }
 
-function recommendations(request: GuildRequest): MissionRecommendation[] {
-  const monster = request.encounter && monsterById(request.encounter.monsterId);
+function recommendations(
+  request: GuildRequest,
+  override?: MonsterDefinition,
+): MissionRecommendation[] {
+  const monster =
+    override ?? (request.encounter && monsterById(request.encounter.monsterId));
   const medical = !!request.epidemicAction;
   if (!monster) {
     if (request.epidemicAction === "purify")
@@ -184,6 +189,7 @@ export function assessMission(
   request: GuildRequest,
   equipment: GuildEquipment[] = [],
   stance: MissionStance = "safe",
+  encounterMonster?: MonsterDefinition,
 ): MissionAssessment {
   const available = members.filter(
     (member) => member.status !== "dead" && member.health > 0,
@@ -192,8 +198,10 @@ export function assessMission(
     member,
     ...memberBattleProfile(member, equipment),
   }));
-  const recs = recommendations(request);
-  const monster = request.encounter && monsterById(request.encounter.monsterId);
+  const recs = recommendations(request, encounterMonster);
+  const monster =
+    encounterMonster ??
+    (request.encounter && monsterById(request.encounter.monsterId));
   const healers = profiles.filter((entry) => entry.capabilities.healing > 0);
   if (!monster) {
     const roleSupport = profiles.reduce(
@@ -324,7 +332,10 @@ export function assessMission(
           alive.length) *
         dodge *
         (1 - cover);
-      hp[i] = Math.max(0, hp[i] - incoming);
+      hp[i] = Math.max(
+        0,
+        hp[i] - incoming - (maxHp[i] * enemy.poisonPercent) / 100,
+      );
       if (hp[i] <= maxHp[i] * 0.15) critical[i] = true;
     }
     const heal = alive

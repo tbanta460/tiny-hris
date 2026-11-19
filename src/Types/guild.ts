@@ -5,6 +5,7 @@ import type {
 } from "./mission";
 import type { EpidemicSystem, EpidemicAction } from "./epidemic";
 import type { GuildEventSystem, AttackTier } from "./monsterAttack";
+import type { DungeonState } from "./dungeon";
 
 export type AdventurerJob = "Warrior" | "Archer" | "Mage" | "Priest";
 export type AdventurerStatus =
@@ -210,6 +211,7 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  dungeon?: DungeonState;
   academyGraduation?: AcademyGraduation;
   institutionRelations?: InstitutionRelations;
   memberSystemVersion?: 1;

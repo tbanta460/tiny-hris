@@ -28,6 +28,10 @@ export default function NextDayPanel({
     (expedition) =>
       expedition.status === "active" && expedition.returnDay === state.day + 1,
   );
+  const dungeonComing =
+    state.dungeon?.runs.filter(
+      (run) => run.phase === "returning" && run.returnDay === state.day + 1,
+    ).length ?? 0;
   return (
     <Drawer
       title="Menutup hari ini"
@@ -56,7 +60,7 @@ export default function NextDayPanel({
           <Tent size={17} />
           Tim yang kembali
         </span>
-        <strong>{coming.length} ekspedisi</strong>
+        <strong>{coming.length + dungeonComing} ekspedisi</strong>
       </div>
       {due.map((member) => (
         <div className="g-summary-row" key={member.id}>

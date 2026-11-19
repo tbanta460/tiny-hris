@@ -8,49 +8,112 @@ export interface WorldRoute {
   from: string;
   to: string;
   distanceKm: number;
+  /** Cartographic bends only; distances and pathfinding use the route above. */
+  mapVia?: (string | [number, number])[];
 }
 // Distances are game design values, independent of map pixel coordinates.
 export const worldRoutes: WorldRoute[] = [
-  { id: "aurelia-west-road", from: "aurelia", to: "west-road", distanceKm: 8 },
+  {
+    id: "west-road-bridge",
+    from: "west-road",
+    to: "bridge",
+    distanceKm: 2,
+    mapVia: [
+      [45, 57],
+      [44, 64],
+    ],
+  },
   {
     id: "west-road-alderfall",
     from: "west-road",
     to: "alderfall",
     distanceKm: 12,
+    mapVia: [
+      [38, 54],
+      [34, 55],
+    ],
   },
   {
     id: "alderfall-mistwood",
     from: "alderfall",
     to: "mistwood",
     distanceKm: 8,
+    mapVia: [[23, 49]],
   },
-  { id: "aurelia-bridge", from: "aurelia", to: "bridge", distanceKm: 12 },
-  { id: "bridge-willowmere", from: "bridge", to: "willowmere", distanceKm: 8 },
-  { id: "bridge-river", from: "bridge", to: "river", distanceKm: 4 },
-  { id: "aurelia-emberfall", from: "aurelia", to: "emberfall", distanceKm: 20 },
+  {
+    id: "aurelia-bridge",
+    from: "aurelia",
+    to: "bridge",
+    distanceKm: 6,
+    mapVia: [
+      [55, 52],
+      [52, 64],
+    ],
+  },
+  {
+    id: "bridge-willowmere",
+    from: "bridge",
+    to: "willowmere",
+    distanceKm: 14,
+    mapVia: [
+      [44, 64],
+      [44, 66],
+      [42, 74],
+    ],
+  },
+  {
+    id: "bridge-river",
+    from: "bridge",
+    to: "river",
+    distanceKm: 10,
+    mapVia: [
+      [52, 64],
+      [52, 70],
+    ],
+  },
+  {
+    id: "aurelia-emberfall",
+    from: "aurelia",
+    to: "emberfall",
+    distanceKm: 20,
+    mapVia: [[66, 43]],
+  },
   {
     id: "aurelia-silverdeep",
     from: "aurelia",
     to: "silverdeep",
     distanceKm: 28,
+    mapVia: [
+      [66, 56],
+      [75, 63],
+    ],
   },
   {
     id: "aurelia-northwatch",
     from: "aurelia",
     to: "northwatch",
     distanceKm: 32,
+    mapVia: [[57, 27]],
   },
   {
     id: "northwatch-eldergrove",
     from: "northwatch",
     to: "eldergrove",
     distanceKm: 16,
+    mapVia: [
+      [69, 13],
+      [78, 16],
+    ],
   },
   {
     id: "mistwood-willowmere",
     from: "mistwood",
     to: "willowmere",
     distanceKm: 24,
+    mapVia: [
+      [19, 62],
+      [31, 74],
+    ],
   },
 ];
 

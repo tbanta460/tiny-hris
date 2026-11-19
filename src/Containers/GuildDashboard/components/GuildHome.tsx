@@ -35,6 +35,8 @@ export default function GuildHome() {
   const away = state.expeditions.filter(
     (expedition) => expedition.status === "active",
   );
+  const dungeonAway =
+    state.dungeon?.runs.filter((run) => run.phase !== "completed").length ?? 0;
   const injured = state.members.filter(
     (member) =>
       member.status !== "dead" && (member.injury || member.health < 70),
@@ -220,13 +222,28 @@ export default function GuildHome() {
               })}
             </div>
           </section>
-          {away.length ? (
+          {away.length || dungeonAway ? (
             <section className="home-section" aria-labelledby="home-away">
               <div className="home-section-heading">
                 <h2 id="home-away">Dalam penugasan</h2>
-                <span>{away.length} tim</span>
+                <span>{away.length + dungeonAway} tim</span>
               </div>
               <div className="home-list">
+                {state.dungeon?.runs
+                  .filter((run) => run.phase !== "completed")
+                  .map((run) => (
+                    <HomeRow
+                      key={run.id}
+                      href="/world/silverdeep"
+                      icon={ClipboardList}
+                      title={`Silverdeep · Lantai ${run.floor}`}
+                      detail={
+                        run.phase === "returning"
+                          ? "Dalam perjalanan pulang"
+                          : `Estimasi kembali hari ${run.returnDay}`
+                      }
+                    />
+                  ))}
                 {away.map((expedition) => (
                   <HomeRow
                     key={expedition.id}

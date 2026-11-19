@@ -37,6 +37,13 @@ export default function MapArtwork({ place }: { place: WorldLocation }) {
     place.kind === "river" ||
     place.kind === "bridge";
   const rural = place.kind === "village" && !riverside;
+  const roadPath = city
+    ? "M62 228H776M420 62v300M185 115l230 113 169-145M420 228l197 102"
+    : place.id === "willowmere"
+      ? "M82 302 230 220 378 192 500 105 558 82 738 25M378 192l-22-113M500 105l-38 195"
+      : riverside
+        ? "M82 302 230 220 378 192 558 182 738 102M378 192l-22-113M558 182l110 110"
+        : "M66 174 275 194 423 193 637 307 812 337M423 193l-85-96M423 193l148-71";
   const localTrees =
     place.kind === "forest"
       ? [
@@ -133,11 +140,6 @@ export default function MapArtwork({ place }: { place: WorldLocation }) {
             strokeWidth="52"
             fill="none"
           />
-          <path
-            d="m520 179 59-14m-60 22 59-14m-58 22 59-14"
-            stroke="#705b3d"
-            strokeWidth="5"
-          />
         </>
       ) : null}
       {rural ? (
@@ -160,13 +162,7 @@ export default function MapArtwork({ place }: { place: WorldLocation }) {
         </>
       ) : null}
       <path
-        d={
-          city
-            ? "M62 228H776M420 62v300M185 115l230 113 169-145M420 228l197 102"
-            : riverside
-              ? "M82 302 230 220 378 192 558 182 738 102M378 192l-22-113M558 182l110 110"
-              : "M66 174 275 194 423 193 637 307 812 337M423 193l-85-96M423 193l148-71"
-        }
+        d={roadPath}
         stroke="#8e7751"
         strokeWidth="16"
         fill="none"
@@ -174,13 +170,7 @@ export default function MapArtwork({ place }: { place: WorldLocation }) {
         strokeLinejoin="round"
       />
       <path
-        d={
-          city
-            ? "M62 228H776M420 62v300M185 115l230 113 169-145M420 228l197 102"
-            : riverside
-              ? "M82 302 230 220 378 192 558 182 738 102M378 192l-22-113M558 182l110 110"
-              : "M66 174 275 194 423 193 637 307 812 337M423 193l-85-96M423 193l148-71"
-        }
+        d={roadPath}
         stroke="#cfbb87"
         strokeWidth="10"
         fill="none"
@@ -228,7 +218,27 @@ export default function MapArtwork({ place }: { place: WorldLocation }) {
           ))}
         </>
       ) : null}
-      {(place.population ? houses : []).map(([x, y], i) => (
+      {riverside ? (
+        <g
+          stroke="#705b3d"
+          fill="#c5ab79"
+          transform={
+            place.id === "willowmere" ? "translate(0 -100)" : undefined
+          }
+        >
+          <path d="m514 174 65-15 4 24-65 15Z" strokeWidth="2" />
+          <path
+            d="m520 173 5 23m5-25 5 23m5-25 5 23m5-25 5 23m5-25 5 23m5-25 5 23"
+            strokeWidth="1.5"
+          />
+        </g>
+      ) : null}
+      {(place.population
+        ? place.id === "willowmere"
+          ? houses.filter(([x]) => x < 500)
+          : houses
+        : []
+      ).map(([x, y], i) => (
         <use
           key={i}
           href={`#${uid}-house`}

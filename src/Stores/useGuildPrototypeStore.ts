@@ -9,6 +9,11 @@ import { initialWorld } from "@/Data/world";
 
 type Action = Promise<boolean>;
 type GuildClient = GuildState & {
+  enterDungeon: (
+    floor: number,
+    members: string[],
+    stance: MissionStance,
+  ) => Action;
   adminEnabled: boolean;
   runCommand: (command: GuildCommand) => Action;
   resetGeneration: number;
@@ -101,6 +106,7 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
     adminEnabled: false,
     institutionRelations: undefined,
     academyGraduation: undefined,
+    dungeon: undefined,
     runCommand: send,
     guildName: "Silverbranch",
     day: 0,
@@ -150,6 +156,8 @@ export const useGuildPrototypeStore = create<GuildClient>((set, get) => {
       }
     },
     dismissNotice: () => set({ notice: null }),
+    enterDungeon: (floor, members, stance) =>
+      send(["enterDungeon", floor, members, stance]),
     dispatch: (id, members, stance = "safe") =>
       send(["dispatch", id, members, stance]),
     recruit: (id) => send(["recruit", id]),
