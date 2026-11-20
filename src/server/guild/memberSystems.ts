@@ -16,8 +16,17 @@ export function starterEquipment(member: Adventurer) {
     Mage: "staff",
     Priest: "prayer",
   }[member.job];
+  const chosen =
+    member.statScale === 2
+      ? {
+          Warrior: "starter-blade",
+          Archer: "starter-bow",
+          Mage: "starter-staff",
+          Priest: "starter-prayer",
+        }[member.job]
+      : template;
   return {
-    ...makeEquipment(template, `starter-${member.id}`, member.id),
+    ...makeEquipment(chosen, `starter-${member.id}`, member.id),
     holderId: member.id,
   };
 }

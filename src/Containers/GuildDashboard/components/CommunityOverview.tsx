@@ -8,7 +8,7 @@ export default function CommunityOverview() {
   return (
     <CommunityIndicators
       scores={regionalScores(state)}
-      title="Kesejahteraan wilayah"
+      title="Regional welfare"
     />
   );
 }

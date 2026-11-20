@@ -19,11 +19,11 @@ export default function GuildImportsContainer() {
   return (
     <div className="guild-imports">
       <header className="g-page-heading">
-        <h1>Impor & Pasokan</h1>
+        <h1>Imports & Supplies</h1>
       </header>
       <section className="g-panel">
-        <h2>Ajukan kiriman pangan</h2>
-        <label htmlFor="import-region">Tujuan kiriman</label>
+        <h2>Request food delivery</h2>
+        <label htmlFor="import-region">Delivery destination</label>
         <select
           id="import-region"
           value={region}
@@ -37,27 +37,29 @@ export default function GuildImportsContainer() {
         </select>
         {supply ? (
           <p>
-            Cadangan{" "}
+            {" "}
+            Reserves{" "}
             {Math.round(
               (supply.stock / locationById(region)!.population!) * 10,
             ) / 10}{" "}
-            hari.
+            days.{" "}
           </p>
         ) : null}
         <p>
-          Dewan menyediakan pangan. Guild menyiapkan pengawalan kiriman melalui
-          papan permintaan.
+          {" "}
+          The council provides food. The guild arranges delivery escorts through
+          the request board.{" "}
         </p>
         <Button
           disabled={state.busy || !state.eventSystem || !!existing}
           onClick={() => state.runCommand(["requestRelief", region])}
         >
-          {existing ? "Kiriman sudah diajukan" : "Ajukan impor pangan"}
+          {existing ? "Delivery already requested" : "Request food imports"}
         </Button>
       </section>
       {pending.length ? (
         <section className="g-panel">
-          <h2>Kiriman berjalan</h2>
+          <h2>Delivery underway</h2>
           <div className="c-case-actions">
             {pending.map((item) => (
               <Link
@@ -65,7 +67,7 @@ export default function GuildImportsContainer() {
                 href={`/requests?status=${item.status}&request=${item.id}`}
               >
                 {item.title} ·{" "}
-                {item.status === "active" ? "Dalam pengawalan" : "Menunggu tim"}{" "}
+                {item.status === "active" ? "Under escort" : "Awaiting a team"}{" "}
                 →
               </Link>
             ))}

@@ -1,5 +1,6 @@
 import { calendarAt, DAYS_PER_YEAR } from "./calendar";
 import { seededRandom, seedFromString } from "./monsterAttack";
+import { initialAttributes, STARTING_MEMBER_SILVER } from "./memberBalance";
 import type {
   AdventurerJob,
   Applicant,
@@ -8,9 +9,9 @@ import type {
 } from "@/Types/guild";
 
 export const graduateQualityLabels = {
-  ordinary: "Biasa",
-  promising: "Menjanjikan",
-  excellent: "Unggulan",
+  ordinary: "Ordinary",
+  promising: "Promising",
+  excellent: "Excellent",
 };
 export function graduationPeriod(day: number) {
   const { year } = calendarAt(day);
@@ -37,6 +38,7 @@ export function generateGraduates(
   institution: Institution,
   year: number,
   seed: number,
+  smallScale = false,
 ): Applicant[] {
   const rng = seededRandom(
     seed ^ seedFromString(`graduates/${institution.id}/${year}`),
@@ -115,32 +117,34 @@ export function generateGraduates(
     const tier = quality === "ordinary" ? 0 : quality === "promising" ? 1 : 2;
     const job = jobs[integer(0, 3)];
     const id = `graduate-${institution.id}-${year}-${index}`;
-    const values = Object.fromEntries(
-      attributes.map((attribute) => {
-        const range = core[job].includes(attribute)
-          ? [
-              [40, 55],
-              [56, 72],
-              [73, 88],
-            ][tier]
-          : support[job].includes(attribute)
-            ? [
-                [30, 45],
-                [40, 57],
-                [50, 67],
-              ][tier]
-            : [
-                [20, 35],
-                [25, 42],
-                [30, 47],
-              ][tier];
-        return [attribute, integer(range[0], range[1])];
-      }),
-    ) as Record<Attribute, number>;
+    const values = smallScale
+      ? initialAttributes(job, quality, rng)
+      : (Object.fromEntries(
+          attributes.map((attribute) => {
+            const range = core[job].includes(attribute)
+              ? [
+                  [40, 55],
+                  [56, 72],
+                  [73, 88],
+                ][tier]
+              : support[job].includes(attribute)
+                ? [
+                    [30, 45],
+                    [40, 57],
+                    [50, 67],
+                  ][tier]
+                : [
+                    [20, 35],
+                    [25, 42],
+                    [30, 47],
+                  ][tier];
+            return [attribute, integer(range[0], range[1])];
+          }),
+        ) as Record<Attribute, number>);
     const progress = [10, 20, 30][tier];
     return {
       id: `app-${id}`,
-      source: "Rekomendasi akademi",
+      source: "Academy recommendation",
       fee: integer(
         ...([
           [120, 180],
@@ -148,8 +152,7 @@ export function generateGraduates(
           [380, 500],
         ][tier] as [number, number]),
       ),
-      motivation:
-        "Siap bergabung dan mencari pengalaman lapangan bersama guild.",
+      motivation: "Ready to join and gain field experience with the guild.",
       recommendation: {
         cohortId: `${institution.id}-${year}`,
         institutionId: institution.id,
@@ -158,19 +161,22 @@ export function generateGraduates(
         expiresDay: (year - 1) * DAYS_PER_YEAR + 96,
       },
       member: {
+        ...(smallScale
+          ? { statScale: 2 as const, startingQuality: quality }
+          : {}),
         id,
         name: `${names[integer(0, names.length - 1)]} ${families[(integer(0, families.length - 1) + index) % families.length]}`,
         age: integer(18, 23),
         job,
         rank: 1,
-        level: integer(3 + tier * 3, 5 + tier * 3),
+        level: smallScale ? 1 + tier : integer(3 + tier * 3, 5 + tier * 3),
         origin: institution.name,
         bio: "",
         ambition: "",
-        traits: ["Lulusan akademi"],
+        traits: ["Academy graduate"],
         skills: techniques[job].slice(0, tier + 1),
         status: "ready",
-        activity: "Siap menerima penugasan",
+        activity: "Ready for assignment",
         mood: integer(78, 92),
         fatigue: 0,
         trust: 60,
@@ -179,7 +185,7 @@ export function generateGraduates(
         rankXp: progress,
         trainingRankXp: progress,
         levelXp: 0,
-        gold: 120,
+        gold: smallScale ? STARTING_MEMBER_SILVER : 120,
         idleDays: 0,
         attributes: values,
         accent: {

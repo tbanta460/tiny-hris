@@ -19,10 +19,11 @@ export default function GuildInstitutionsContainer({
     <>
       <header className="g-page-heading">
         <div>
-          <h1>Relasi & Lembaga</h1>
+          <h1>Institutions & Relations</h1>
           <p>
-            Tuntaskan pekerjaan lembaga untuk memperoleh harga dan waktu layanan
-            yang lebih baik.
+            {" "}
+            Complete institution requests to improve service prices and
+            turnaround times.{" "}
           </p>
         </div>
       </header>
@@ -47,14 +48,14 @@ export default function GuildInstitutionsContainer({
         ))}
       </div>
       <details className="relation-rules c-fold">
-        <summary>Pengaruh hubungan</summary>
+        <summary>Relationship effects</summary>
         <div className="relation-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Hubungan</th>
-                <th>Harga</th>
-                <th>Pendidikan / perawatan</th>
+                <th>Relationship</th>
+                <th>Price</th>
+                <th>Education / treatment</th>
               </tr>
             </thead>
             <tbody>
@@ -63,13 +64,13 @@ export default function GuildInstitutionsContainer({
                   <td>
                     {tier.min}–{tier.max} · {tier.label}
                   </td>
-                  <td>{tier.pricePercent}% harga dasar</td>
+                  <td>{tier.pricePercent}% of base price</td>
                   <td>
                     {tier.extraDays > 0
-                      ? `+${tier.extraDays} hari`
+                      ? `+${tier.extraDays} days`
                       : tier.extraDays < 0
-                        ? "−1 hari, minimal 1 hari"
-                        : "Durasi dasar"}
+                        ? "−1 day, minimum 1 day"
+                        : "Base duration"}
                   </td>
                 </tr>
               ))}
@@ -77,9 +78,10 @@ export default function GuildInstitutionsContainer({
           </table>
         </div>
         <p>
-          Berhasil menyelesaikan pekerjaan lembaga: hubungan +8. Gagal setelah
-          menerima tugas: −2. Membiarkan pekerjaan tetap tersedia tidak
-          menurunkan hubungan. Tugas event tidak mengubah relasi.
+          {" "}
+          Successful institution work: relationship +8. Failure after accepting:
+          −2. Leaving a request open does not reduce the relationship. Event
+          work does not affect relationships.{" "}
         </p>
       </details>
       {selected ? (

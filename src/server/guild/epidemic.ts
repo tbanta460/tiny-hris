@@ -89,20 +89,20 @@ function request(
   }
   const names = {
     investigate: [
-      "Selidiki sumber penyakit",
-      "Periksa sumber air dan telusuri keluhan warga bersama petugas kesehatan.",
+      "Investigate the disease source",
+      "Inspect the water source and investigate residents’ symptoms with medical officials.",
     ],
     purify: [
-      "Bersihkan sumber air",
-      "Bantu petugas mengamankan sumber pencemaran dan membersihkan air yang digunakan warga.",
+      "Clean the water source",
+      "Help officials contain contamination and clean the water used by residents.",
     ],
     water: [
-      "Kawal kiriman air bersih",
-      "Kawal pasokan air alternatif untuk mengurangi paparan selama sumber air dipulihkan.",
+      "Escort clean water supplies",
+      "Escort alternative water supplies to reduce exposure while the source recovers.",
     ],
     care: [
-      "Cari bahan penawar",
-      "Kumpulkan bahan obat untuk perawatan warga di bawah arahan Balai Whitehaven.",
+      "Gather antidote ingredients",
+      "Gather medicinal ingredients for residents’ treatment under Whitehaven’s guidance.",
     ],
   }[action];
   state.requests.push({
@@ -112,7 +112,7 @@ function request(
     eventId: outbreak.id,
     title: `${names[0]} ${placeName(outbreak.regionId)}`,
     description: names[1],
-    briefing: `${names[1]} ${action === "purify" ? "Bangkai yang belum ditangani tetap dapat mencemari air kembali. Pembersihan air tidak menyembuhkan warga yang sudah sakit." : action === "water" ? "Kiriman melindungi warga selama empat hari sejak tiba. Sumber penyakit tetap perlu ditangani." : action === "care" ? "Bahan obat mendukung lima hari perawatan. Penyembuh menangani pasien; guild membantu memenuhi kebutuhan mereka." : "Temuan tim akan membuka permintaan penanganan sumber yang tepat."}`,
+    briefing: `${names[1]} ${action === "purify" ? "Unattended corpses can contaminate the water again. Cleaning water does not heal residents who are already ill." : action === "water" ? "The shipment protects residents for four days after arrival. The disease source still needs attention." : action === "care" ? "Medicinal supplies support five days of treatment. Healers care for patients while the guild supplies their needs." : "The team’s findings will reveal the appropriate source-control request."}`,
     kind:
       action === "water"
         ? "escort"
@@ -123,7 +123,7 @@ function request(
     location: placeName(outbreak.regionId),
     locationId: outbreak.regionId,
     siteId: waterIntake[outbreak.regionId],
-    issuer: "Balai Penyembuhan Whitehaven",
+    issuer: "Whitehaven Infirmary",
     reward: action === "investigate" ? 100 : 160,
     cost: 25,
     recommended:
@@ -133,7 +133,7 @@ function request(
     partySize: 1,
     duration: 3,
     workDays: action === "investigate" ? 0 : 1,
-    traits: [action === "investigate" ? "Pengamatan" : "Dukungan"],
+    traits: [action === "investigate" ? "Observation" : "Support"],
     postedDay: day,
     status: "open",
     threatReduction: 0,
@@ -205,10 +205,10 @@ function addSource(
     state,
     `${outbreak.id}-source-${source.id}`,
     day,
-    `Penyakit dilaporkan di ${placeName(regionId)}`,
+    `Illness reported in ${placeName(regionId)}`,
     source.kind === "remains"
-      ? `Bangkai di ${siteName(regionId, source.siteId)} mencemari aliran yang digunakan warga. Pembersihan, air alternatif, dan perawatan diperlukan.`
-      : "Petugas menerima laporan warga sakit setelah menggunakan sumber air setempat. Penyebab pastinya perlu diselidiki; bantuan air dan obat sudah dapat dikirim.",
+      ? `Corpses at ${siteName(regionId, source.siteId)} are contaminating water used by residents. Cleanup, alternative water, and treatment are needed.`
+      : "Officials report illness after residents used the local water. The source requires investigation; water and medical supplies can already be sent.",
     regionId,
     outbreak.id,
   );
@@ -223,7 +223,7 @@ export function triggerEpidemic(
   forced = false,
 ) {
   if (!state.epidemics || !profileFor(region))
-    return "Sistem wabah atau wilayah belum tersedia.";
+    return "The outbreak system or region is unavailable.";
   if (
     !forced &&
     state.epidemics.outbreaks.some(
@@ -232,7 +232,7 @@ export function triggerEpidemic(
         (item.status !== "resolved" || state.day - item.startDay < 10),
     )
   )
-    return "Wilayah masih menangani wabah atau berada dalam jeda 10 hari.";
+    return "This region has an active outbreak or is within its 10-day cooldown.";
   const id = `water-source-${++state.epidemics.serial}`;
   addSource(
     state,
@@ -268,6 +268,7 @@ export function registerBattleRemains(
   const delay = monster.aftermath.hazard?.delayDays ?? 3;
   state.world.remains.push({
     id,
+    remainsType: monster.remains,
     monsterId: monster.id,
     count: battle.encounter.count,
     locationId: region,
@@ -281,23 +282,23 @@ export function registerBattleRemains(
     epidemicAction: "cleanup",
     title:
       monster.remains === "corpse"
-        ? `Tangani bangkai di ${siteName(region, siteId)}`
-        : `Angkut kristal di ${siteName(region, siteId)}`,
+        ? `Clean up remains at ${siteName(region, siteId)}`
+        : `Collect crystals at ${siteName(region, siteId)}`,
     kind: "gathering",
     rank: "I",
     location: `${siteName(region, siteId)}, ${placeName(region)}`,
     locationId: region,
     siteId,
-    issuer: "Petugas setempat",
+    issuer: "Local officials",
     description: monster.aftermath.cleanup,
-    briefing: `${battle.encounter.count} ${monster.remains === "corpse" ? "bangkai" : "kristal"} ${monster.name} tertinggal. ${risk ? `Petugas memperingatkan pencemaran air jika bangkai tidak ditangani dalam ${delay} hari.` : "Bantu petugas mengamankan dan membersihkan lokasi."}`,
+    briefing: `${battle.encounter.count} ${monster.name} ${monster.remains === "corpse" ? "corpses" : "crystals"} remain. ${risk ? `Officials warn of water contamination if the bodies remain unattended for ${delay} days.` : "Help officials secure and clean the site."}`,
     reward: 100,
     cost: 15,
     recommended: 20,
     partySize: 1,
     duration: 2,
     workDays: 0,
-    traits: ["Dukungan"],
+    traits: ["Support"],
     postedDay: day,
     status: "open",
     threatReduction: 0,
@@ -309,9 +310,9 @@ export function registerBattleRemains(
     id,
     day,
     monster.remains === "corpse"
-      ? "Bangkai tertinggal setelah pertempuran"
-      : "Kristal sisa pertempuran",
-    `${monster.name} meninggalkan sisa pertempuran di ${siteName(region, siteId)}. Permintaan penanganan telah diterima.${risk ? " Jika diabaikan, bangkai dapat mencemari air warga." : ""}`,
+      ? "Corpses left after battle"
+      : "Battle crystals",
+    `${monster.name} left battle remains at ${siteName(region, siteId)}. A cleanup request has been received.${risk ? " If ignored, the bodies may contaminate residents’ water." : ""}`,
     region,
   );
 }
@@ -326,7 +327,7 @@ export function resolveEpidemicObjective(
       (item) => item.id === job.remainsId,
     );
     if (!remains || remains.handledDay !== undefined)
-      return "Sisa pertempuran sudah ditangani.";
+      return "These battle remains have already been handled.";
     remains.handledDay = day;
     for (const outbreak of state.epidemics!.outbreaks)
       for (const source of outbreak.sources)
@@ -336,13 +337,13 @@ export function resolveEpidemicObjective(
       (item) => item.id === job.epidemicId,
     );
     if (!outbreak || outbreak.status === "resolved")
-      return "Wabah ini telah berakhir.";
+      return "This outbreak has ended.";
     switch (job.epidemicAction) {
       case "investigate":
         outbreak.identified = true;
         break;
       case "purify":
-        if (!outbreak.identified) return "Sumber penyakit belum diketahui.";
+        if (!outbreak.identified) return "The disease source is unknown.";
         for (const source of outbreak.sources)
           if (source.kind === "environment") source.contained = true;
         outbreak.contamination = 0;
@@ -354,7 +355,7 @@ export function resolveEpidemicObjective(
         outbreak.careUntil = Math.max(day - 1, outbreak.careUntil) + 5;
         break;
       default:
-        return "Penanganan tidak dikenali.";
+        return "Unknown intervention.";
     }
     refreshRequests(state, outbreak, day);
   }
@@ -362,16 +363,16 @@ export function resolveEpidemicObjective(
     state,
     `${job.id}-handled`,
     day,
-    `${job.title} — tujuan selesai`,
+    `${job.title} — objective completed`,
     job.epidemicAction === "cleanup"
-      ? "Sisa pertempuran telah ditangani. Pencemaran yang sudah terjadi dan warga yang sakit masih memerlukan bantuan."
+      ? "Battle remains have been handled. Existing contamination and sick residents still need assistance."
       : job.epidemicAction === "purify"
-        ? "Petugas membersihkan air. Sumber bangkai yang belum ditangani dapat mencemarinya kembali; warga yang sakit tetap membutuhkan perawatan."
+        ? "Officials cleaned the water. Unattended corpses may contaminate it again; sick residents still need treatment."
         : job.epidemicAction === "water"
-          ? "Air bersih tiba dan mengurangi paparan selama empat hari. Sumber pencemaran tetap harus ditangani."
+          ? "Clean water arrived, reducing exposure for four days. The contamination source must still be addressed."
           : job.epidemicAction === "care"
-            ? "Bahan obat tiba. Balai penyembuhan mulai merawat warga selama lima hari; pemulihan berlangsung bertahap."
-            : "Penyelidikan menemukan sumber penyakit. Permintaan pembersihan kini tersedia.",
+            ? "Medicinal supplies arrived. Healers begin five days of treatment; recovery is gradual."
+            : "Investigation identified the disease source. A cleanup request is now available.",
     job.locationId as AttackRegion,
     job.epidemicId,
   );
@@ -382,7 +383,7 @@ export function adminResolveEpidemic(state: GuildState, id: string) {
   const outbreak = state.epidemics?.outbreaks.find(
     (item) => item.id === id && item.status !== "resolved",
   );
-  if (!outbreak) return "Wabah aktif tidak ditemukan.";
+  if (!outbreak) return "Active outbreak not found.";
   outbreak.status = "resolved";
   outbreak.resolvedDay = state.day;
   outbreak.contamination = 0;
@@ -419,7 +420,7 @@ export function advanceEpidemicWorld(
       if (entry.status !== "scheduled" || entry.plannedDay > day) continue;
       if (day > entry.windowEnd) {
         entry.status = "skipped";
-        entry.reason = "Rentang berakhir sebelum wilayah siap.";
+        entry.reason = "The window ended before the region was ready.";
         continue;
       }
       const reason = triggerEpidemic(state, entry.regionId, entry.tier);
@@ -511,8 +512,8 @@ export function advanceEpidemicWorld(
         state,
         `${outbreak.id}-resolved`,
         day,
-        `Wabah ${placeName(outbreak.regionId)} berakhir`,
-        "Sumber pencemaran sudah terkendali dan warga telah pulih. Kegiatan masyarakat dapat kembali berjalan.",
+        `Outbreak in ${placeName(outbreak.regionId)} ended`,
+        "The contamination source is controlled and residents have recovered. Community activities can resume.",
         outbreak.regionId,
         outbreak.id,
       );
@@ -523,10 +524,10 @@ export function advanceEpidemicWorld(
           state,
           `${outbreak.id}-${day}-progress`,
           day,
-          `Kabar wabah ${placeName(outbreak.regionId)}`,
+          `Outbreak update · ${placeName(outbreak.regionId)}`,
           outbreak.status === "recovering"
-            ? "Sumber air kembali aman. Warga yang sakit masih dalam masa pemulihan."
-            : "Keluhan warga meningkat atau kondisi penanganan berubah. Balai penyembuhan memperbarui prioritas permintaan.",
+            ? "The water is safe again. Sick residents are still recovering."
+            : "Symptoms have increased or intervention conditions changed. The infirmary updated request priorities.",
           outbreak.regionId,
           outbreak.id,
         );

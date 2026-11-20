@@ -3,7 +3,7 @@ import GuildRequestsContainer from "@/Containers/GuildRequests";
 
 export default function RequestsPage() {
   return (
-    <Suspense fallback={<p role="status">Memuat permintaan…</p>}>
+    <Suspense fallback={<p role="status">Loading requests…</p>}>
       <GuildRequestsContainer />
     </Suspense>
   );

@@ -36,8 +36,8 @@ export function initializeAcademyGraduation(
   const publicApplicants = state.applicants
     .filter((applicant) => !applicant.recommendation)
     .map((applicant) =>
-      applicant.source === "Rekomendasi akademi"
-        ? { ...applicant, source: "Pendaftaran umum" as const }
+      applicant.source === "Academy recommendation"
+        ? { ...applicant, source: "Open applications" as const }
         : applicant,
     );
   const offers: Applicant[] = [];
@@ -55,8 +55,8 @@ export function initializeAcademyGraduation(
         id: `graduation-notice-${id}`,
         day: state.day,
         type: "academy",
-        title: `${institution.name} menyiapkan rekomendasi lulusan`,
-        body: "Rekomendasi tersedia mulai Hari 26 Musim Gugur hingga Hari 5 Musim Dingin. Siapkan dana dan kapasitas untuk menerima anggota baru.",
+        title: `${institution.name} is preparing graduate recommendations`,
+        body: "Recommendations are available from Autumn 26 through Winter 5. Prepare funds and capacity for new members.",
         unread: true,
       });
     }
@@ -69,14 +69,19 @@ export function initializeAcademyGraduation(
         issuedDay: state.day,
         startDay: period.startDay,
         expiresDay: period.expiresDay,
-        candidates: generateGraduates(institution, period.year, seed),
+        candidates: generateGraduates(
+          institution,
+          period.year,
+          seed,
+          state.starterSeed !== undefined,
+        ),
       };
       state.reports.unshift({
         id: `graduation-open-${id}`,
         day: state.day,
         type: "academy",
-        title: `Rekomendasi lulusan ${institution.name} tersedia`,
-        body: "Tinjau calon anggota di Pendaftaran. Rekomendasi berakhir setelah Hari 5 Musim Dingin.",
+        title: `Graduate recommendations from ${institution.name} available`,
+        body: "Review candidates in Recruitment. Recommendations close after Winter 5.",
         unread: true,
       });
     }

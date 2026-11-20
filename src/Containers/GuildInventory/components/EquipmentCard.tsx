@@ -8,7 +8,7 @@ import {
   equipmentPrice,
   equipmentSummary,
 } from "@/Data/equipment";
-import { formatGold } from "@/Data/guildPrototype";
+import { formatMoney } from "@/Data/guildPrototype";
 import type { GuildEquipment } from "@/Types/guild";
 
 export default function EquipmentCard({
@@ -26,9 +26,9 @@ export default function EquipmentCard({
   const buyer = members.find((member) => member.id === buyerId);
   const price = equipmentPrice(equipment);
   const Icon =
-    equipment.type === "Perisai"
+    equipment.type === "Shield"
       ? Shield
-      : equipment.type === "Zirah"
+      : equipment.type === "Armor"
         ? Shirt
         : equipment.job === "Mage"
           ? WandSparkles
@@ -43,12 +43,12 @@ export default function EquipmentCard({
           tone={equipment.lost ? "rust" : equipment.holderId ? "green" : "gold"}
         >
           {equipment.lost
-            ? "Hilang"
+            ? "Lost"
             : equipment.holderId
-              ? "Dipakai"
+              ? "Worn"
               : owner
-                ? "Disimpan"
-                : "Stok guild"}
+                ? "Stored"
+                : "Guild stock"}
         </Badge>
       </div>
       <h3>{equipment.name}</h3>
@@ -58,13 +58,13 @@ export default function EquipmentCard({
       </p>
       <p className="member-item-bonus">{equipmentSummary(equipment)}</p>
       <div className="g-equipment-condition">
-        <span>Kondisi</span>
+        <span>Condition</span>
         <span>{equipment.condition}%</span>
       </div>
       <Meter
         value={equipment.condition}
         tone={equipment.condition >= 75 ? "green" : "gold"}
-        label={`Kondisi ${equipment.name}`}
+        label={`Condition ${equipment.name}`}
       />
       {owner ? (
         personal ? (
@@ -85,23 +85,24 @@ export default function EquipmentCard({
               equip(equipment.id, equipment.holderId ? undefined : owner.id)
             }
           >
-            {equipment.holderId ? "Simpan di inventori" : "Pakai perlengkapan"}
+            {equipment.holderId ? "Store in inventory" : "Equip item"}
           </Button>
         ) : (
-          <p>Milik {owner.name}</p>
+          <p>Owner {owner.name}</p>
         )
       ) : (
         <>
-          <strong>Harga {formatGold(price)} G</strong>
+          <strong>Price {formatMoney(price)}</strong>
           <label className="member-shop-label">
-            Pembeli
+            {" "}
+            Buyer{" "}
             <select
               className="g-select"
               value={buyerId}
               onChange={(event) => setBuyerId(event.target.value)}
-              aria-label={`Pembeli ${equipment.name}`}
+              aria-label={`Buyer ${equipment.name}`}
             >
-              <option value="">Pilih anggota…</option>
+              <option value="">Choose a member…</option>
               {members
                 .filter(
                   (member) =>
@@ -114,7 +115,7 @@ export default function EquipmentCard({
                     value={member.id}
                     disabled={!["ready", "rest"].includes(member.status)}
                   >
-                    {member.name} · {formatGold(member.gold ?? 0)} G
+                    {member.name} · {formatMoney(member.gold ?? 0)}
                   </option>
                 ))}
             </select>
@@ -131,10 +132,11 @@ export default function EquipmentCard({
             }
             onClick={() => buyEquipment(equipment.id, buyerId)}
           >
-            Beli · {formatGold(price)} G
+            {" "}
+            Buy · {formatMoney(price)}
           </Button>
           {buyer && (buyer.gold ?? 0) < price ? (
-            <p role="status">Uang pribadi belum mencukupi.</p>
+            <p role="status">Insufficient personal funds.</p>
           ) : null}
         </>
       )}

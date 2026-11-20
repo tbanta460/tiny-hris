@@ -15,11 +15,11 @@ export const memberTechniques: Record<
 > = {
   "Precision Shot": { description: "Attack +3.", stats: { attack: 3 } },
   "Forest Tracking": {
-    description: "Kesiapan pencarian dan penjelajahan +3.",
+    description: "Gathering and exploration readiness +3.",
     task: { scouting: 3 },
   },
   "Eagle Eye": {
-    description: "Attack +2; kesiapan pengamatan +2.",
+    description: "Attack +2; observation readiness +2.",
     stats: { attack: 2 },
     task: { scouting: 2 },
   },
@@ -28,37 +28,37 @@ export const memberTechniques: Record<
   "Heavy Strike": { description: "Attack +3.", stats: { attack: 3 } },
   "Arcane Bolt": { description: "Magic +3.", stats: { magic: 3 } },
   "Mana Sense": {
-    description: "Kesiapan penyelidikan dan pemurnian +3.",
+    description: "Investigation and purification readiness +3.",
     task: { scouting: 3, purification: 3 },
   },
   "Healing Light": {
-    description: "Magic +3; kesiapan perawatan +3.",
+    description: "Magic +3; treatment readiness +3.",
     stats: { magic: 3 },
     task: { healing: 3 },
   },
   Purify: {
-    description: "Resistance +3; kesiapan pemurnian +4.",
+    description: "Resistance +3; purification readiness +4.",
     stats: { resistance: 3 },
     task: { purification: 4 },
   },
   Sanctuary: {
-    description: "Defense +2 dan Resistance +2.",
+    description: "Defense +2 and Resistance +2.",
     stats: { defense: 2, resistance: 2 },
   },
   "Sword Guard": { description: "Defense +3.", stats: { defense: 3 } },
   Charge: { description: "Speed +3.", stats: { speed: 3 } },
   "Verdant Grasp": { description: "Magic +3.", stats: { magic: 3 } },
   "Herbal Lore": {
-    description: "Kesiapan pencarian dan perawatan +3.",
+    description: "Gathering and treatment readiness +3.",
     task: { scouting: 3, healing: 3 },
   },
   "Nature Ward": { description: "Resistance +3.", stats: { resistance: 3 } },
   "Quick Shot": {
-    description: "Attack +2 dan Speed +1.",
+    description: "Attack +2 and Speed +1.",
     stats: { attack: 2, speed: 1 },
   },
   "Rune Reading": {
-    description: "Kesiapan penyelidikan dan pemurnian +3.",
+    description: "Investigation and purification readiness +3.",
     task: { scouting: 3, purification: 3 },
   },
 };

@@ -82,7 +82,7 @@ export const emptySite = (): SiteCondition => ({
 });
 export const damageLabel = (damage: number) =>
   damage === 0
-    ? "Utuh"
+    ? "Intact"
     : damage <= 30
       ? "Low"
       : damage <= 60

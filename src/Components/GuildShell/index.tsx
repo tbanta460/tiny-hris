@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { guildLevel, xpForLevel } from "@/Data/monsterAttack";
-import { formatGold } from "@/Data/guildPrototype";
+import { formatMoney } from "@/Data/guildPrototype";
 import { calendarLabel } from "@/Data/calendar";
 import { Button, Drawer, GuildEmblem } from "@/Components/GuildUI";
 import { useLogoutMutation } from "@/Stores/api/auth/useLogoutMutation";
@@ -43,15 +43,15 @@ import "@/Components/GuildWorld/epidemic.css";
 import "@/Components/GuildWorld/forest.css";
 
 const navigation = [
-  { href: "/dashboard", label: "Beranda Guild", icon: LayoutGrid },
-  { href: "/requests", label: "Papan Permintaan", icon: ScrollText },
-  { href: "/adventurers", label: "Anggota Guild", icon: UsersRound },
-  { href: "/recruitment", label: "Pendaftaran", icon: UserRoundPlus },
-  { href: "/monsters", label: "Info Monster", icon: Swords },
-  { href: "/imports", label: "Impor & Pasokan", icon: Ship },
-  { href: "/institutions", label: "Relasi & Lembaga", icon: Building2 },
-  { href: "/inventory", label: "Perlengkapan", icon: Backpack },
-  { href: "/reports", label: "Buku Laporan", icon: BookOpen },
+  { href: "/dashboard", label: "Guild Home", icon: LayoutGrid },
+  { href: "/requests", label: "Request Board", icon: ScrollText },
+  { href: "/adventurers", label: "Guild Members", icon: UsersRound },
+  { href: "/recruitment", label: "Recruitment", icon: UserRoundPlus },
+  { href: "/monsters", label: "Monster Bestiary", icon: Swords },
+  { href: "/imports", label: "Imports & Supplies", icon: Ship },
+  { href: "/institutions", label: "Institutions & Relations", icon: Building2 },
+  { href: "/inventory", label: "Equipment", icon: Backpack },
+  { href: "/reports", label: "Report Ledger", icon: BookOpen },
 ];
 
 export default function GuildShell({ children }: { children: ReactNode }) {
@@ -95,7 +95,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
         href="/guild"
         onClick={navigate}
         className="shell-progress"
-        aria-label={`Guild level ${level}, ${xp} dari ${needed} EXP`}
+        aria-label={`Guild level ${level}, ${xp} of ${needed} EXP`}
       >
         <span>
           <strong>Level {level}</strong>
@@ -103,9 +103,9 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             {xp}/{needed} EXP
           </small>
         </span>
-        <progress value={xp} max={needed} aria-label="Pengalaman guild" />
+        <progress value={xp} max={needed} aria-label="Guild experience" />
       </Link>
-      <nav aria-label="Navigasi guild">
+      <nav aria-label="Guild navigation">
         {navigation.map(({ href, label, icon: Icon }) => {
           const active =
             path === href ||
@@ -142,7 +142,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
           onClick={navigate}
         >
           <GuildEmblem small />
-          <span>Profil Guild</span>
+          <span>Guild Profile</span>
           <ChevronRight size={14} />
         </Link>
         {state.adminEnabled ? (
@@ -152,7 +152,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             onClick={navigate}
           >
             <CircleHelp size={16} />
-            <span>Admin · Uji Event</span>
+            <span>Admin · Event Testing</span>
           </Link>
         ) : null}
         <button
@@ -163,8 +163,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             setPanel("settings");
           }}
         >
-          <CircleHelp size={15} />
-          Panduan & pengaturan
+          <CircleHelp size={15} /> Guide & settings{" "}
         </button>
       </div>
     </>
@@ -178,14 +177,14 @@ export default function GuildShell({ children }: { children: ReactNode }) {
         <div className="g-mobile-nav">
           <button
             className="g-mobile-scrim"
-            aria-label="Tutup navigasi"
+            aria-label="Close navigation"
             onClick={() => setMobile(false)}
           />
           <aside>
             {sidebar}
             <button
               className="g-mobile-close"
-              aria-label="Tutup menu"
+              aria-label="Close menu"
               onClick={() => setMobile(false)}
             >
               <X size={20} />
@@ -199,7 +198,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="g-icon-button g-mobile-menu"
-              aria-label="Buka menu"
+              aria-label="Open menu"
               onClick={() => setMobile(true)}
             >
               <Menu size={21} />
@@ -220,13 +219,12 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             ) : null}
             <span className="g-topbar-gold">
               <Coins size={16} />
-              {formatGold(state.gold)}
-              <small>G</small>
+              {formatMoney(state.gold)}
             </span>
             <Link
               href="/reports"
               className="g-notification"
-              aria-label={`${unread} laporan belum dibaca`}
+              aria-label={`${unread} unread reports`}
             >
               <Bell size={17} />
               {unread ? <i /> : null}
@@ -237,8 +235,8 @@ export default function GuildShell({ children }: { children: ReactNode }) {
               disabled={state.busy || state.revision === null}
               onClick={() => setPanel("next")}
             >
-              Lanjut Hari
-              <ArrowRight size={15} />
+              {" "}
+              Next Day <ArrowRight size={15} />
             </button>
           </div>
         </header>
@@ -247,9 +245,9 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             children
           ) : (
             <div className="g-panel g-save-loading" role="status">
-              <h2>{state.loadError ?? "Membuka arsip guild…"}</h2>
+              <h2>{state.loadError ?? "Opening guild records…"}</h2>
               {state.loadError ? (
-                <Button onClick={state.load}>Coba lagi</Button>
+                <Button onClick={state.load}>Try again</Button>
               ) : null}
             </div>
           )}
@@ -263,7 +261,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
           <span>{state.notice.text}</span>
           <button
             type="button"
-            aria-label="Tutup pemberitahuan"
+            aria-label="Dismiss notification"
             onClick={state.dismissNotice}
           >
             <X size={16} />
@@ -275,25 +273,28 @@ export default function GuildShell({ children }: { children: ReactNode }) {
       ) : panel === "summary" ? (
         <DaySummary onClose={close} />
       ) : panel === "settings" ? (
-        <Drawer title="Panduan & pengaturan" onClose={close}>
+        <Drawer title="Guide & settings" onClose={close}>
           <div className="shell-help">
-            <h3>Akun {state.account.username}</h3>
+            <h3>Account {state.account.username}</h3>
             <Button
               variant="secondary"
               disabled={logout.isPending}
               onClick={() => logout.mutate()}
             >
-              Keluar akun
+              {" "}
+              Sign out{" "}
             </Button>
-            <h3>Kelola guild</h3>
+            <h3>Manage guild</h3>
             <p>
-              Terima permintaan, susun tim, dan lanjutkan hari untuk mengikuti
-              hasil penugasan.
+              {" "}
+              Accept requests, assemble teams, and advance the day to follow
+              their assignments.{" "}
             </p>
-            <h3>Catatan wilayah</h3>
+            <h3>Regional records</h3>
             <p>
-              Pilih lokasi pada peta di Beranda Guild untuk meninjau kondisi
-              tempat, perjalanan, dan kebutuhan setempat.
+              {" "}
+              Select a location on the Guild Home map to inspect local
+              conditions, journeys, and community needs.{" "}
             </p>
             <hr />
             <Button
@@ -307,14 +308,16 @@ export default function GuildShell({ children }: { children: ReactNode }) {
           </div>
         </Drawer>
       ) : panel === "reset" ? (
-        <Drawer title="Mulai kembali dari awal?" onClose={close}>
+        <Drawer title="Start over?" onClose={close}>
           <p className="g-body-copy">
-            Seluruh progres guild ini akan diganti. Permainan dimulai kembali
-            pada Hari 1 Musim Semi, Tahun 1.
+            {" "}
+            All progress for this guild will be replaced. Your new start begins
+            on Spring 1, Year 1. Your original starting roster is retained.{" "}
           </p>
           <div className="g-drawer-actions">
             <Button variant="secondary" disabled={state.busy} onClick={close}>
-              Batal
+              {" "}
+              Cancel{" "}
             </Button>
             <Button
               disabled={state.busy || state.revision === null}
@@ -323,7 +326,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
               }}
             >
               <RotateCcw size={15} />
-              {state.busy ? "Mereset…" : "Reset dan mulai dari awal"}
+              {state.busy ? "Resetting…" : "Reset and start over"}
             </Button>
           </div>
         </Drawer>

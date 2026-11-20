@@ -9,7 +9,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_members",
     fields:
-      "name:s age:n job:s rank:n level:n origin:s bio:s ambition:s traits:j skills:j status:s activity:s availableDay:n mood:n fatigue:n trust:n health:n xp:n rankXp:n trainingRankXp:n levelXp:n gold:n idleDays:n injury:s death:j combat:j attributes.strength:n attributes.agility:n attributes.vitality:n attributes.intelligence:n attributes.willpower:n attributes.perception:n accent:s memberGroup:s",
+      "statScale:n startingQuality:s name:s age:n job:s rank:n level:n origin:s bio:s ambition:s traits:j skills:j status:s activity:s availableDay:n mood:n fatigue:n trust:n health:n xp:n rankXp:n trainingRankXp:n levelXp:n gold:n idleDays:n injury:s death:j combat:j attributes.strength:n attributes.agility:n attributes.vitality:n attributes.intelligence:n attributes.willpower:n attributes.perception:n accent:s memberGroup:s",
   },
   {
     table: "guild_institutions",
@@ -106,7 +106,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_remains",
     fields:
-      "monsterId:s count:n locationId:s day:n handledDay:n siteId:s waterRiskDay:n",
+      "remainsType:s monsterId:s count:n locationId:s day:n handledDay:n siteId:s waterRiskDay:n",
   },
   {
     table: "guild_attacks",
@@ -203,7 +203,7 @@ for (const name of ["guild_attacks", "guild_outbreaks", "guild_fires"]) {
 }
 
 export const guildFields =
-  "guildName:s day:n gold:n publicTrust:n regionalThreat:n capacity:n lastSummaryDay:n simulationMode:s legacyScenario:b memberSystemVersion:n community.grainDays:n community.reserveOpened:b westernArc.phase:s westernArc.riverDay:n westernArc.outbreakDay:n westernArc.outbreakLinked:b world.version:n eventSystem.version:n eventSystem.seed:n eventSystem.serial:n eventSystem.schedulingEnabled:b eventSystem.guildXp:n epidemics.version:n epidemics.seed:n epidemics.serial:n epidemics.lastDay:n forests.version:n forests.seed:n forests.serial:n forests.lastDay:n forests.dryDays:n forests.weather:s dungeon.version:n dungeon.serial:n academyGraduation.version:n institutionRelations.version:n institutionRelations.purchaseSerial:n";
+  "starterSeed:n starterPackage:s guildName:s day:n gold:n publicTrust:n regionalThreat:n capacity:n lastSummaryDay:n simulationMode:s legacyScenario:b memberSystemVersion:n community.grainDays:n community.reserveOpened:b westernArc.phase:s westernArc.riverDay:n westernArc.outbreakDay:n westernArc.outbreakLinked:b world.version:n eventSystem.version:n eventSystem.seed:n eventSystem.serial:n eventSystem.schedulingEnabled:b eventSystem.guildXp:n epidemics.version:n epidemics.seed:n epidemics.serial:n epidemics.lastDay:n forests.version:n forests.seed:n forests.serial:n forests.lastDay:n forests.dryDays:n forests.weather:s dungeon.version:n dungeon.serial:n academyGraduation.version:n institutionRelations.version:n institutionRelations.purchaseSerial:n";
 export function columns(fields: string) {
   return fields.split(" ").map((field) => {
     const [path, kind] = field.split(":");

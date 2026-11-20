@@ -14,7 +14,9 @@ export function StoryPanel({ id }: { id: StoryId }) {
     return (
       <section className="g-panel">
         <p>
-          Cerita demo dinonaktifkan selama pengujian event serangan monster.
+          {" "}
+          Demo stories are disabled while monster attack events are being
+          tested.{" "}
         </p>
       </section>
     );
@@ -35,14 +37,14 @@ export function StoryPanel({ id }: { id: StoryId }) {
       {current ? (
         <div className="c-narrative">
           <strong>{current.title}</strong>
-          <p className="g-story-date">Dibaca pada hari {current.day}</p>
+          <p className="g-story-date">Read on day {current.day}</p>
           <p>{current.body}</p>
         </div>
       ) : (
         <p className="c-narrative">
           {id === "main"
-            ? "Utusan kerajaan menunggu keputusan guildmaster untuk membuka kisah Segel Utara."
-            : "Rowan ingin menceritakan lencana yang selalu ia bawa."}
+            ? "A royal envoy awaits the guildmaster’s decision to open the Northern Seal story."
+            : "Rowan would like to share the story of his badge."}
         </p>
       )}
       <div className="c-case-actions">
@@ -60,25 +62,27 @@ export function StoryPanel({ id }: { id: StoryId }) {
             disabled={state.busy}
             onClick={() => state.nextStory(id)}
           >
-            Lanjut Chapter {progress.chapter + 2} <ArrowRight size={16} />
+            {" "}
+            Next Chapter {progress.chapter + 2} <ArrowRight size={16} />
           </button>
         ) : (
-          <p>Bab selesai · Catatan chapter tersimpan di bawah.</p>
+          <p>Book complete · Previous chapters are recorded below.</p>
         )}
       </div>
       <p className="g-story-hint">
-        Lanjut Chapter menjalankan cerita. Lanjut Hari memproses penugasan,
-        pemulihan, dan perkembangan event.
+        {" "}
+        Next Chapter advances the story. Next Day processes assignments,
+        recovery, and ongoing events.{" "}
       </p>
       {chapters.length > 1 ? (
         <details className="c-fold">
           <summary>
-            <BookOpen size={15} /> Chapter sebelumnya
+            <BookOpen size={15} /> Previous chapters{" "}
           </summary>
           <ol className="c-arc-entries">
             {[...chapters].reverse().map((entry) => (
               <li key={entry.id}>
-                <small>Hari {entry.day}</small>
+                <small>Day {entry.day}</small>
                 <strong>{entry.title}</strong>
                 <p>{entry.body}</p>
               </li>

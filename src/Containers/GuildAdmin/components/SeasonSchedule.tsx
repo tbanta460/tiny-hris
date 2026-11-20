@@ -10,31 +10,33 @@ export default function SeasonSchedule() {
     (entry) => entry.seasonKey === `${date.year}-${date.seasonIndex}`,
   );
   const labels = {
-    scheduled: "Terjadwal",
-    active: "Berjalan",
-    done: "Selesai",
-    skipped: "Dilewati",
+    scheduled: "Scheduled",
+    active: "Running",
+    done: "Completed",
+    skipped: "Skipped",
   };
   return (
     <section className="g-panel a-schedule">
-      <span className="g-eyebrow">HANYA ADMIN</span>
+      <span className="g-eyebrow">ADMIN ONLY</span>
       <h2>
-        Jadwal {date.season.name} · Tahun {date.year}
+        {" "}
+        Schedule {date.season.name} · Year {date.year}
       </h2>
       <p>
-        Daftar ini dibuat sekali. Belum memengaruhi dunia sampai tanggalnya
-        tiba. Maksimal satu kelompok efek yang sama per wilayah pada setiap
-        rentang, dengan jeda antarpemicu minimal 10 hari.
+        {" "}
+        This list is generated once. It affects the world only when its date
+        arrives. Each region has at most one event per effect group in each
+        window, with at least 10 days between triggers.{" "}
       </p>
       {entries.length ? (
         <div className="a-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Tanggal</th>
-                <th>Rentang</th>
-                <th>Sasaran</th>
-                <th>Tingkat</th>
+                <th>Date</th>
+                <th>Window</th>
+                <th>Target</th>
+                <th>Severity</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -65,10 +67,7 @@ export default function SeasonSchedule() {
           </table>
         </div>
       ) : (
-        <p>
-          Tidak ada serangan terjadwal pada musim ini. Rentang tidak wajib
-          terisi.
-        </p>
+        <p> No attacks are scheduled this season. Windows may remain empty. </p>
       )}
     </section>
   );

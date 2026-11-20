@@ -6,6 +6,7 @@ import type {
   TrainingSelection,
 } from "@/Types/guild";
 import { institutionQuote } from "./institutions";
+import { usesStarterScale } from "./memberBalance";
 export const trainingAttributes: Attribute[] = [
   "strength",
   "agility",
@@ -15,9 +16,9 @@ export const trainingAttributes: Attribute[] = [
   "perception",
 ];
 export const trainingPrograms = {
-  short: { label: "Latihan singkat", days: 2, gain: 2, rankXp: 4 },
-  intensive: { label: "Latihan intensif", days: 4, gain: 5, rankXp: 8 },
-  combined: { label: "Latihan gabungan", days: 5, gain: 3, rankXp: 6 },
+  short: { label: "Short training", days: 2, gain: 2, rankXp: 4 },
+  intensive: { label: "Intensive training", days: 4, gain: 5, rankXp: 8 },
+  combined: { label: "Combined training", days: 5, gain: 3, rankXp: 6 },
 };
 export function validTraining(input: unknown): input is TrainingSelection {
   if (!input || typeof input !== "object") return false;
@@ -49,8 +50,11 @@ export function trainingPreview(
   const gains: Partial<Record<Attribute, number>> = {};
   for (const a of selection.attributes) {
     const current = member.attributes[a];
-    const gain =
-      current >= 80
+    const gain = usesStarterScale(member)
+      ? selection.program === "intensive"
+        ? 2
+        : 1
+      : current >= 80
         ? Math.max(1, Math.floor(program.gain * 0.4))
         : current >= 60
           ? Math.max(1, Math.floor(program.gain * 0.7))

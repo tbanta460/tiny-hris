@@ -13,24 +13,25 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
   const profile = memberBattleProfile(member, equipment);
   return (
     <div className="g-stack">
-      <Panel title="Status tempur" eyebrow="PERSIAPAN PENUGASAN">
+      <Panel title="Combat stats" eyebrow="ASSIGNMENT PREPARATION">
         <div className="w-member-battle">
           <dl className="w-battle-stats">
             {Object.entries(battleLabels).map(([key, label]) => (
               <div key={key}>
-                <dt>{label}</dt>
+                <dt>{key === "hp" ? "Maximum HP" : label}</dt>
                 <dd>{profile.stats[key as keyof typeof battleLabels]}</dd>
               </div>
             ))}
           </dl>
           <p>
-            Dihitung dari atribut, job, level, teknik, kondisi, dan perlengkapan
-            yang dipakai. Jangkauan fisik {profile.capabilities.physicalRange} m
-            · sihir {profile.capabilities.magicRange} m.
+            {" "}
+            Derived from attributes, job, level, techniques, condition, and worn
+            equipment. Physical range {profile.capabilities.physicalRange} m ·
+            magic {profile.capabilities.magicRange} m.
           </p>
         </div>
       </Panel>
-      <Panel title="Kemampuan dasar" eyebrow="POTENSI & PERKEMBANGAN">
+      <Panel title="Base attributes" eyebrow="POTENTIAL & DEVELOPMENT">
         <div className="g-attribute-grid">
           {(Object.keys(member.attributes) as Attribute[]).map((key) => (
             <div className="g-attribute" key={key}>
@@ -38,19 +39,22 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
               <strong>{profile.attributes[key]}</strong>
               {profile.attributes[key] !== member.attributes[key] ? (
                 <small>
-                  Dasar {member.attributes[key]} · peralatan +
+                  {" "}
+                  Base {member.attributes[key]} · equipment +{" "}
                   {profile.attributes[key] - member.attributes[key]}
                 </small>
               ) : null}
-              <Meter
-                value={profile.attributes[key]}
-                label={ATTRIBUTE_LABELS[key]}
-              />
+              {member.statScale !== 2 ? (
+                <Meter
+                  value={profile.attributes[key]}
+                  label={ATTRIBUTE_LABELS[key]}
+                />
+              ) : null}
             </div>
           ))}
         </div>
       </Panel>
-      <Panel title="Teknik yang dikuasai">
+      <Panel title="Learned techniques">
         <div className="g-skill-list">
           {member.skills.map((skill) => (
             <article className="g-skill" key={skill}>
@@ -61,11 +65,11 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
                 <h3>{skill}</h3>
                 <p>
                   {memberTechniques[skill]?.description ??
-                    "Teknik ini belum memiliki efek tambahan."}
+                    "This technique has no additional effect yet."}
                 </p>
               </div>
               <Badge tone={memberTechniques[skill] ? "green" : "neutral"}>
-                {memberTechniques[skill] ? "Aktif" : "Catatan"}
+                {memberTechniques[skill] ? "Active" : "Record"}
               </Badge>
             </article>
           ))}

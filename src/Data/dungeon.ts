@@ -1,3 +1,4 @@
+import { classifyMonster } from "./monsterClassification";
 import type {
   Adventurer,
   GuildEquipment,
@@ -33,40 +34,43 @@ function creature(
   const magic = style === "magic";
   const flying = style === "flying";
   const poison = style === "poison";
-  return {
+  const definition: MonsterDefinition = {
     id,
     name,
     prototype: true,
-    role: boss ? "Penjaga lantai" : "Penghuni dungeon",
-    element: magic ? "Air" : flying ? "Angin" : "Netral",
-    grouping: boss ? "Soliter" : "Bergerombol",
+    tier: 1,
+    family: magic ? "Undead" : style === "armored" ? "Construct" : "Beast",
+    role: boss ? "Floor guardian" : "Dungeon inhabitant",
+    element: magic ? "Water" : flying ? "Wind" : "Neutral",
+    grouping: boss ? "Solitary" : "Pack",
     habitats: [DUNGEON_LOCATION],
     traits: [
-      flying ? "Terbang" : "Darat",
-      magic ? "Serangan sihir" : "Serangan fisik",
-      ...(poison ? ["Racun"] : []),
-      ...(style === "armored" ? ["Zirah tebal"] : []),
+      flying ? "Flying" : "Ground",
+      magic ? "Magic attacks" : "Physical attacks",
+      ...(poison ? ["Poison"] : []),
+      ...(style === "armored" ? ["Heavy armor"] : []),
     ],
-    behavior: "Menjaga ruangan Silverdeep dan menyerang penyusup.",
+    behavior: "Guards Silverdeep’s chambers and attacks intruders.",
     combat: {
       movement: flying ? "flying" : "ground",
       distance: flying ? 28 : magic ? 15 : 0,
     },
     temperament: {
+      disposition: "Aggressive",
       aggression: 75,
-      motivation: "Menjaga wilayah",
-      approach: "Menghadang penjelajah",
+      motivation: "Defending territory",
+      approach: "Blocks explorers",
       retreatBelowHpPercent: 0,
     },
     remains: "crystal",
-    aftermath: { cleanup: "Tubuh berubah menjadi kristal setelah dikalahkan." },
+    aftermath: { cleanup: "Its body crystallizes when defeated." },
     skills: poison
       ? [
           {
             id: `${id}-venom`,
-            name: "Bisa Silverdeep",
+            name: "Silverdeep Venom",
             description:
-              "Racun mengurangi HP setiap ronde setelah serangan lawan. Priest mengurangi dosis racun 60%; racun berakhir saat pertarungan selesai.",
+              "Poison damages HP each round after enemy attacks. A Priest reduces the dose by 60%; poison ends with the encounter.",
             effects: [
               {
                 kind: "poison",
@@ -81,9 +85,9 @@ function creature(
         ? [
             {
               id: `${id}-arcane`,
-              name: "Denyut Arkanum",
+              name: "Arcane Pulse",
               description:
-                "Magic meningkat 15%; Resistance mengurangi kerusakan sihir.",
+                "Magic increases by 15%; Resistance reduces magic damage.",
               effects: [
                 {
                   kind: "stat-percent",
@@ -98,9 +102,9 @@ function creature(
           ? [
               {
                 id: `${id}-armor`,
-                name: "Lapisan Kristal",
+                name: "Crystal Plating",
                 description:
-                  "Defense meningkat 20%; serangan sihir menghadapi Resistance yang lebih rendah.",
+                  "Defense increases by 20%; magic attacks face its lower Resistance.",
                 effects: [
                   {
                     kind: "stat-percent",
@@ -114,8 +118,8 @@ function creature(
           : [
               {
                 id: `${id}-rush`,
-                name: "Serbuan Penjaga",
-                description: "Attack meningkat 10%.",
+                name: "Guardian Rush",
+                description: "Attack increases by 10%.",
                 effects: [
                   {
                     kind: "stat-percent",
@@ -128,14 +132,14 @@ function creature(
             ],
     worldEffects: [],
     weakness: flying
-      ? "Target berada 28 m dari tim. Gunakan serangan yang menjangkau atau kemampuan menjatuhkan target."
+      ? "The target is 28 m away. Use attacks with sufficient range or an explicit grounding ability."
       : poison
-        ? "Priest mengurangi racun; Resistance membantu menghadapi serangan yang menyertainya."
+        ? "A Priest reduces poison; Resistance helps against accompanying attacks."
         : magic
-          ? "Utamakan Resistance dan kemampuan menyerang lawan di kejauhan."
+          ? "Prioritize Resistance and attacks that reach distant enemies."
           : style === "armored"
-            ? "Pertahanan fisik tinggi; pertimbangkan serangan sihir."
-            : "Pertahanan fisik dan dukungan penyembuhan membantu tim bertahan.",
+            ? "High physical defense; consider magic attacks."
+            : "Physical defense and healing support improve survival.",
     stats: {
       hp: Math.round((45 + floor * 24) * factor),
       attack: Math.round((magic ? 7 + floor * 2 : 14 + floor * 6) * factor),
@@ -147,18 +151,19 @@ function creature(
       speed: Math.round((14 + floor * (flying ? 6 : 3)) * (boss ? 1.2 : 1)),
     },
   };
+  return { ...definition, tier: classifyMonster(definition) };
 }
 const definitions = [
-  ["Ambang Reruntuhan", "Tikus Kristal", "Penjaga Ambang", "physical"],
-  ["Galeri Sayap", "Kelelawar Kristal", "Ratu Sayap Kelabu", "flying"],
-  ["Kebun Bisa", "Laba-laba Bisa", "Induk Pemintal Racun", "poison"],
-  ["Lorong Berzirah", "Kumbang Batu", "Benteng Berkaki", "armored"],
-  ["Perpustakaan Sunyi", "Arwah Aksara", "Penjaga Naskah", "magic"],
-  ["Sarang Langit", "Pari Angin", "Pemangsa Kubah", "flying"],
-  ["Sumur Hijau", "Kelabang Bisa", "Raja Kelabang", "poison"],
-  ["Bengkel Purba", "Golem Pecahan", "Pandai Besi Kristal", "armored"],
-  ["Ruang Resonansi", "Arwah Prisma", "Perapal Tanpa Nama", "magic"],
-  ["Jantung Silverdeep", "Pengawal Inti", "Sang Penjaga Jantung", "magic"],
+  ["Ruined Threshold", "Crystal Rat", "Threshold Guardian", "physical"],
+  ["Wing Gallery", "Crystal Bat", "Greywing Queen", "flying"],
+  ["Venom Garden", "Venom Spider", "Venomweaver Matriarch", "poison"],
+  ["Armored Passage", "Stone Beetle", "Walking Bastion", "armored"],
+  ["Silent Library", "Script Wraith", "Manuscript Keeper", "magic"],
+  ["Sky Nest", "Wind Ray", "Vault Predator", "flying"],
+  ["Green Well", "Venom Centipede", "Centipede King", "poison"],
+  ["Ancient Workshop", "Shard Golem", "Crystal Smith", "armored"],
+  ["Resonance Chamber", "Prism Wraith", "Nameless Caster", "magic"],
+  ["Heart of Silverdeep", "Core Guard", "Heart Guardian", "magic"],
 ] as const;
 
 export const dungeonFloors: DungeonFloor[] = definitions.map(
@@ -167,7 +172,7 @@ export const dungeonFloors: DungeonFloor[] = definitions.map(
     return {
       number,
       name,
-      description: `Ruang ke-${number} Silverdeep. Kalahkan penjaganya untuk menaklukkan lantai ini.`,
+      description: `Chamber ${number} of Silverdeep. Defeat its guardian to clear this floor.`,
       count: number < 4 ? 2 : number < 8 ? 3 : 4,
       inhabitants: creature(
         `silverdeep-${number}-inhabitant`,
@@ -200,7 +205,7 @@ export function dungeonJourney(state: Pick<GuildState, "world">) {
 export function dungeonDropChances(floor: number, boss = true) {
   const rare = (boss ? 4 : 1) + floor * (boss ? 3 : 1);
   const superior = (boss ? 22 : 10) + floor * 2;
-  return { Umum: 100 - rare - superior, Unggul: superior, Langka: rare };
+  return { Common: 100 - rare - superior, Superior: superior, Rare: rare };
 }
 export function dungeonRequest(
   floor: number,
@@ -210,10 +215,10 @@ export function dungeonRequest(
   const monster = stage === "boss" ? definition.boss : definition.inhabitants;
   return {
     id: `silverdeep-${floor}-${stage}`,
-    title: `Silverdeep · Lantai ${floor} · ${monster.name}`,
+    title: `Silverdeep · Floor ${floor} · ${monster.name}`,
     kind: "exploration",
     rank: "I",
-    location: "Celah Silverdeep",
+    location: "Silverdeep Rift",
     locationId: DUNGEON_LOCATION,
     issuer: "Silverbranch",
     description: definition.description,
@@ -270,8 +275,8 @@ export function assessDungeonEncounter(
     injuryRisk: "none",
     deathRisk: "none",
     reason: !result.canComplete
-      ? "Tim mundur sebelum bertarung: tidak dapat menjangkau target."
-      : "Tim mundur sebelum bertarung: ancaman atau kondisi anggota melewati batas keselamatan.",
+      ? "The team withdraws before combat: the target is out of reach."
+      : "The team withdraws before combat: enemy strength or member condition exceeds safety limits.",
     risks: result.risks.map((risk) => ({
       ...risk,
       healthLoss: 0,
@@ -305,7 +310,7 @@ export function previewDungeon(
       const member = team.find((entry) => entry.id === risk.memberId)!;
       member.health = Math.max(1, member.health - risk.healthLoss);
       if (risk.critical || member.health < 70)
-        member.injury = "Cedera penugasan";
+        member.injury = "Assignment injury";
       member.fatigue = Math.min(100, member.fatigue + 6);
       member.mood = Math.max(0, member.mood - 2);
     }

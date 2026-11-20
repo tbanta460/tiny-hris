@@ -13,6 +13,7 @@ import {
 import { initializeMonsterEvents } from "./monsterAttack";
 import { requestTravel } from "@/Data/travel";
 import { monsterById } from "@/Data/monsters";
+import { englishPayload } from "@/server/localization/english";
 import type {
   GuildReport,
   GuildRequest,
@@ -54,6 +55,7 @@ export function locateRequest(request: GuildRequest): GuildRequest {
 }
 
 export function normalizeWorld(state: GuildState, seed = 1): GuildState {
+  state = englishPayload(state);
   state = initializeDungeon(state);
   state = initializeMemberSystems(state);
   state = initializeMonsterEvents(
@@ -128,8 +130,8 @@ export function discover(
   reports.push({
     id: `discovery-${id}`,
     day,
-    title: `Peta diperluas · ${place.name}`,
-    body: `Rute ke ${place.name} kini dikenal guild. ${place.description}`,
+    title: `Map expanded · ${place.name}`,
+    body: `Route to ${place.name} is now known to the guild. ${place.description}`,
     type: "world",
     unread: true,
     locationIds: [id],
@@ -152,22 +154,22 @@ export function handleWorldDay(
   ) {
     added.push({
       id: "mistwood-spores",
-      title: "Bubarkan kawanan Ngengat Spora",
+      title: "Disperse the Mireveil Moth colony",
       kind: "hunt",
       rank: "I",
-      location: "Hutan Mistwood",
+      location: "Mistwood Forest",
       locationId: "mistwood",
       encounter: { monsterId: "spore-moth", count: 3 },
-      issuer: "Pengumpul Herba Mistwood",
-      description: "Kawanan ngengat menutup jalur pengumpulan moonleaf.",
+      issuer: "Mistwood Herb Gatherers",
+      description: "A moth colony blocks the moonleaf gathering trail.",
       briefing:
-        "Pengumpul herba menjumpai kawanan di jalan hutan. Mereka meminta tim yang mampu menghadapi kelompok monster. Tubuh ngengat akan mengkristal ketika dikalahkan.",
+        "Gatherers found a Mireveil Moth colony on the forest road. They request a team able to handle flying groups. The moths leave spore-bearing corpses that require cleanup.",
       reward: 260,
       duration: 1,
       cost: 30,
       recommended: 42,
       partySize: 1,
-      traits: ["Pengamatan", "Pengetahuan arkanum"],
+      traits: ["Observation", "Arcane knowledge"],
       postedDay: day,
       status: "open",
       threatReduction: 3,
@@ -175,8 +177,8 @@ export function handleWorldDay(
     reports.push({
       id: "mistwood-spore-sighting",
       day,
-      title: "Ngengat Spora menutup jalan herba",
-      body: "Pengumpul herba Mistwood menghentikan perjalanan setelah melihat kawanan di dekat jalur. Mereka meminta guild mengamankan jalan.",
+      title: "Mireveil Moths block the herb trail",
+      body: "Mistwood gatherers stopped traveling after spotting a colony near the trail. They ask the guild to secure the route.",
       type: "world",
       unread: true,
       areas: ["access"],
@@ -194,8 +196,8 @@ export function handleWorldDay(
         reports.push({
           id: `resolved-${incident.id}`,
           day,
-          title: `Kondisi pulih · ${locationById(incident.locationId)?.name}`,
-          body: `Tim menyelesaikan "${request.title}". Dampak ${incident.kind === "assault" ? "serangan" : incident.kind === "poison" ? "racun" : "penyakit"} dari kejadian ini telah ditangani.`,
+          title: `Conditions restored · ${locationById(incident.locationId)?.name}`,
+          body: `The team completed "${request.title}". The impact of ${incident.kind === "assault" ? "assault" : incident.kind === "poison" ? "poison" : "disease"} from this incident has been addressed.`,
           type: "world",
           unread: true,
           locationIds: [incident.locationId],
@@ -220,6 +222,7 @@ export function handleWorldDay(
       continue;
     world.remains.push({
       id: remainsId,
+      remainsType: monster.remains,
       monsterId: monster.id,
       count: request.encounter.count,
       locationId: request.locationId,
@@ -231,26 +234,26 @@ export function handleWorldDay(
       remainsId,
       title:
         monster.remains === "corpse"
-          ? `Tangani bangkai ${monster.name}`
-          : `Angkut kristal ${monster.name}`,
+          ? `Clean up ${monster.name}`
+          : `Collect crystals from ${monster.name}`,
       kind: "gathering",
       rank: "I",
       location: locationById(request.locationId)?.name ?? request.location,
-      issuer: "Petugas setempat",
+      issuer: "Local officials",
       description:
         monster.remains === "corpse"
-          ? "Bantu petugas menyingkirkan dan menguburkan sisa pertempuran."
-          : "Kumpulkan kristal sisa pertempuran untuk dibawa ke guild.",
+          ? "Help officials remove and bury battle remains."
+          : "Collect battle crystals and bring them to the guild.",
       briefing:
         monster.remains === "corpse"
-          ? `${request.encounter.count} bangkai tertinggal. ${monster.aftermath.hazard ? `Petugas memperingatkan risiko penyakit jika dibiarkan ${monster.aftermath.hazard.delayDays} hari.` : "Warga meminta bantuan agar lokasi kembali bersih."}`
-          : "Tubuh monster telah mengkristal. Petugas meminta tim mengangkut kristal dari lokasi.",
+          ? `${request.encounter.count} corpses remain. ${monster.aftermath.hazard ? `Officials warn of disease if remains are left for ${monster.aftermath.hazard.delayDays} days.` : "Residents request help clearing the site."}`
+          : "The monster bodies crystallized. Officials request help transporting the crystals.",
       reward: monster.remains === "corpse" ? 130 : 180,
       duration: 1,
       cost: 15,
       recommended: 25,
       partySize: 1,
-      traits: ["Dukungan"],
+      traits: ["Support"],
       postedDay: day,
       status: "open",
       threatReduction: 0,
@@ -260,9 +263,9 @@ export function handleWorldDay(
       day,
       title:
         monster.remains === "corpse"
-          ? "Bangkai tertinggal setelah pertempuran"
-          : "Tubuh monster menjadi kristal",
-      body: `${request.encounter.count} ${monster.remains === "corpse" ? "bangkai" : "kristal"} ${monster.name} ditemukan di ${request.location}. Petugas mengirim permintaan penanganan.`,
+          ? "Corpses left after battle"
+          : "Monster bodies crystallized",
+      body: `${request.encounter.count} ${monster.name} ${monster.remains === "corpse" ? "corpses" : "crystals"} were found at ${request.location}. Officials submitted a cleanup request.`,
       type: "world",
       unread: true,
       locationIds: [request.locationId],
@@ -276,7 +279,7 @@ export function handleWorldDay(
       remains.handledDay !== undefined ||
       !monster ||
       !hazard ||
-      monster.remains !== "corpse" ||
+      (remains.remainsType ?? monster.remains) !== "corpse" ||
       day < remains.day + hazard.delayDays ||
       world.incidents.some((entry) => entry.id === incidentId)
     )
@@ -297,8 +300,8 @@ export function handleWorldDay(
     reports.push({
       id: incidentId,
       day,
-      title: "Petugas memperingatkan penyakit bangkai",
-      body: `Bangkai ${monster.name} di ${place?.name} belum ditangani selama ${hazard.delayDays} hari. Petugas membatasi lokasi dan melaporkan keluhan kesehatan. Permintaan penanganan masih tersedia.`,
+      title: "Officials warn of disease from remains",
+      body: `Corpses of ${monster.name} at ${place?.name} have been unattended for ${hazard.delayDays} days. Officials restricted the site and reported health complaints. The cleanup request remains available.`,
       areas: ["health"],
       locationIds: [settlement, remains.locationId],
       type: "world",

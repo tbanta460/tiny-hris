@@ -21,14 +21,13 @@ export function buyMemberEquipment(
     equipmentOwner(item) ||
     item.lootId
   )
-    return "Barang tidak tersedia untuk dijual.";
+    return "This item is not available for sale.";
   if (!member || !["ready", "rest"].includes(member.status))
-    return "Pembeli harus berada di guild.";
+    return "The buyer must be at the guild.";
   if (item.job && member.job !== item.job)
-    return `Barang ini diperuntukkan bagi ${item.job}.`;
+    return `This item is intended for ${item.job}.`;
   const price = equipmentPrice(item);
-  if ((member.gold ?? 0) < price)
-    return "Uang pribadi anggota belum mencukupi.";
+  if ((member.gold ?? 0) < price) return "Insufficient member funds.";
   member.gold = (member.gold ?? 0) - price;
   state.gold += price;
   item.ownerId = member.id;
@@ -50,15 +49,15 @@ export function equipMemberItem(
 ): string | null {
   const item = state.equipment.find((item) => item.id === itemId);
   if (!item || item.lost || item.lootId || (memberId && item.condition <= 0))
-    return "Perlengkapan tidak dapat dipakai.";
+    return "This equipment cannot be worn.";
   const ownerId = equipmentOwner(item);
   const owner = state.members.find((member) => member.id === ownerId);
   if (!owner || !["ready", "rest"].includes(owner.status))
-    return "Pemilik harus berada di guild untuk mengganti perlengkapan.";
+    return "The owner must be at the guild to change equipment.";
   if (memberId && memberId !== ownerId)
-    return "Perlengkapan hanya dapat dipakai oleh pemiliknya.";
+    return "Only the owner can wear this equipment.";
   if (memberId && item.job && owner.job !== item.job)
-    return `Perlengkapan ini membutuhkan job ${item.job}.`;
+    return `This item requires the job ${item.job}.`;
   if (memberId)
     for (const other of state.equipment) {
       if (
@@ -87,13 +86,13 @@ export function allocateLoot(
     equipmentOwner(item) ||
     item.lost
   )
-    return "Hadiah sudah dibagikan atau tidak tersedia.";
+    return "This reward is unavailable or has already been allocated.";
   if (
     !member ||
     !batch.memberIds.includes(memberId) ||
     !["ready", "rest"].includes(member.status)
   )
-    return "Pilih anggota rombongan yang sudah kembali ke guild.";
+    return "Choose a team member who has returned to the guild.";
   item.ownerId = memberId;
   item.lootId = undefined;
   return null;

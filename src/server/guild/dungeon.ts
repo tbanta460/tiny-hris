@@ -1,3 +1,4 @@
+import { formatMoney } from "@/Data/currency";
 import type { Expedition, GuildEquipment, GuildState } from "@/Types/guild";
 import type { DungeonRun } from "@/Types/dungeon";
 import type { MissionStance } from "@/Types/mission";
@@ -38,24 +39,24 @@ export function enterDungeon(
   stance: MissionStance,
 ): string | null {
   if (!Number.isInteger(floor) || !dungeonFloor(floor))
-    return "Lantai dungeon tidak ditemukan.";
+    return "Dungeon floor not found.";
   if (!["safe", "balanced", "determined"].includes(stance))
-    return "Sikap ekspedisi tidak valid.";
+    return "Invalid expedition stance.";
   if (floor > highestDungeonFloor(state))
-    return "Kalahkan bos lantai sebelumnya untuk membuka lantai ini.";
+    return "Defeat the previous floor’s boss to unlock this floor.";
   if (state.dungeon?.runs.some((run) => run.phase !== "completed"))
-    return "Tunggu tim Silverdeep kembali sebelum mengirim ekspedisi berikutnya.";
+    return "Wait for the Silverdeep team to return before sending another expedition.";
   if (!ids.length || ids.length > 4 || new Set(ids).size !== ids.length)
-    return "Pilih 1–4 anggota yang berbeda.";
+    return "Choose 1–4 different members.";
   const members = ids.map((id) =>
     state.members.find((member) => member.id === id),
   );
   if (members.some((member) => !member || !canDeploy(member)))
-    return "Sebagian anggota belum siap bertugas.";
+    return "Some members are not ready for assignment.";
   const journey = dungeonJourney(state);
-  if (!journey) return "Jalur menuju Silverdeep belum terbuka.";
+  if (!journey) return "The route to Silverdeep is not open.";
   const cost = dungeonCost(floor);
-  if (state.gold < cost) return "Dana guild belum mencukupi biaya persiapan.";
+  if (state.gold < cost) return "Insufficient guild funds for preparation.";
   state.dungeon ??= { version: 1, serial: 0, clearedFloors: {}, runs: [] };
   const returnDay = state.day + journey.roundTripDays + 2;
   const run: DungeonRun = {
@@ -71,14 +72,14 @@ export function enterDungeon(
     pendingDrops: [],
     coins: 0,
     encountersWon: 0,
-    log: [{ day: state.day, text: `Tim berangkat menuju lantai ${floor}.` }],
+    log: [{ day: state.day, text: `The team departs for floor ${floor}.` }],
   };
   // Keep active runs and a short history. Serial and boss records never reset.
   state.dungeon.runs = [...state.dungeon.runs.slice(-19), run];
   state.gold -= cost;
   for (const member of members) {
     member!.status = "expedition";
-    member!.activity = `Silverdeep · Lantai ${floor}`;
+    member!.activity = `Silverdeep · Floor ${floor}`;
     member!.availableDay = returnDay;
     member!.idleDays = 0;
   }
@@ -119,11 +120,11 @@ function rollDrop(
   const chances = dungeonDropChances(run.floor, boss);
   const roll = rng() * 100;
   const rarity =
-    roll < chances.Langka
-      ? "Langka"
-      : roll < chances.Langka + chances.Unggul
-        ? "Unggul"
-        : "Umum";
+    roll < chances.Rare
+      ? "Rare"
+      : roll < chances.Rare + chances.Superior
+        ? "Superior"
+        : "Common";
   const survivors = state.members.filter(
     (member) => run.memberIds.includes(member.id) && member.status !== "dead",
   );
@@ -137,14 +138,14 @@ function rollDrop(
   const base = rng() < 0.6 ? weapon : rng() < 0.5 ? "armor" : "shield";
   const item = makeEquipment(base, `${run.id}-drop-${run.pendingDrops.length}`);
   const bonus =
-    { Umum: 3, Unggul: 7, Langka: 13 }[rarity] + Math.floor(run.floor / 2);
+    { Common: 3, Superior: 7, Rare: 13 }[rarity] + Math.floor(run.floor / 2);
   const stat =
     base === "shield" || base === "armor"
       ? "defense"
       : recipient.job === "Priest" || recipient.job === "Mage"
         ? "magic"
         : "attack";
-  item.name = `${{ Umum: "Relik", Unggul: "Relik Berukir", Langka: "Relik Bintang" }[rarity]} Silverdeep · ${item.name}`;
+  item.name = `${{ Common: "Relic", Superior: "Engraved Relic", Rare: "Star Relic" }[rarity]} Silverdeep · ${item.name}`;
   item.rarity = rarity;
   item.price = bonus * 18;
   item.combat = {
@@ -174,7 +175,7 @@ function beginReturn(
   }
   for (const member of alive) {
     member.availableDay = run.returnDay;
-    member.activity = `Pulang dari Silverdeep · Lantai ${run.floor}`;
+    member.activity = `Return from Silverdeep · Floor ${run.floor}`;
   }
 }
 
@@ -208,7 +209,7 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
       (state.loot ??= []).push({
         id,
         expeditionId: run.id,
-        title: `Silverdeep · Lantai ${run.floor}`,
+        title: `Silverdeep · Floor ${run.floor}`,
         memberIds: survivors.map((member) => member.id),
         itemIds: items.map((item) => item.id),
       });
@@ -228,8 +229,8 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
       status: member.injury ? "rest" : "ready",
       availableDay: undefined,
       activity: member.injury
-        ? "Kembali · membutuhkan perawatan"
-        : "Kembali dari Silverdeep",
+        ? "Returned · treatment needed"
+        : "Returned from Silverdeep",
       mood: clamp(member.mood + (run.outcome === "cleared" ? 4 : -4)),
       idleDays: 0,
     };
@@ -239,13 +240,13 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
     run,
     day,
     "returned",
-    `Tim Silverdeep kembali · Lantai ${run.floor}`,
-    `${run.outcome === "cleared" ? "Bos berhasil dikalahkan." : "Tim mengakhiri eksplorasi sebelum bos dikalahkan."} ${run.pendingDrops.length} perlengkapan dibawa pulang dan menunggu pembagian. ${income.guildIncome} G masuk kas guild; ${income.personalIncome} G dibagikan kepada anggota.`,
+    `Silverdeep team returned · Floor ${run.floor}`,
+    `${run.outcome === "cleared" ? "The boss was defeated." : "The team ended its exploration before defeating the boss."} ${run.pendingDrops.length} equipment items returned and await allocation. ${formatMoney(income.guildIncome)} enters guild funds; ${formatMoney(income.personalIncome)} shared among members.`,
     income.guildIncome,
   );
   run.log.push({
     day,
-    text: `Tim kembali dengan ${run.pendingDrops.length} perlengkapan.`,
+    text: `The team returned with ${run.pendingDrops.length} equipment items.`,
   });
   run.pendingDrops = [];
   run.phase = "completed";
@@ -287,7 +288,7 @@ export function advanceDungeonDay(
     };
     const won = resolveMissionOutcome(state, expedition, request, day);
     const fought = !assessment.reason.startsWith(
-      "Tim mundur sebelum bertarung",
+      "The team withdraws before combat",
     );
     if (fought)
       for (const member of members) {
@@ -305,8 +306,8 @@ export function advanceDungeonDay(
         day,
         `${stage}-failed`,
         run.outcome === "fallen"
-          ? `Tim gugur di Silverdeep · Lantai ${run.floor}`
-          : `Tim mundur dari Silverdeep · Lantai ${run.floor}`,
+          ? `Team lost in Silverdeep · Floor ${run.floor}`
+          : `Team withdrew from Silverdeep · Floor ${run.floor}`,
         text,
       );
       continue;
@@ -328,10 +329,10 @@ export function advanceDungeonDay(
       if (run.floor === 10 && run.firstClear) {
         run.pendingDrops.push({
           id: `${run.id}-heart`,
-          name: "Liontin Jantung Silverdeep",
-          type: "Aksesori",
+          name: "Heart of Silverdeep Pendant",
+          type: "Accessory",
           slot: "accessory",
-          rarity: "Langka",
+          rarity: "Rare",
           condition: 100,
           price: 600,
           combat: {
@@ -340,21 +341,21 @@ export function advanceDungeonDay(
           },
         });
       }
-      const text = `Bos lantai ${run.floor} dikalahkan.${run.floor < 10 && run.firstClear ? ` Lantai ${run.floor + 1} kini terbuka untuk seluruh guild.` : run.floor === 10 && run.firstClear ? " Seluruh Silverdeep telah ditaklukkan." : ""}`;
+      const text = `Floor boss ${run.floor} defeated.${run.floor < 10 && run.firstClear ? ` Floor ${run.floor + 1} is now open to the entire guild.` : run.floor === 10 && run.firstClear ? " All of Silverdeep has been cleared." : ""}`;
       run.log.push({ day, text });
       report(
         state,
         run,
         day,
         "boss-cleared",
-        `Silverdeep · Lantai ${run.floor} ditaklukkan`,
+        `Silverdeep · Floor ${run.floor} cleared`,
         text,
       );
       beginReturn(state, run, day, "cleared");
     } else {
       run.log.push({
         day,
-        text: "Penghuni lantai dikalahkan. Tim bersiap menghadapi bos.",
+        text: "The inhabitants were defeated. The team prepares for the boss.",
       });
       run.phase = "boss";
       run.nextActionDay = day + 1;
@@ -363,8 +364,8 @@ export function advanceDungeonDay(
         run,
         day,
         "inhabitants-cleared",
-        `Silverdeep · Jalan menuju bos terbuka`,
-        `Penghuni lantai ${run.floor} dikalahkan. Tim melanjutkan dengan kondisi kesehatan dan stamina saat ini.`,
+        `Silverdeep · Path to the boss open`,
+        `Floor inhabitants ${run.floor} defeated. The team continues with its current health and stamina.`,
       );
     }
   }

@@ -12,7 +12,7 @@ import { localScores, locationById } from "../src/Data/world";
 import {
   createGuildPrototype,
   createGuildStart,
-} from "../src/server/guild/seed";
+} from "./fixtures/experiencedGuild";
 import { normalizeWorld } from "../src/server/guild/world";
 import { guildRules } from "../src/server/guild/rules";
 import {

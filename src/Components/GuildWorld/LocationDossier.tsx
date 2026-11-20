@@ -49,7 +49,7 @@ export default function LocationDossier({
   const hasAttackStatus = !!state.eventSystem && !!profileFor(id);
   const Heading = asPage ? "h1" : "h2";
   return (
-    <article className="c-letter" aria-label={`Profil ${place.name}`}>
+    <article className="c-letter" aria-label={`Profile ${place.name}`}>
       {showOverview ? (
         <header className="c-letter-heading">
           <p className="c-kicker">{locationKinds[place.kind]} · Valenwood</p>
@@ -61,7 +61,8 @@ export default function LocationDossier({
       <EpidemicStatus regionId={id} />
       {id === "silverdeep" ? (
         <Link className="g-button g-button-primary" href="/world/silverdeep">
-          Jelajahi dungeon <ArrowRight size={14} />
+          {" "}
+          Explore dungeon <ArrowRight size={14} />
         </Link>
       ) : null}
       {hasAttackStatus ? (
@@ -71,7 +72,7 @@ export default function LocationDossier({
       )}
       {onRequest && requests.length ? (
         <section className="location-request-list">
-          <h3>Permintaan setempat</h3>
+          <h3>Local requests</h3>
           <div className="c-case-actions">
             {requests.map((request) => (
               <button
@@ -83,8 +84,8 @@ export default function LocationDossier({
                   {request.title}
                   <small>
                     {request.status === "active"
-                      ? "Dalam penugasan"
-                      : `Rank ${request.rank} · Estimasi ${request.duration} hari`}
+                      ? "On assignment"
+                      : `Rank ${request.rank} · Estimate ${request.duration} days`}
                   </small>
                 </span>
                 <ArrowRight size={14} />
@@ -96,7 +97,7 @@ export default function LocationDossier({
       <LocationJourney destination={id} />
       {showOverview && scores ? (
         <details className="c-fold">
-          <summary>Kondisi masyarakat</summary>
+          <summary>Community conditions</summary>
           <div className="w-local-values">
             {needKeys.map((key) => (
               <div key={key}>
@@ -112,28 +113,28 @@ export default function LocationDossier({
         </details>
       ) : null}
       <details className="c-fold">
-        <summary>Tentang {place.name}</summary>
+        <summary>About {place.name}</summary>
         <p className="c-narrative">{place.description}</p>
         {place.population ? (
           <p>
-            {place.population.toLocaleString("id-ID")} penduduk · Kemakmuran{" "}
+            {place.population.toLocaleString("en-US")} residents · Prosperity{" "}
             {prosperity(state, id)}/100
           </p>
         ) : null}
         <dl className="w-facts">
           <div>
-            <dt>Peran</dt>
+            <dt>Role</dt>
             <dd>{place.strategic}</dd>
           </div>
           {place.production.length ? (
             <div>
-              <dt>Menghasilkan</dt>
+              <dt>Produces</dt>
               <dd>{place.production.join(", ")}</dd>
             </div>
           ) : null}
           {place.dependencies.length ? (
             <div>
-              <dt>Bergantung pada</dt>
+              <dt>Depends on</dt>
               <dd>{place.dependencies.join(", ")}</dd>
             </div>
           ) : null}
@@ -141,7 +142,7 @@ export default function LocationDossier({
       </details>
       {showOverview && !hasAttackStatus && place.sites.length ? (
         <details className="c-fold">
-          <summary>Tempat di {place.name}</summary>
+          <summary>Sites in {place.name}</summary>
           <ul className="w-sites">
             {place.sites.map((site) => (
               <li key={site.id}>
@@ -159,18 +160,19 @@ export default function LocationDossier({
             disabled={state.busy}
             onClick={() => state.coverLocation(id)}
           >
-            Perluas layanan ke {place.name}
+            {" "}
+            Extend coverage to {place.name}
             <ArrowRight size={15} />
           </button>
         </div>
       ) : null}
       {reports.length ? (
         <details className="c-fold">
-          <summary>Kabar terakhir</summary>
+          <summary>Latest news</summary>
           <ol className="c-arc-entries">
             {reports.map((entry) => (
               <li key={entry.id}>
-                <small>Hari {entry.day}</small>
+                <small>Day {entry.day}</small>
                 <strong>{entry.title}</strong>
                 <p>{entry.body}</p>
               </li>

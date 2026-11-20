@@ -32,12 +32,11 @@ export default function GuildMemberDetailContainer({
       <header className="g-page-heading">
         <div>
           <Link className="g-text-link" href="/adventurers">
-            <ArrowLeft size={12} />
-            Kembali ke anggota guild
+            <ArrowLeft size={12} /> Back to guild members{" "}
           </Link>
-          <h1 style={{ marginTop: 12 }}>Satu nama, banyak kemungkinan.</h1>
+          <h1 style={{ marginTop: 12 }}>One name, many possibilities.</h1>
         </div>
-        <span className="g-section-note">PROFIL PETUALANG</span>
+        <span className="g-section-note">ADVENTURER PROFILE</span>
       </header>
       {member ? (
         <div className="g-profile-layout">
@@ -48,13 +47,13 @@ export default function GuildMemberDetailContainer({
             <div
               className="g-tabs"
               role="tablist"
-              aria-label="Informasi petualang"
+              aria-label="Adventurer information"
             >
               {[
-                ["overview", "Profil & kemampuan"],
-                ["progression", "Pendidikan & rank"],
-                ["history", "Riwayat"],
-                ["equipment", "Perlengkapan"],
+                ["overview", "Profile & abilities"],
+                ["progression", "Education & rank"],
+                ["history", "History"],
+                ["equipment", "Equipment"],
               ].map(([value, label]) => (
                 <button
                   role="tab"
@@ -82,11 +81,12 @@ export default function GuildMemberDetailContainer({
         <section className="g-panel">
           <EmptyState
             icon={UsersRound}
-            title="Petualang belum tercatat"
-            description="Anggota ini belum bergabung atau tidak tersedia dalam skenario saat ini."
+            title="Adventurer not found"
+            description="This member has not joined or is unavailable in the current scenario."
           >
             <Link className="g-button g-button-primary" href="/adventurers">
-              Kembali ke daftar anggota
+              {" "}
+              Back to member roster{" "}
             </Link>
           </EmptyState>
         </section>

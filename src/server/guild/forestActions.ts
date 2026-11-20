@@ -61,8 +61,8 @@ export function extinguishForestFire(
   state.reports.unshift({
     id: `${fire.id}-extinguished`,
     day,
-    title: `Api di ${zone.name} padam`,
-    body: `Kebakaran berhenti. Kerusakan hutan ${state.forests!.zones[zone.id].damage.toFixed(1)}% masih memerlukan pemulihan.${fire.migrationId ? " Kawanan yang sudah keluar tetap harus ditangani." : " Tidak ada kawanan yang meninggalkan habitatnya."}${admin ? " Pemadaman admin tidak memberikan EXP." : ""}`,
+    title: `Fire at ${zone.name} extinguished`,
+    body: `The fire has stopped. Forest damage of ${state.forests!.zones[zone.id].damage.toFixed(1)}% still requires recovery.${fire.migrationId ? " Groups that already left the habitat must still be handled." : " No groups left the habitat."}${admin ? " Admin extinguishing grants no EXP." : ""}`,
     type: "world",
     unread: true,
     locationIds: [zone.locationId, zone.regionId],
@@ -97,7 +97,7 @@ export function resolveForestObjective(
   day: number,
 ) {
   if (!forestObjectiveAvailable(state, request))
-    return "Ancaman hutan ini sudah berubah atau telah ditangani.";
+    return "This forest threat has changed or has already been handled.";
   if (request.forestAction === "suppress") {
     const fire = state.forests!.fires.find(
       (fire) => fire.id === request.forestFireId,
@@ -117,8 +117,8 @@ export function resolveForestObjective(
     state.reports.unshift({
       id: `${fire.id}-contained`,
       day,
-      title: `Api di ${zone.name} berhasil dibatasi`,
-      body: "Tim membuat batas api dan membantu penjaga hutan. Perluasan kebakaran serta penambahan tekanan migrasi berhenti. Penjaga setempat melanjutkan pemadaman; tim bersiap kembali.",
+      title: `Fire at ${zone.name} was contained`,
+      body: "The team built firebreaks and assisted the rangers. Fire spread and migration pressure have stopped. Local rangers continue extinguishing the fire while the team prepares to return.",
       type: "world",
       unread: true,
       eventId: fire.id,
@@ -151,8 +151,8 @@ export function resolveForestObjective(
     state.reports.unshift({
       id: `${group.id}-intercepted`,
       day,
-      title: "Kawanan migrasi berhasil dicegat",
-      body: `${group.count} monster dari ${zone.name} ditangani sebelum mencapai permukiman. Kebakaran asal tetap memerlukan penanganan jika apinya masih aktif.`,
+      title: "Migrating group intercepted",
+      body: `${group.count} monsters from ${zone.name} were intercepted before reaching the settlement. The original fire still needs attention if it remains active.`,
       type: "world",
       unread: true,
       eventId: group.fireId,

@@ -97,7 +97,7 @@ export async function updateGuildSave(
         conflict: true,
         notice: {
           tone: "error",
-          text: "Simpanan berubah. Data terbaru telah dimuat. Coba tindakan lagi.",
+          text: "Your save changed. Latest data loaded. Please try again.",
         },
       } as const;
     }
@@ -107,7 +107,7 @@ export async function updateGuildSave(
         ok: false,
         notice: {
           tone: "error",
-          text: "Panel admin debugging tidak aktif pada server ini.",
+          text: "Admin debugging is disabled on this server.",
         },
       } as const;
     const originalFields = Object.fromEntries(
@@ -128,8 +128,7 @@ export async function updateGuildSave(
         const error = triggerForestFire(state, command[1], command[2], true);
         state.notice = {
           tone: error ? "error" : "success",
-          text:
-            error ?? "Kebakaran dipicu; syarat musim dan kekeringan dilewati.",
+          text: error ?? "Fire triggered; season and dryness checks bypassed.",
         };
         break;
       }
@@ -139,12 +138,12 @@ export async function updateGuildSave(
         );
         const error = fire
           ? createForestMigration(state, fire)
-          : "Kebakaran tidak ditemukan.";
+          : "Fire not found.";
         state.notice = {
           tone: error ? "error" : "success",
           text:
             error ??
-            "Kawanan habitat bermigrasi; populasi asal telah dikurangi.",
+            "Habitat group migrated; its source population was reduced.",
         };
         break;
       }
@@ -154,13 +153,16 @@ export async function updateGuildSave(
           tone: error ? "error" : "success",
           text:
             error ??
-            "Api dipadamkan tanpa EXP. Kerusakan dan kawanan migrasi tetap tersimpan.",
+            "Fire extinguished without EXP. Damage and displaced groups are preserved.",
         };
         break;
       }
       case "adminForestDryness": {
         if (!state.forests) {
-          state.notice = { tone: "error", text: "Sistem hutan belum aktif." };
+          state.notice = {
+            tone: "error",
+            text: "The forest system is not active.",
+          };
           break;
         }
         state.forests.zones[command[1]].dryness = command[2];
@@ -168,7 +170,7 @@ export async function updateGuildSave(
         state.forests.weather = "dry";
         state.notice = {
           tone: "success",
-          text: "Kekeringan zona diterapkan; cuaca uji diatur kering minimal 3 hari.",
+          text: "Zone dryness applied; test weather stays dry for at least 3 days.",
         };
         break;
       }
@@ -181,7 +183,7 @@ export async function updateGuildSave(
           ...next,
           notice: {
             tone: "success",
-            text: `Kalender uji dipindah ke ${calendarLabel(next.day)}.`,
+            text: `Test calendar moved to ${calendarLabel(next.day)}.`,
           },
         };
         break;
@@ -190,7 +192,7 @@ export async function updateGuildSave(
         const error = triggerEpidemic(state, command[1], command[2], true);
         state.notice = {
           tone: error ? "error" : "success",
-          text: error ?? "Wabah air dipicu untuk pengujian.",
+          text: error ?? "Water outbreak triggered for testing.",
         };
         break;
       }
@@ -204,7 +206,7 @@ export async function updateGuildSave(
         ) {
           state.notice = {
             tone: "error",
-            text: "Wilayah, tempat, atau monster uji tidak valid.",
+            text: "Invalid test region, site, or monster.",
           };
           break;
         }
@@ -220,7 +222,7 @@ export async function updateGuildSave(
         );
         state.notice = {
           tone: "success",
-          text: "Sisa monster ditambahkan. Permintaan pembersihan tersedia.",
+          text: "Monster remains added. A cleanup request is available.",
         };
         break;
       }
@@ -228,7 +230,7 @@ export async function updateGuildSave(
         const error = adminResolveEpidemic(state, command[1]);
         state.notice = {
           tone: error ? "error" : "success",
-          text: error ?? "Wabah diakhiri tanpa EXP.",
+          text: error ?? "Outbreak ended without EXP.",
         };
         break;
       }
@@ -236,7 +238,7 @@ export async function updateGuildSave(
         if (!state.eventSystem) {
           state.notice = {
             tone: "error",
-            text: "Mulai ulang ke mode fondasi sebelum menguji event.",
+            text: "Reset to foundation mode before testing events.",
           };
           break;
         }
@@ -252,19 +254,19 @@ export async function updateGuildSave(
           tone: error ? "error" : "success",
           text:
             error ??
-            "Serangan dipicu melalui admin; syarat jadwal dan level dilewati.",
+            "Admin attack triggered; schedule and level checks bypassed.",
         };
         break;
       }
       case "adminResolveAttack": {
         const error = state.eventSystem
           ? adminResolveAttack(state, command[1])
-          : "Sistem event belum aktif.";
+          : "The event system is not active.";
         state.notice = {
           tone: error ? "error" : "success",
           text:
             error ??
-            "Serangan dihentikan untuk pengujian. Kerusakan tersisa akan pulih; EXP tidak diberikan.",
+            "Attack stopped for testing. Remaining damage will recover; no EXP awarded.",
         };
         break;
       }
@@ -273,7 +275,7 @@ export async function updateGuildSave(
           state.eventSystem.guildXp = xpForLevel(command[1]);
           state.notice = {
             tone: "success",
-            text: "Level uji diubah. Jadwal musim yang sudah tersimpan tetap dipertahankan.",
+            text: "Test level changed. Existing season schedules are retained.",
           };
         }
         break;
@@ -283,20 +285,19 @@ export async function updateGuildSave(
           state.notice = {
             tone: "success",
             text: command[1]
-              ? "Pemicu jadwal diaktifkan."
-              : "Pemicu jadwal dijeda; serangan aktif tetap berjalan.",
+              ? "Scheduled triggers enabled."
+              : "Scheduled triggers paused; active attacks continue.",
           };
         }
         break;
       case "requestRelief": {
         const error = state.eventSystem
           ? requestRelief(state, command[1])
-          : "Sistem event belum aktif.";
+          : "The event system is not active.";
         state.notice = {
           tone: error ? "error" : "success",
           text:
-            error ??
-            "Permintaan pengawalan pangan impor masuk ke papan permintaan.",
+            error ?? "An imported-food escort request was added to the board.",
         };
         break;
       }

@@ -15,22 +15,22 @@ export default function RunStatus({
   const completed = run.phase === "completed";
   const status = completed
     ? run.outcome === "cleared"
-      ? "Bos dikalahkan"
+      ? "Boss defeated"
       : run.outcome === "fallen"
-        ? "Tim gugur"
-        : "Mundur"
+        ? "Team lost"
+        : "Retreated"
     : run.phase === "returning"
-      ? "Perjalanan pulang"
+      ? "Returning journey"
       : run.phase === "boss"
-        ? "Menuju bos"
-        : "Menjelajah";
+        ? "Approaching the boss"
+        : "Exploring";
   return (
     <section
       className={`dungeon-run ${completed ? "is-completed" : ""}`}
-      aria-label="Ekspedisi Silverdeep"
+      aria-label="Silverdeep expedition"
     >
       <div className="dungeon-run-heading">
-        <strong>Lantai {run.floor}</strong>
+        <strong>Floor {run.floor}</strong>
         <Badge
           tone={
             run.outcome === "fallen" ? "rust" : completed ? "neutral" : "gold"
@@ -50,15 +50,17 @@ export default function RunStatus({
       </p>
       {!completed ? (
         <p className="dungeon-muted">
-          Estimasi kembali {Math.max(0, run.returnDay - day)} hari lagi
+          {" "}
+          Estimated return {Math.max(0, run.returnDay - day)} days
+          remaining{" "}
         </p>
       ) : null}
       <details className="dungeon-log">
-        <summary>Catatan ekspedisi</summary>
+        <summary>Expedition log</summary>
         <ol>
           {run.log.map((entry, index) => (
             <li key={index}>
-              <small>Hari {entry.day}</small>
+              <small>Day {entry.day}</small>
               <span>{entry.text}</span>
             </li>
           ))}
@@ -66,7 +68,8 @@ export default function RunStatus({
       </details>
       {completed && run.outcome !== "fallen" ? (
         <Link className="g-text-link" href="/inventory?tab=loot">
-          Lihat hasil perlengkapan →
+          {" "}
+          View equipment rewards →{" "}
         </Link>
       ) : null}
     </section>

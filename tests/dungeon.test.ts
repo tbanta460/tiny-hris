@@ -104,11 +104,10 @@ test("floor data covers all ten bosses and loot rarity increases monotonically",
       );
       assert.ok(Object.values(chances).every((chance) => chance >= 0));
       if (floor > 1)
-        assert.ok(chances.Langka > dungeonDropChances(floor - 1, boss).Langka);
+        assert.ok(chances.Rare > dungeonDropChances(floor - 1, boss).Rare);
     }
     assert.ok(
-      dungeonDropChances(floor).Langka >
-        dungeonDropChances(floor, false).Langka,
+      dungeonDropChances(floor).Rare > dungeonDropChances(floor, false).Rare,
     );
   }
 });
@@ -171,7 +170,7 @@ test("an all-melee party cannot hit flying bosses even with enormous stats", () 
     const assessment = assessDungeonEncounter(team, [], 2, "boss", stance);
     assert.equal(assessment.canComplete, false);
     assert.equal(assessment.likelySuccess, false);
-    assert.match(assessment.reason, /menjangkau/);
+    assert.match(assessment.reason, /reach/);
   }
 });
 
@@ -229,7 +228,8 @@ test("preview carries fatigue and health between inhabitants and boss", () => {
     member.health = Math.max(1, member.health - risk.healthLoss);
     member.fatigue += 6;
     member.mood -= 2;
-    if (risk.critical || member.health < 70) member.injury = "Cedera penugasan";
+    if (risk.critical || member.health < 70)
+      member.injury = "Assignment injury";
   }
   assert.deepEqual(
     preview[1].assessment,
@@ -246,16 +246,18 @@ test("floor ten first-clear bonus occurs once, repeat runs keep permanent progre
   assert.equal(highestDungeonFloor(state), 10);
   assert.equal(Object.keys(state.dungeon!.clearedFloors).length, 10);
   assert.equal(
-    state.equipment.filter((item) => item.name === "Liontin Jantung Silverdeep")
-      .length,
+    state.equipment.filter(
+      (item) => item.name === "Heart of Silverdeep Pendant",
+    ).length,
     1,
   );
   assert.equal(enterDungeon(state, 10, ["Archer", "Priest"], "balanced"), null);
   state = finish(state);
   assert.equal(state.dungeon!.runs[1].firstClear, false);
   assert.equal(
-    state.equipment.filter((item) => item.name === "Liontin Jantung Silverdeep")
-      .length,
+    state.equipment.filter(
+      (item) => item.name === "Heart of Silverdeep Pendant",
+    ).length,
     1,
   );
   assert.equal(
@@ -272,8 +274,8 @@ test("partial loot survives retreat at boss and remains allocatable after return
   run.pendingDrops.push({
     id: "partial-drop",
     name: "Hasil ruang pertama",
-    type: "Zirah",
-    rarity: "Umum",
+    type: "Armor",
+    rarity: "Common",
     condition: 100,
   });
   state.members.forEach((member) => {
@@ -298,8 +300,8 @@ test("determined defeat can permanently kill members and carried gear is lost", 
     candidate.equipment.push({
       id: "carried",
       name: "Busur",
-      type: "Senjata",
-      rarity: "Umum",
+      type: "Weapon",
+      rarity: "Common",
       condition: 100,
       ownerId: "Archer",
       holderId: "Archer",
@@ -400,14 +402,18 @@ test("dungeon income pays daily upkeep and is reported without double payment or
     },
   );
   rules.nextDay();
-  assert.equal(state.gold, 52, "70 G guild share minus 18 G daily upkeep");
-  assert.equal(state.members[0].gold, 150);
+  assert.equal(
+    state.gold,
+    52,
+    "70 silver guild share minus 18 silver daily upkeep",
+  );
+  assert.equal(state.members[0].gold, 60);
   assert.equal(state.publicTrust, trust);
   const ledger = state.reports.find(
     (report) => report.id === `ledger-${state.day}`,
   )!;
   assert.equal(ledger.gold, 52);
-  assert.match(ledger.body, /Pemasukan penugasan: 70 G/);
+  assert.match(ledger.body, /Assignment income: 70 silver/);
 });
 
 test("database persistence prevents rerolls, duplicate dispatches and stale settlements", async () => {

@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   createGuildStart,
   createGuildPrototype,
-} from "../src/server/guild/seed";
+} from "./fixtures/experiencedGuild";
 import { normalizeWorld } from "../src/server/guild/world";
 import { guildRules } from "../src/server/guild/rules";
 import { initializeMemberSystems } from "../src/server/guild/memberSystems";
@@ -480,7 +480,7 @@ test("command validation rejects forged training rewards and malformed selection
 test("education, wallets and ownership survive reload; stale writes cannot purchase twice", async () => {
   const db = await createDatabase(undefined, "memory://");
   try {
-    await createGuildSave(db, "member-reload");
+    await createGuildSave(db, "member-reload", createGuildStart());
     const enrolled = await updateGuildSave(db, "member-reload", 0, [
       "schedule",
       "rowan",

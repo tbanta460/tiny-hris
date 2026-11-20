@@ -71,17 +71,18 @@ export default function GuildRequestsContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">PEKERJAAN MENUNGGU SEBUAH KEPUTUSAN</span>
-          <h1>Papan Permintaan</h1>
+          <span className="g-eyebrow">WORK AWAITS YOUR DECISION</span>
+          <h1>Request Board</h1>
           <p>
-            Setiap surat datang dengan harapan. Pilih pekerjaan yang sesuai
-            dengan kemampuan guild.
+            {" "}
+            Every letter carries a hope. Choose work suited to your guild’s
+            abilities.{" "}
           </p>
         </div>
         <div className="g-heading-actions">
           <Badge tone="gold">
             <ScrollText size={11} />
-            {statusCounts.open ?? 0} permintaan tersedia
+            {statusCounts.open ?? 0} available requests{" "}
           </Badge>
         </div>
       </header>
@@ -89,21 +90,21 @@ export default function GuildRequestsContainer() {
         <div className="g-callout">
           <p>
             {institutionId
-              ? `Pekerjaan ${institution?.name ?? "lembaga"}.`
-              : "Menampilkan permintaan terkait kejadian ini."}
+              ? `Assignment ${institution?.name ?? "institution"}.`
+              : "Showing requests related to this incident."}
           </p>
-          <Link href="/requests">Semua permintaan →</Link>
+          <Link href="/requests">All requests →</Link>
         </div>
       ) : (
         <StoryShelf />
       )}
       <div className="g-toolbar">
-        <div className="g-tabs" role="tablist" aria-label="Status permintaan">
+        <div className="g-tabs" role="tablist" aria-label="Request status">
           {[
-            ["open", "Tersedia"],
-            ["active", "Dalam penugasan"],
-            ["completed", "Selesai"],
-            ["all", "Semua"],
+            ["open", "Available"],
+            ["active", "On assignment"],
+            ["completed", "Completed"],
+            ["all", "All"],
           ].map(([value, label]) => (
             <button
               type="button"
@@ -121,8 +122,8 @@ export default function GuildRequestsContainer() {
         <label className="g-search">
           <Search size={14} />
           <input
-            placeholder="Cari permintaan atau lokasi…"
-            aria-label="Cari permintaan"
+            placeholder="Search requests or locations…"
+            aria-label="Search requests"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -143,8 +144,8 @@ export default function GuildRequestsContainer() {
         <div className="g-panel">
           <EmptyState
             icon={ScrollText}
-            title="Belum ada surat di bagian ini"
-            description="Coba kategori lain atau ubah kata pencarian. Permintaan baru dapat tiba ketika hari berganti."
+            title="No letters in this section"
+            description="Try another category or search term. New requests may arrive as days advance."
           />
         </div>
       )}
@@ -158,12 +159,11 @@ export default function GuildRequestsContainer() {
           disabled={listQuery.isFetchingNextPage}
           onClick={() => void listQuery.fetchNextPage()}
         >
-          Muat berikutnya
+          {" "}
+          Load more{" "}
         </button>
       ) : null}
-      {listQuery.isPending ? (
-        <p role="status">Membuka papan permintaan…</p>
-      ) : null}
+      {listQuery.isPending ? <p role="status">Opening request board…</p> : null}
       {listQuery.error ? <p role="alert">{listQuery.error.message}</p> : null}
     </>
   );

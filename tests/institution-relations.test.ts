@@ -10,7 +10,7 @@ import { equipmentPrice } from "../src/Data/equipment";
 import {
   createGuildStart,
   createGuildPrototype,
-} from "../src/server/guild/seed";
+} from "./fixtures/experiencedGuild";
 import { normalizeWorld } from "../src/server/guild/world";
 import { guildRules } from "../src/server/guild/rules";
 import {
@@ -80,7 +80,7 @@ test("all relationship thresholds use one price and time quote, including minimu
     institutionQuote({ ...academy, relationship: 100 }, 50, 1).days,
     1,
   );
-  assert.equal(relationTier(49).label, "Kurang baik");
+  assert.equal(relationTier(49).label, "Strained");
 });
 
 test("training changes price and duration independently and never changes attribute gains", () => {
@@ -289,7 +289,7 @@ test("stock commands reject forged quantities, unknown templates and insufficien
   const before = structuredClone(state);
   for (const [id, n] of [
     ["staff", 1],
-    ["__proto__", 1],
+    [{}, 1],
     ["staff", 0],
     ["staff", 1.5],
     ["staff", 11],

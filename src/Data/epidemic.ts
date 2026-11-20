@@ -24,10 +24,10 @@ export const epidemicTier = (illness: number): AttackTier =>
   illness >= 45 ? "high" : illness >= 20 ? "medium" : "low";
 export const epidemicLabel = (outbreak: Epidemic) =>
   outbreak.status === "resolved"
-    ? "Pulih"
+    ? "Recovered"
     : outbreak.status === "recovering"
-      ? "Dalam pemulihan"
-      : "Wabah berlangsung";
+      ? "Recovering"
+      : "Ongoing outbreak";
 
 export function generateEpidemicSchedule(
   system: EpidemicSystem,

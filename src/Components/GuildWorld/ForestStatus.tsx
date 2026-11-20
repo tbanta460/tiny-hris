@@ -36,8 +36,8 @@ export default function ForestStatus({
   return (
     <section
       className="forest-status"
-      aria-label="Habitat dan kebakaran hutan"
-      id="habitat-hutan"
+      aria-label="Habitats and forest fires"
+      id="forest-habitats"
     >
       {zones.map((zone) => {
         const condition = system.zones[zone.id];
@@ -83,42 +83,45 @@ export default function ForestStatus({
                 {fire
                   ? forestStageLabel[fire.status]
                   : condition.damage
-                    ? "Pemulihan hutan"
-                    : "Habitat tenang"}
+                    ? "Forest recovery"
+                    : "Habitat undisturbed"}
               </Badge>
             </header>
             <p className="forest-description">{zone.description}</p>
             {fire ? (
               <dl className="forest-values">
                 <div>
-                  <dt>Api</dt>
+                  <dt>Fire</dt>
                   <dd>
                     {fire.intensity.toFixed(0)}%{" "}
                     <small>
                       {fire.intensity
                         ? forestTierLabel[forestTier(fire.intensity)]
-                        : "Padam"}
+                        : "Extinguished"}
                     </small>
                   </dd>
                 </div>
                 <div>
-                  <dt>Kerusakan hutan</dt>
+                  <dt>Forest damage</dt>
                   <dd>{condition.damage.toFixed(1)}%</dd>
                 </div>
                 <div>
-                  <dt>Tekanan migrasi</dt>
+                  <dt>Migration pressure</dt>
                   <dd>{fire.pressure.toFixed(0)}%</dd>
                 </div>
               </dl>
             ) : null}
             {fire?.status === "burning" ? (
               <p className="forest-note">
-                Bantuan mulai bekerja setelah tiba di lokasi. Api dapat membesar
-                selama perjalanan.
+                {" "}
+                Assistance begins after arrival. Fires may spread during the
+                journey.{" "}
               </p>
             ) : fire?.status === "recovering" ? (
               <p className="forest-note">
-                Api sudah padam. Akses dan hasil hutan pulih bertahap.
+                {" "}
+                The fire is out. Access and forest production recover
+                gradually.{" "}
               </p>
             ) : null}
             {groups.map((group) => (
@@ -128,10 +131,10 @@ export default function ForestStatus({
                 </strong>
                 <span>
                   {group.status === "attacking"
-                    ? "Telah mencapai permukiman"
+                    ? "Reached the settlement"
                     : group.arrivalDay > state.day
-                      ? `Bergerak · perkiraan tiba ${group.arrivalDay - state.day} hari lagi`
-                      : "Berada di perbatasan"}
+                      ? `Moving · estimated arrival ${group.arrivalDay - state.day} days remaining`
+                      : "At the border"}
                 </span>
               </div>
             ))}
@@ -148,8 +151,8 @@ export default function ForestStatus({
                         {request.title}
                         <small>
                           {request.status === "active"
-                            ? "Dalam penugasan"
-                            : `Estimasi ${request.duration} hari`}
+                            ? "On assignment"
+                            : `Estimate ${request.duration} days`}
                         </small>
                       </span>
                       <ArrowRight size={14} />
@@ -168,14 +171,15 @@ export default function ForestStatus({
             ) : null}
             <details className="c-fold">
               <summary>
-                Penghuni habitat · {forestWaterLabel[zone.waterAccess]}
+                {" "}
+                Habitat residents · {forestWaterLabel[zone.waterAccess]}
               </summary>
               <ul className="forest-residents">
                 {zone.residents.map((resident) => (
                   <li key={resident.monsterId}>
                     <strong>
                       {monsterById(resident.monsterId)?.name} ·{" "}
-                      {condition.population[resident.monsterId]} di habitat
+                      {condition.population[resident.monsterId]} in habitat{" "}
                     </strong>
                     <p>{resident.response}</p>
                   </li>

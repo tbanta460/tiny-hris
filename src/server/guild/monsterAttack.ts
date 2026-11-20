@@ -58,7 +58,9 @@ export function initializeMonsterEvents(state: GuildState, seed: number) {
   }));
   // Archive old demo work instead of silently deleting a player's save.
   next.requests = next.requests.map((request) =>
-    !request.id.startsWith("visit-") && request.status === "open"
+    !request.id.startsWith("visit-") &&
+    request.id !== "granary-rats" &&
+    request.status === "open"
       ? { ...request, status: "expired" }
       : request,
   );
@@ -117,8 +119,8 @@ export function awardGuildXp(
     state.reports.unshift({
       id: `guild-level-${source}`,
       day,
-      title: `Guild mencapai level ${level}`,
-      body: `Pengalaman guild bertambah ${amount} EXP. Level guild memengaruhi anggaran serta batas tingkat jadwal musim berikutnya.`,
+      title: `Guild reached level ${level}`,
+      body: `Guild experience increased by ${amount} EXP. Guild level affects the budget and severity limits of next season’s schedule.`,
       type: "guild",
       unread: true,
     });
@@ -155,7 +157,7 @@ function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
   const count = attack.migrantCount ?? config.count + reinforcements * 2;
   const request: GuildRequest = {
     id,
-    title: `Rebut kembali ${siteName(attack.regionId, siteId)}`,
+    title: `Reclaim ${siteName(attack.regionId, siteId)}`,
     kind: "hunt",
     rank: reinforcements >= 2 ? "III" : config.rank,
     location: `${siteName(attack.regionId, siteId)}, ${placeName(attack.regionId)}`,
@@ -163,10 +165,10 @@ function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
     siteId,
     eventId: attack.id,
     eventAction: "hunt",
-    issuer: `Petugas ${placeName(attack.regionId)}`,
+    issuer: `Officials at ${placeName(attack.regionId)}`,
     description:
-      "Monster menguasai tempat ini. Hentikan pendudukan agar warga dapat memulihkannya.",
-    briefing: `${attackTiers[attack.tier].label}: ${count} ${monsterById(attack.monsterId ?? "thorn-wolf")!.name} dilaporkan di lokasi. ${attack.migrationId ? "Ini kawanan yang sama dari kebakaran hutan; membasminya menghentikan pendudukan di seluruh lokasi yang mereka kuasai." : reinforcements ? "Kawanan tambahan telah memperkuat serangan." : "Cegat kawanan sebelum menyebar."} Rank adalah rekomendasi; kemampuan dan susunan tim menentukan kesiapan.`,
+      "Monsters occupy this site. End the occupation so residents can restore it.",
+    briefing: `${attackTiers[attack.tier].label}: ${count} ${monsterById(attack.monsterId ?? "thorn-wolf")!.name} reported at the site. ${attack.migrationId ? "This is the same group displaced by the forest fire; defeating it frees every site it occupies." : reinforcements ? "Additional monsters reinforced the attack." : "Intercept the group before it spreads."} Rank is a recommendation; abilities and team composition determine readiness.`,
     encounter: {
       monsterId: attack.monsterId ?? "thorn-wolf",
       count,
@@ -177,7 +179,7 @@ function huntRequest(state: GuildState, attack: MonsterAttack, siteId: string) {
     workDays: 1,
     recommended: Math.min(88, config.readiness + reinforcements * 5),
     partySize: Math.min(4, config.partySize + (reinforcements >= 2 ? 1 : 0)),
-    traits: ["Pengamatan", "Pertahanan"],
+    traits: ["Observation", "Defense"],
     postedDay: existing?.postedDay ?? state.day,
     status: "open",
     threatReduction: 0,
@@ -197,7 +199,7 @@ export function triggerMonsterAttack(
   monsterId = "thorn-wolf",
   migration?: { migrationId: string; count: number },
 ) {
-  if (!monsterById(monsterId)) return "Monster tidak ditemukan.";
+  if (!monsterById(monsterId)) return "Monster not found.";
   const system = state.eventSystem!;
   if (
     migration &&
@@ -211,13 +213,13 @@ export function triggerMonsterAttack(
         group.siteId === siteId,
     )
   )
-    return "Kawanan migrasi tidak valid.";
+    return "Invalid migrating group.";
   const place = locationById(regionId);
   if (!profileFor(regionId) || !place?.sites.some((site) => site.id === siteId))
-    return "Tempat sasaran tidak ditemukan.";
+    return "Target site not found.";
   const key = siteKey(regionId, siteId);
   if (system.sites[key]?.occupiedBy)
-    return "Tempat ini sudah dikuasai kawanan. Pilih tempat lain atau tuntaskan serangannya.";
+    return "This site is already occupied. Choose another site or resolve its attack.";
   if (
     !forced &&
     !migration &&
@@ -227,7 +229,7 @@ export function triggerMonsterAttack(
         (attack.status === "active" || state.day - attack.startDay < 10),
     )
   )
-    return "Serangan ditunda oleh konflik wilayah atau jeda 10 hari.";
+    return "Attack delayed by a regional conflict or the 10-day cooldown.";
   const path = [
     siteId,
     ...profileFor(regionId)!.path.filter((id) => id !== siteId),
@@ -260,8 +262,8 @@ export function triggerMonsterAttack(
     state,
     state.day,
     `${attack.id}-start`,
-    `Monster menyerang ${siteName(regionId, siteId)}`,
-    `Kawanan ganas menyerang ${siteName(regionId, siteId)} di ${placeName(regionId)}. Warga menghentikan kegiatan di lokasi. Guild menerima permintaan penanganan.`,
+    `Monsters attack ${siteName(regionId, siteId)}`,
+    `A feral group attacks ${siteName(regionId, siteId)} at ${placeName(regionId)}. Residents suspended activities at the site. The guild received a response request.`,
     regionId,
     attack.id,
   );
@@ -296,8 +298,8 @@ function finishIfCleared(
     state,
     day,
     `${attack.id}-resolved`,
-    `Serangan di ${placeName(attack.regionId)} dihentikan`,
-    "Seluruh lokasi yang dikuasai kawanan telah dibebaskan. Kerusakan fisik dipulihkan bertahap oleh pengelola setempat. Sisa monster tetap perlu ditangani.",
+    `Attack at ${placeName(attack.regionId)} stopped`,
+    "All occupied sites are free. Local managers restore structural damage gradually. Battle remains still need cleanup.",
     attack.regionId,
     attack.id,
   );
@@ -307,7 +309,7 @@ export function adminResolveAttack(state: GuildState, id: string) {
   const attack = state.eventSystem!.attacks.find(
     (entry) => entry.id === id && entry.status === "active",
   );
-  if (!attack) return "Serangan aktif tidak ditemukan.";
+  if (!attack) return "Active attack not found.";
   for (const site of Object.values(state.eventSystem!.sites))
     if (site.occupiedBy === id) {
       site.occupiedBy = null;
@@ -332,7 +334,7 @@ export function adminResolveAttack(state: GuildState, id: string) {
 }
 
 export function requestRelief(state: GuildState, regionId: AttackRegion) {
-  if (!profileFor(regionId)) return "Wilayah tidak ditemukan.";
+  if (!profileFor(regionId)) return "Region not found.";
   if (
     state.requests.some(
       (request) =>
@@ -341,28 +343,28 @@ export function requestRelief(state: GuildState, regionId: AttackRegion) {
         ["open", "active"].includes(request.status),
     )
   )
-    return "Permintaan bantuan pangan untuk wilayah ini masih berjalan.";
+    return "Food assistance for this region is already underway.";
   const system = state.eventSystem!;
   const id = `relief-${regionId}-${++system.serial}`;
   state.requests.push({
     id,
-    title: `Kawal pangan impor ke ${placeName(regionId)}`,
+    title: `Escort imported food to ${placeName(regionId)}`,
     kind: "escort",
     rank: "I",
     location: placeName(regionId),
     locationId: regionId,
     eventAction: "relief",
-    issuer: "Dewan Valencia & Serikat Pedagang",
-    description: "Kiriman pangan luar Valencia akan menambah cadangan wilayah.",
+    issuer: "Valencia Council & Merchants’ Guild",
+    description: "Food from outside Valencia will replenish regional reserves.",
     briefing:
-      "Dewan membiayai pangan. Guild menyiapkan pengawal; empat hari pengerjaan mencakup persiapan serta pengawalan kiriman. Pasokan diterima setelah tim mencapai tujuan dan menyelesaikan pekerjaan, sebelum perjalanan pulang.",
+      "The council funds the food. The guild provides escorts; four working days cover preparation and delivery. Supplies arrive when the team completes the objective, before its return journey.",
     cost: 30,
     reward: 300,
     recommended: 35,
     partySize: 1,
     duration: 6,
     workDays: 4,
-    traits: ["Pertahanan", "Dukungan"],
+    traits: ["Defense", "Support"],
     postedDay: state.day,
     status: "open",
     threatReduction: 0,
@@ -446,8 +448,8 @@ export function resolveEventObjectives(
         state,
         day,
         `${expedition.id}-objective`,
-        `Penanganan ${request.title} belum berhasil`,
-        "Tim belum mampu menuntaskan tujuan di lokasi dan bersiap kembali. Ancaman masih berlangsung; anggota dapat dipersiapkan ulang setelah pulang.",
+        `Response at ${request.title} was unsuccessful`,
+        "The team could not complete the objective and is preparing to return. The threat remains; members can prepare again after returning.",
         request.locationId as AttackRegion,
         request.eventId,
       );
@@ -508,8 +510,8 @@ export function resolveEventObjectives(
         state,
         day,
         `${expedition.id}-objective`,
-        `${siteName(attack.regionId, request.siteId!)} dibebaskan`,
-        `Monster telah dibasmi. Kerusakan tersisa ${condition.damage}%; pemulihan dimulai pada hari berikutnya. Anggota masih harus menempuh perjalanan pulang.`,
+        `${siteName(attack.regionId, request.siteId!)} freed`,
+        `Monsters were defeated. Remaining damage is ${condition.damage}%; recovery begins the following day. Members still need to travel home.`,
         attack.regionId,
         attack.id,
       );
@@ -528,8 +530,8 @@ export function resolveEventObjectives(
         state,
         day,
         `${expedition.id}-objective`,
-        `Kiriman pangan tiba di ${placeName(region)}`,
-        `Kiriman menambah cadangan setara ${round(deliveredDays)} hari konsumsi. ${access < 1 ? "Jalur utama terganggu; sebagian kiriman menggunakan jalur alternatif." : "Kiriman mencapai gudang melalui jalur utama."} Kondisi warga pulih bertahap; anggota masih dalam perjalanan pulang.`,
+        `Food shipment reaches ${placeName(region)}`,
+        `The shipment adds reserves equivalent to ${round(deliveredDays)} days of consumption. ${access < 1 ? "The main route is disrupted; some supplies arrive by an alternative route." : "The shipment reached the storehouse using the main route."} Residents recover gradually; the team is still traveling home.`,
         region,
         undefined,
         ["food", "access"],
@@ -556,7 +558,7 @@ export function advanceMonsterWorld(
       if (entry.status !== "scheduled" || entry.plannedDay > day) continue;
       if (day > entry.windowEnd) {
         entry.status = "skipped";
-        entry.reason = "Rentang waktu berakhir sebelum wilayah siap.";
+        entry.reason = "The time window ended before the region was ready.";
         continue;
       }
       const reason = triggerMonsterAttack(
@@ -592,8 +594,8 @@ export function advanceMonsterWorld(
         state,
         day,
         `${attack.id}-occupation`,
-        `${siteName(attack.regionId, attack.path[0])} dikuasai monster`,
-        "Warga belum dapat menggunakan tempat tersebut. Pengelola mengandalkan persediaan selama kegiatan terhenti.",
+        `${siteName(attack.regionId, attack.path[0])} occupied by monsters`,
+        "Residents cannot use the site. Local managers rely on reserves while activities are suspended.",
         attack.regionId,
         attack.id,
       );
@@ -623,10 +625,10 @@ export function advanceMonsterWorld(
       state,
       day,
       `${attack.id}-spread-${next}`,
-      `Serangan merembet ke ${siteName(attack.regionId, siteId)}`,
+      `Attack spreads to ${siteName(attack.regionId, siteId)}`,
       attack.migrationId
-        ? "Kawanan migrasi yang sama memperluas pendudukan. Jumlah monster tetap; kerusakan yang meluas membutuhkan penanganan lebih sulit."
-        : "Kawanan tambahan tiba dan memperluas pendudukan. Kebutuhan tim serta biaya penanganan meningkat. Lokasi yang telah dibebaskan tetap dapat dipulihkan selama aman.",
+        ? "The same migrating group expanded its occupation. Its numbers remain fixed; wider damage requires a stronger response."
+        : "Reinforcements arrived and expanded the occupation. Team requirements and costs increased. Freed sites can still recover while safe.",
       attack.regionId,
       attack.id,
     );
@@ -645,8 +647,8 @@ export function advanceMonsterWorld(
           state,
           day,
           `recovery-${key}-${site.clearedDay}`,
-          `${siteName(region, siteId)} pulih`,
-          "Pengelola setempat menyelesaikan pemulihan fisik. Tempat ini kembali berfungsi penuh.",
+          `${siteName(region, siteId)} recovered`,
+          "Local managers completed structural repairs. This site is fully operational again.",
           region as AttackRegion,
         );
       }
@@ -672,8 +674,8 @@ export function advanceMonsterWorld(
         state,
         day,
         `food-${profile.id}-${day}`,
-        `${placeName(profile.id)} kekurangan pangan`,
-        "Pasokan dan cadangan belum mencukupi kebutuhan warga. Penanganan serangan serta bantuan pangan diperlukan. Kekurangan berkepanjangan mulai mengganggu kesehatan dan kegiatan bekerja.",
+        `${placeName(profile.id)} food shortage`,
+        "Supplies and reserves do not meet residents’ needs. Assault response and food assistance are required. A prolonged shortage harms health and livelihoods.",
         profile.id,
         undefined,
         ["food", "health", "livelihood"],
@@ -689,8 +691,8 @@ export function advanceMonsterWorld(
           state,
           day,
           `food-recovery-${profile.id}-${day}`,
-          `Pembagian pangan ${placeName(profile.id)} kembali cukup`,
-          "Kebutuhan makan hari ini terpenuhi. Kondisi masyarakat berangsur pulih; pemulihan produksi tetap dibutuhkan.",
+          `Food distribution in ${placeName(profile.id)} is sufficient again`,
+          "Today’s food needs are met. Community conditions recover gradually; production still needs restoration.",
           profile.id,
           undefined,
           ["food", "health"],

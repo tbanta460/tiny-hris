@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/Data/currency";
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import {
@@ -20,10 +21,10 @@ import { riskLabels, stanceLabels } from "@/Data/mission";
 import type { MissionStance } from "@/Types/mission";
 
 const descriptions: Record<MissionStance, string> = {
-  safe: "Mundur sebelum bertarung jika ancaman terlalu besar atau kondisi anggota memburuk.",
-  balanced: "Terima risiko sedang; mundur ketika tim sulit bertahan.",
+  safe: "Withdraw before combat if the threat is too great or member condition deteriorates.",
+  balanced: "Accept moderate risk; withdraw when survival becomes difficult.",
   determined:
-    "Bertahan lebih lama untuk mengalahkan bos. Risiko cedera dan kematian meningkat.",
+    "Fight longer to defeat the boss. Injury and death risks increase.",
 };
 export default function DungeonDispatch({
   floor,
@@ -47,24 +48,27 @@ export default function DungeonDispatch({
   return (
     <Drawer
       wide
-      title={`Ekspedisi lantai ${floor}`}
-      eyebrow="CELAH SILVERDEEP"
+      title={`Floor expedition ${floor}`}
+      eyebrow="SILVERDEEP RIFT"
       onClose={onClose}
     >
       <div className="dungeon-dispatch-facts">
         <span>
-          Estimasi{" "}
-          <strong>{journey ? journey.roundTripDays + 2 : "—"} hari</strong>
+          {" "}
+          Estimate{" "}
+          <strong>{journey ? journey.roundTripDays + 2 : "—"} days</strong>
         </span>
         <span>
-          Persiapan <strong>{cost} G</strong>
+          {" "}
+          Preparation <strong>{formatMoney(cost)}</strong>
         </span>
         <span>
-          Tim <strong>1–4 anggota</strong>
+          {" "}
+          Team <strong>1–4 members</strong>
         </span>
       </div>
       <div className="dungeon-team-heading">
-        <h3>Susun tim</h3>
+        <h3>Assemble team</h3>
         <Button
           variant="secondary"
           disabled={state.busy}
@@ -79,7 +83,8 @@ export default function DungeonDispatch({
             )
           }
         >
-          Pilih rekomendasi
+          {" "}
+          Use recommended team{" "}
         </Button>
       </div>
       <div className="dungeon-roster">
@@ -110,7 +115,8 @@ export default function DungeonDispatch({
                   <strong>{member.name}</strong>
                   <JobLabel member={member} />
                   <small>
-                    Kesehatan {member.health}% · Stamina {100 - member.fatigue}%
+                    {" "}
+                    Health {member.health}% · Stamina {100 - member.fatigue}%
                   </small>
                   {!eligible ? <MemberStatus member={member} /> : null}
                 </span>
@@ -122,7 +128,8 @@ export default function DungeonDispatch({
           })}
       </div>
       <label className="dungeon-stance-label" htmlFor="dungeon-stance">
-        Sikap ekspedisi
+        {" "}
+        Expedition stance{" "}
       </label>
       <select
         id="dungeon-stance"
@@ -137,25 +144,26 @@ export default function DungeonDispatch({
       </select>
       <p className="dungeon-muted">{descriptions[stance]}</p>
       {preview.length ? (
-        <section className="dungeon-preview" aria-label="Perkiraan ekspedisi">
-          <h3>Perkiraan perjalanan tim</h3>
+        <section className="dungeon-preview" aria-label="Expedition preview">
+          <h3>Estimated team journey</h3>
           {preview.map(({ stage, assessment }) => (
             <article
               key={stage}
               className={assessment.likelySuccess ? "is-possible" : "is-risky"}
             >
               <strong>
-                {stage === "boss" ? "Menghadapi bos" : "Menghadapi penghuni"}
+                {stage === "boss" ? "Facing the boss" : "Facing inhabitants"}
               </strong>
               <p>{assessment.reason}</p>
               <small>
-                Cedera: {riskLabels[assessment.injuryRisk]} · Kematian:{" "}
+                {" "}
+                Injury: {riskLabels[assessment.injuryRisk]} · Death:{" "}
                 {riskLabels[assessment.deathRisk]}
               </small>
             </article>
           ))}
           <details className="c-fold">
-            <summary>Dampak pada anggota</summary>
+            <summary>Member impact</summary>
             {members.map((member) => {
               const losses = preview.map((entry) =>
                 entry.assessment.risks.find(
@@ -164,7 +172,7 @@ export default function DungeonDispatch({
               );
               return (
                 <p key={member.id}>
-                  <strong>{member.name}</strong> · Kesehatan −
+                  <strong>{member.name}</strong> · Health −{" "}
                   {Math.min(
                     member.health,
                     losses.reduce(
@@ -176,35 +184,38 @@ export default function DungeonDispatch({
                   {preview.filter(
                     (entry) =>
                       !entry.assessment.reason.startsWith(
-                        "Tim mundur sebelum bertarung",
+                        "The team withdraws before combat",
                       ),
                   ).length * 6}
                   % · Mood −
                   {preview.filter(
                     (entry) =>
                       !entry.assessment.reason.startsWith(
-                        "Tim mundur sebelum bertarung",
+                        "The team withdraws before combat",
                       ),
-                  ).length * 2}
-                  % selama pertarungan.
+                  ).length * 2}{" "}
+                  % during combat.{" "}
                 </p>
               );
             })}
           </details>
           {preview.some((entry) => entry.assessment.deathRisk !== "none") ? (
             <p className="mission-lethal">
-              Anggota dapat gugur. Kematian bersifat permanen.
+              {" "}
+              Members may die. Death is permanent.{" "}
             </p>
           ) : null}
         </section>
       ) : (
         <p className="dungeon-muted">
-          Pilih anggota untuk melihat perkiraan hasil dan risiko.
+          {" "}
+          Select members to preview the outcome and risks.{" "}
         </p>
       )}
       <div className="g-drawer-actions">
         <Button variant="secondary" onClick={onClose}>
-          Kembali
+          {" "}
+          Back{" "}
         </Button>
         <Button
           disabled={
@@ -219,7 +230,8 @@ export default function DungeonDispatch({
             if (await state.enterDungeon(floor, selected, stance)) onClose();
           }}
         >
-          Berangkat · {cost} G <ArrowRight size={15} />
+          {" "}
+          Depart · {formatMoney(cost)} <ArrowRight size={15} />
         </Button>
       </div>
     </Drawer>

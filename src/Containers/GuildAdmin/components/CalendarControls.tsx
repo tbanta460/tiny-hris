@@ -17,12 +17,13 @@ export default function CalendarControls() {
   );
   return (
     <section className="g-panel calendar-debug">
-      <span className="g-eyebrow">KALENDER PENGUJIAN</span>
-      <h2>Musim & kelulusan akademi</h2>
-      <p>Sekarang: {calendarLabel(state.day)}</p>
+      <span className="g-eyebrow">TEST CALENDAR</span>
+      <h2>Seasons & academy graduation</h2>
+      <p>Current: {calendarLabel(state.day)}</p>
       <div className="calendar-debug-fields">
         <label>
-          Musim
+          {" "}
+          Season{" "}
           <select
             className="g-select"
             value={season}
@@ -36,7 +37,8 @@ export default function CalendarControls() {
           </select>
         </label>
         <label>
-          Hari
+          {" "}
+          Day{" "}
           <select
             className="g-select"
             value={day}
@@ -50,18 +52,21 @@ export default function CalendarControls() {
           </select>
         </label>
       </div>
-      <p>Tujuan: {calendarLabel(nextCalendarDate(state.day, season, day))}</p>
+      <p>
+        Destination: {calendarLabel(nextCalendarDate(state.day, season, day))}
+      </p>
       <Button
         disabled={state.busy}
         onClick={() => state.runCommand(["adminSetCalendar", season, day])}
       >
-        Terapkan kalender
+        {" "}
+        Apply calendar{" "}
       </Button>
       <div className="calendar-debug-presets">
         {[
-          [2, 26, "Awal rekomendasi"],
-          [3, 5, "Hari terakhir"],
-          [3, 6, "Setelah penutupan"],
+          [2, 26, "Recommendations open"],
+          [3, 5, "Last day"],
+          [3, 6, "After closing"],
         ].map(([s, d, label]) => (
           <Button
             key={label}
@@ -79,20 +84,22 @@ export default function CalendarControls() {
       </div>
       <p>
         {period.active
-          ? `${offers.length} calon direkomendasikan · tersisa ${period.remaining} hari.`
-          : "Rekomendasi tersedia dari Hari 26 Musim Gugur hingga Hari 5 Musim Dingin."}
+          ? `${offers.length} recommended candidates · remaining ${period.remaining} days.`
+          : "Recommendations are available from Autumn 26 through Winter 5."}
       </p>
       <Link className="g-text-link" href="/recruitment?source=academy">
-        Tinjau rekomendasi lulusan →
+        {" "}
+        Review graduate recommendations →{" "}
       </Link>
       <details className="c-fold">
-        <summary>Cara kerja perpindahan kalender</summary>
+        <summary>How calendar changes work</summary>
         <p>
-          Kalender maju ke tanggal berikutnya yang dipilih. Tanggal yang sudah
-          lewat memakai tahun berikutnya. Tidak menjalankan biaya atau
-          perkembangan harian. Sisa waktu kegiatan dan event aktif
-          dipertahankan; jadwal musim tujuan disiapkan ulang mulai hari
-          berikutnya.
+          {" "}
+          Move to the next occurrence of the selected date. Past dates use the
+          following year. Daily costs and simulation are not processed.
+          Remaining activity and event durations are preserved;
+          destination-season schedules are regenerated from the following
+          day.{" "}
         </p>
       </details>
     </section>

@@ -99,8 +99,8 @@ export function settleInstitutionRequest(
   return {
     id: `relation-${key}`,
     day,
-    title: `Hubungan dengan ${institution.name} ${change < 0 ? "menurun" : change > 0 ? "meningkat" : "terjaga"}`,
-    body: `${request.title} ${outcome === "success" ? "berhasil diselesaikan" : "belum berhasil diselesaikan"}. Hubungan ${before} → ${institution.relationship} (${change >= 0 ? "+" : ""}${change}).`,
+    title: `Relationship with ${institution.name} ${change < 0 ? "decreased" : change > 0 ? "increased" : "maintained"}`,
+    body: `${request.title} ${outcome === "success" ? "completed successfully" : "not completed successfully"}. Relationship ${before} → ${institution.relationship} (${change >= 0 ? "+" : ""}${change}).`,
     type: "guild",
     unread: true,
     memberIds: expedition.memberIds,
@@ -127,10 +127,10 @@ export function purchaseIronrootStock(
     quantity < 1 ||
     quantity > 10
   )
-    return "Barang atau jumlah pembelian tidak valid.";
+    return "Invalid item or purchase quantity.";
   const unitCost = institutionQuote(institution, template.price).cost;
   const total = unitCost * quantity;
-  if (state.gold < total) return "Dana guild belum mencukupi pembelian stok.";
+  if (state.gold < total) return "Insufficient guild funds to purchase stock.";
   state.gold -= total;
   for (let i = 0; i < quantity; i++) {
     const item = makeEquipment(

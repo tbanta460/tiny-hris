@@ -28,7 +28,7 @@ const member = (job: Adventurer["job"]): Adventurer => ({
 
 test("dummy catalog preserves world/save references and valid threat capacities", () => {
   const ids = new Set(monsters.map((monster) => monster.id));
-  assert.equal(ids.size, 6);
+  assert.equal(ids.size, 22);
   const placeIds = new Set(worldLocations.map((place) => place.id));
   for (const place of worldLocations) {
     for (const id of place.habitat ?? [])
@@ -39,11 +39,7 @@ test("dummy catalog preserves world/save references and valid threat capacities"
   }
   for (const monster of monsters) {
     assert.equal(monster.prototype, true);
-    assert.ok(
-      monster.skills.length &&
-        monster.worldEffects.length &&
-        monster.traits.length,
-    );
+    assert.ok(monster.skills.length && monster.traits.length);
     assert.ok(monster.habitats.every((id) => placeIds.has(id)));
     assert.ok(monster.stats.hp > 0);
     assert.ok(
@@ -69,28 +65,28 @@ test("pack advantage activates only when outnumbering; repeated previews never g
   const wolf = monsterById("thorn-wolf")!;
   const original = structuredClone(wolf);
   const party = [member("Warrior"), member("Archer")];
-  assert.equal(encounterSkillProfile(wolf, 2, party).stats.attack, 38);
-  assert.equal(encounterSkillProfile(wolf, 3, party).stats.attack, 44);
-  assert.equal(encounterSkillProfile(wolf, 3, party).stats.attack, 44);
+  assert.equal(encounterSkillProfile(wolf, 2, party).stats.attack, 12);
+  assert.equal(encounterSkillProfile(wolf, 3, party).stats.attack, 14);
+  assert.equal(encounterSkillProfile(wolf, 3, party).stats.attack, 14);
   assert.deepEqual(wolf, original);
 });
 
 test("spore support and scouting counter their own threats without duplicate-job stacking", () => {
   const moth = monsterById("spore-moth")!;
   const unsupported = encounterSkillProfile(moth, 3, [member("Warrior")]);
-  assert.equal(unsupported.pressure, 2);
+  assert.equal(unsupported.poisonPercent, 2);
   const priest = encounterSkillProfile(moth, 3, [member("Priest")]);
-  assert.equal(priest.pressure, 0);
+  assert.equal(priest.poisonPercent, 0.8);
   assert.ok(priest.notes.some((note) => note.countered));
   assert.equal(
     encounterSkillProfile(moth, 3, [member("Priest"), member("Priest")])
-      .pressure,
-    0,
+      .poisonPercent,
+    0.8,
   );
   const goblin = monsterById("goblin-scout")!;
   assert.equal(
     encounterSkillProfile(goblin, 2, [member("Priest")]).pressure,
-    2,
+    1,
   );
   assert.equal(
     encounterSkillProfile(goblin, 2, [member("Archer")]).pressure,
@@ -104,7 +100,14 @@ test("member combat attributes and threat count change the existing expedition c
     encounter: { monsterId: "spore-moth", count: 1 },
   };
   const weak = member("Warrior");
-  weak.attributes.willpower = 10;
+  weak.attributes = {
+    strength: 1,
+    agility: 1,
+    vitality: 1,
+    intelligence: 1,
+    willpower: 1,
+    perception: 1,
+  };
   const resilient = structuredClone(weak);
   resilient.attributes.willpower = 95;
   assert.ok(

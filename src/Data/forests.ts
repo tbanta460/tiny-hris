@@ -11,32 +11,32 @@ import type { AttackTier } from "@/Types/monsterAttack";
 export const forestZones: ForestZoneDefinition[] = [
   {
     id: "mistwood",
-    name: "Hutan Mistwood",
+    name: "Mistwood Forest",
     locationId: "mistwood",
     regionId: "alderfall",
     position: [14, 39],
     waterAccess: "far",
     description:
-      "Hutan barat di dekat ladang Alderfall. Akses air pemadaman terbatas.",
+      "Western forest near Alderfall’s fields. Firefighting water is difficult to access.",
     residents: [
       {
         monsterId: "thorn-wolf",
         population: 18,
         flightWeight: 1,
-        response: "Cepat meninggalkan sarang dan mencari mangsa di ladang.",
+        response: "Quickly leaves its den and seeks prey in the fields.",
       },
       {
         monsterId: "stone-boar",
         population: 8,
         flightWeight: 0.65,
         response:
-          "Bertahan lebih lama, lalu menerobos keluar dari wilayah terbakar.",
+          "Holds its ground longer before breaking out of the burning area.",
       },
       {
         monsterId: "spore-moth",
         population: 14,
         flightWeight: 0.9,
-        response: "Terbang keluar mencari tutupan hutan yang aman.",
+        response: "Flies away in search of safe forest cover.",
       },
     ],
     targetSite: "west-fields",
@@ -45,25 +45,24 @@ export const forestZones: ForestZoneDefinition[] = [
   },
   {
     id: "west-road-forest",
-    name: "Hutan Jalan Barat",
+    name: "West Road Woods",
     locationId: "west-road",
     regionId: "aurelia",
     position: [35, 28],
     waterAccess: "moderate",
-    description: "Tutupan hutan di sekitar jalur pengiriman pangan ke Aurelia.",
+    description: "Forest cover around Aurelia’s food delivery route.",
     residents: [
       {
         monsterId: "thorn-wolf",
         population: 10,
         flightWeight: 1,
-        response: "Keluar ke jalan ketika sarangnya terancam.",
+        response: "Moves onto the road when its den is threatened.",
       },
       {
         monsterId: "goblin-scout",
         population: 12,
         flightWeight: 0.75,
-        response:
-          "Meninggalkan perkemahan dan memanfaatkan kekacauan untuk merampok.",
+        response: "Abandons camp and exploits the confusion to raid supplies.",
       },
     ],
     targetSite: "west-gate",
@@ -72,25 +71,25 @@ export const forestZones: ForestZoneDefinition[] = [
   },
   {
     id: "riverside-forest",
-    name: "Hutan Tepian",
+    name: "Riverside Woods",
     locationId: "river",
     regionId: "willowmere",
     position: [68, 84],
     waterAccess: "near",
     description:
-      "Hutan lembap di dekat sungai. Air lebih mudah dijangkau, tetapi tutupan yang kering tetap dapat terbakar.",
+      "Damp woodland near the river. Water is easier to reach, but dry vegetation can still burn.",
     residents: [
       {
         monsterId: "marsh-slime",
         population: 12,
         flightWeight: 0.3,
-        response: "Berpindah mengikuti tepian dan sumber air.",
+        response: "Moves along riverbanks and water sources.",
       },
       {
         monsterId: "spore-moth",
         population: 10,
         flightWeight: 0.9,
-        response: "Mencari pepohonan yang belum terbakar di dekat desa.",
+        response: "Seeks unburnt trees near the village.",
       },
     ],
     targetSite: "water-intake",
@@ -99,25 +98,25 @@ export const forestZones: ForestZoneDefinition[] = [
   },
   {
     id: "emberfall-forest",
-    name: "Hutan Emberfall",
+    name: "Emberfall Forest",
     locationId: "emberfall",
     regionId: "aurelia",
     position: [89, 59],
     waterAccess: "far",
     description:
-      "Hutan luas di sekitar tambang. Kawanan yang keluar lebih dahulu mengancam pekerja dan jalur tambang sebelum mendekati Aurelia.",
+      "Extensive forest surrounding the mine. Displaced groups threaten workers and the mine route before approaching Aurelia.",
     residents: [
       {
         monsterId: "stone-boar",
         population: 14,
         flightWeight: 0.65,
-        response: "Menerobos keluar menuju tempat kerja yang terbuka.",
+        response: "Breaks into open work areas.",
       },
       {
         monsterId: "goblin-scout",
         population: 10,
         flightWeight: 0.75,
-        response: "Keluar dari perkemahan dan mengincar pengiriman bijih.",
+        response: "Leaves its camp to raid ore shipments.",
       },
     ],
     targetSite: "east-gate",
@@ -130,20 +129,20 @@ export const forestZone = (id: string) =>
 export const forestTier = (intensity: number): AttackTier =>
   intensity <= 30 ? "low" : intensity <= 65 ? "medium" : "high";
 export const forestTierLabel = {
-  low: "Kecil",
-  medium: "Sedang",
-  high: "Besar",
+  low: "Small",
+  medium: "Moderate",
+  high: "Large",
 };
 export const forestWaterLabel = {
-  near: "Dekat sungai",
-  moderate: "Akses air sedang",
-  far: "Jauh dari sungai",
+  near: "Near the river",
+  moderate: "Moderate water access",
+  far: "Far from the river",
 };
 export const forestStageLabel = {
-  burning: "Api aktif",
-  contained: "Api terkendali",
-  recovering: "Pemulihan hutan",
-  resolved: "Pulih",
+  burning: "Active fire",
+  contained: "Fire contained",
+  recovering: "Forest recovery",
+  resolved: "Recovered",
 };
 export const forestResponse = {
   low: { size: 1, readiness: 38, cost: 25, reward: 180 },

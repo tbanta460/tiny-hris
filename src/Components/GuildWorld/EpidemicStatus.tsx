@@ -17,7 +17,7 @@ export default function EpidemicStatus({ regionId }: { regionId: string }) {
   );
   if (!outbreaks.length && !bodies.length) return null;
   return (
-    <section className="epidemic-notice" aria-label="Kabar kesehatan wilayah">
+    <section className="epidemic-notice" aria-label="Regional health report">
       {outbreaks.map((item) => {
         const count = state.requests.filter(
           (job) =>
@@ -29,36 +29,39 @@ export default function EpidemicStatus({ regionId }: { regionId: string }) {
             <h3>{epidemicLabel(item)}</h3>
             <p>
               {!item.identified
-                ? "Penyebab penyakit sedang ditelusuri."
+                ? "The source of the illness is being investigated."
                 : item.contamination > 0
-                  ? "Sumber air masih tercemar."
-                  : "Sumber air kembali aman."}{" "}
+                  ? "The water source is still contaminated."
+                  : "The water source is safe again."}{" "}
               {item.illness > 0
                 ? item.careUntil >= state.day
-                  ? "Perawatan warga sedang berlangsung."
-                  : "Warga membutuhkan bantuan perawatan."
+                  ? "Residents are receiving treatment."
+                  : "Residents need medical assistance."
                 : ""}
             </p>
             {item.waterUntil >= state.day ? (
-              <p>Air bersih tersedia hingga hari {item.waterUntil}.</p>
+              <p>Clean water is available until day {item.waterUntil}.</p>
             ) : null}
             <Link href={`/requests?event=${item.id}`}>
-              Lihat permintaan terkait ({count}) →
+              {" "}
+              View related requests ({count}) →
             </Link>
           </div>
         );
       })}
       {!outbreaks.length && bodies.length ? (
         <div>
-          <h3>Bangkai perlu ditangani</h3>
+          <h3>Remains need cleanup</h3>
           <p>
-            Petugas memperingatkan risiko pencemaran air. Permintaan pembersihan
-            sudah tersedia.
+            {" "}
+            Officials warn of water contamination. A cleanup request is
+            available.{" "}
           </p>
           <Link
             href={`/requests?request=${encodeURIComponent(state.requests.find((job) => job.remainsId === bodies[0].id && ["open", "active"].includes(job.status))?.id ?? "")}`}
           >
-            Buka permintaan pembersihan →
+            {" "}
+            Open cleanup requests →{" "}
           </Link>
         </div>
       ) : null}

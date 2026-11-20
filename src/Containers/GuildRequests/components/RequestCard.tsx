@@ -7,8 +7,8 @@ import {
   Clock3,
   UsersRound,
 } from "lucide-react";
-import { Badge, Button, Gold } from "@/Components/GuildUI";
-import { formatGold, KIND_LABELS } from "@/Data/guildPrototype";
+import { Badge, Button, Money } from "@/Components/GuildUI";
+import { formatMoney, KIND_LABELS } from "@/Data/guildPrototype";
 import type { GuildRequest } from "@/Types/guild";
 import { requiredLeaderRank } from "@/Data/memberProgression";
 import { priorityLabel, requestPriority } from "@/Data/community";
@@ -21,9 +21,7 @@ export default function RequestCard({
   request: GuildRequest;
   onSelect: (id: string) => void;
 }) {
-  const priority = useGuildData((state) =>
-    requestPriority(request, state),
-  );
+  const priority = useGuildData((state) => requestPriority(request, state));
   const Icon =
     request.kind === "hunt"
       ? Pickaxe
@@ -50,14 +48,14 @@ export default function RequestCard({
           }
         >
           {request.status === "active"
-            ? "Dalam penugasan"
+            ? "On assignment"
             : request.status === "completed"
-              ? "Selesai"
+              ? "Completed"
               : request.status === "expired"
-                ? "Ditutup"
+                ? "Closed"
                 : requiredLeaderRank(request)
                   ? `Rank ${request.rank}`
-                  : "Bantuan wilayah"}
+                  : "Regional assistance"}
         </Badge>
       </div>
       <div className="g-request-card-main">
@@ -82,22 +80,23 @@ export default function RequestCard({
         </div>
         <div className="g-request-card-meta">
           <span>
-            <Clock3 size={12} />
-            Estimasi {request.duration} hari
+            <Clock3 size={12} /> Estimate {request.duration}{" "}
+            {request.duration === 1 ? "day" : "days"}{" "}
           </span>
           <span>
             <UsersRound size={12} />
-            {request.partySize}–4 anggota
+            {request.partySize}–4 members{" "}
           </span>
           {request.deadline ? (
-            <span>Batas terima: hari {request.deadline}</span>
+            <span>Accept by day {request.deadline}</span>
           ) : null}
         </div>
       </div>
       <div className="g-request-card-foot">
-        <Gold amount={formatGold(request.reward)} />
+        <Money amount={formatMoney(request.reward)} />
         <Button variant="secondary" onClick={() => onSelect(request.id)}>
-          Baca permintaan<span aria-hidden="true">↗</span>
+          {" "}
+          Read request<span aria-hidden="true">↗</span>
         </Button>
       </div>
     </article>

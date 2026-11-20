@@ -25,20 +25,19 @@ export function GuildEventOverview({
   return (
     <section
       className="g-panel a-overview"
-      aria-label="Perkembangan guild dan serangan"
+      aria-label="Guild growth and attacks"
     >
       <div>
-        <span className="g-eyebrow">PERKEMBANGAN GUILD</span>
+        <span className="g-eyebrow">GUILD DEVELOPMENT</span>
         <h2>Level {level}</h2>
         <p>
           {system.guildXp - xpForLevel(level)} /{" "}
-          {xpForLevel(level + 1) - xpForLevel(level)} EXP menuju level
-          berikutnya
+          {xpForLevel(level + 1) - xpForLevel(level)} EXP to next level{" "}
         </p>
       </div>
       <div>
-        <strong>{active.length} serangan aktif</strong>
-        <p>Serangan ganas · kerusakan fisik dan persediaan</p>
+        <strong>{active.length} active attacks</strong>
+        <p>Feral assault · structural damage and supplies</p>
         <div className="a-inline-actions">
           {active.map((attack) =>
             onLocation ? (
@@ -87,9 +86,9 @@ export default function SettlementAttackStatus({
       <table>
         <thead>
           <tr>
-            <th>Tempat</th>
-            <th>Kondisi</th>
-            <th>Kerusakan</th>
+            <th>Site</th>
+            <th>Condition</th>
+            <th>Damage</th>
           </tr>
         </thead>
         <tbody>
@@ -101,10 +100,10 @@ export default function SettlementAttackStatus({
                 <td>{site.name}</td>
                 <td>
                   {condition?.occupiedBy
-                    ? "Dikuasai monster"
+                    ? "Occupied by monsters"
                     : damage
-                      ? `Pulih ±${Math.ceil(damage / 50)} hari`
-                      : "Dapat digunakan"}
+                      ? `Recovery ~${Math.ceil(damage / 50)} days`
+                      : "Available"}
                 </td>
                 <td>
                   {damage}% · {damageLabel(damage)}
@@ -119,43 +118,48 @@ export default function SettlementAttackStatus({
   return (
     <section
       className="a-settlement"
-      aria-label={`Serangan dan persediaan ${place.name}`}
+      aria-label={`Attacks and supplies ${place.name}`}
     >
       <div className="a-supply-line">
         <span>
-          Cadangan{" "}
+          {" "}
+          Reserves{" "}
           <strong>
-            {days.toLocaleString("id-ID", { maximumFractionDigits: 1 })} hari
+            {days.toLocaleString("en-US", { maximumFractionDigits: 1 })}{" "}
+            days{" "}
           </strong>
         </span>
         <span>
-          Pasokan <strong>{Math.round(capacity * 100)}%</strong>
+          {" "}
+          Supplies <strong>{Math.round(capacity * 100)}%</strong>
         </span>
         {supply.shortageDays > 0 ? (
           <span className="is-shortage">
-            Kekurangan pangan {supply.shortageDays} hari
+            {" "}
+            Food shortage {supply.shortageDays} days{" "}
           </span>
         ) : null}
       </div>
       {capacity > 0 && capacity < 1 ? (
         <p className="a-recovery-note">
-          Dengan pasokan saat ini, cadangan bertahan sekitar{" "}
-          {(days / (1 - capacity)).toLocaleString("id-ID", {
+          {" "}
+          At the current supply rate, reserves will last approximately{" "}
+          {(days / (1 - capacity)).toLocaleString("en-US", {
             maximumFractionDigits: 1,
           })}{" "}
-          hari.
+          days.{" "}
         </p>
       ) : null}
       {affected.length ? (
         <>
-          <h3>Tempat terdampak</h3>
+          <h3>Affected sites</h3>
           {siteRows(affected)}
         </>
       ) : (
-        <p>Seluruh tempat dapat digunakan.</p>
+        <p>All sites are available.</p>
       )}
       <details className="a-sites-fold">
-        <summary>Semua tempat ({place.sites.length})</summary>
+        <summary>All sites ({place.sites.length})</summary>
         {siteRows(place.sites)}
       </details>
     </section>

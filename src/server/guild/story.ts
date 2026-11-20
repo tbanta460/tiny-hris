@@ -11,8 +11,8 @@ export function advanceStory(
     .map((request) => ({
       id: `${request.id}-ending`,
       day,
-      title: `Laporan dari ${request.location}`,
-      body: "Tim kembali membawa catatan penyelidikan kerajaan. Temuan telah disimpan dalam kronik.",
+      title: `Report from ${request.location}`,
+      body: "The team returned with royal investigation records. Its findings are preserved in the chronicle.",
       chapterId: request.id,
       type: "world",
       unread: true,

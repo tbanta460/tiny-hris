@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { monsters } from "@/Data/monsters";
+import { monsters, monsterTierLabels } from "@/Data/monsters";
 import { Button } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
@@ -22,28 +22,31 @@ export default function AttackControls() {
   const system = state.eventSystem!;
   return (
     <section className="g-panel a-controls">
-      <span className="g-eyebrow">KONTROL PENGUJIAN</span>
-      <h2>Picu serangan monster</h2>
+      <span className="g-eyebrow">TEST CONTROLS</span>
+      <h2>Trigger monster attack</h2>
       <p>
-        Lewati syarat jadwal, jeda, dan level guild. Tempat yang sudah dikuasai
-        tidak dapat ditimpa oleh kawanan lain.
+        {" "}
+        Bypass schedule, cooldown, and guild level requirements. An occupied
+        site cannot be overwritten by another group.{" "}
       </p>
       <div className="a-form">
         <label>
-          Monster sasaran
+          {" "}
+          Target monster{" "}
           <select
             value={monster}
             onChange={(event) => setMonster(event.target.value)}
           >
             {monsters.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name}
+                {item.name} · Tier {item.tier} {monsterTierLabels[item.tier]}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Wilayah
+          {" "}
+          Region{" "}
           <select
             value={region}
             onChange={(event) => {
@@ -60,7 +63,8 @@ export default function AttackControls() {
           </select>
         </label>
         <label>
-          Tempat sasaran
+          {" "}
+          Target site{" "}
           <select
             value={site}
             onChange={(event) => setSite(event.target.value)}
@@ -73,7 +77,8 @@ export default function AttackControls() {
           </select>
         </label>
         <label>
-          Tingkat awal
+          {" "}
+          Initial severity{" "}
           <select
             value={tier}
             onChange={(event) => setTier(event.target.value as AttackTier)}
@@ -93,14 +98,16 @@ export default function AttackControls() {
             state.runCommand(["adminAttack", region, site, tier, monster])
           }
         >
-          Picu serangan sekarang
+          {" "}
+          Trigger attack now{" "}
         </Button>
         <Button
           variant="secondary"
           disabled={state.busy}
           onClick={state.nextDay}
         >
-          Lanjut 1 hari
+          {" "}
+          Advance 1 day{" "}
         </Button>
       </div>
       <hr />
@@ -112,16 +119,18 @@ export default function AttackControls() {
           onChange={(event) =>
             state.runCommand(["adminSetSchedule", event.target.checked])
           }
-        />
-        Jalankan event pada tanggal jadwalnya
+        />{" "}
+        Run events on their scheduled dates{" "}
       </label>
       <p className="a-small">
-        Nonaktifkan pemicu jadwal untuk menguji serangan manual secara terpisah.
-        Serangan aktif dan pemulihan tetap bergerak saat Next Day.
+        {" "}
+        Disable scheduled triggers to test manual attacks separately. Active
+        attacks and recovery still progress on Next Day.{" "}
       </p>
       <div className="a-form">
         <label>
-          Level guild pengujian
+          {" "}
+          Test guild level{" "}
           <input
             type="number"
             min={1}
@@ -137,12 +146,14 @@ export default function AttackControls() {
           }
           onClick={() => state.runCommand(["adminSetGuildLevel", level])}
         >
-          Terapkan level
+          {" "}
+          Apply level{" "}
         </Button>
       </div>
       <p>
-        Level saat ini {guildLevel(system.guildXp)}. Jadwal yang sudah dibuat
-        tetap; level baru dipakai saat menyusun musim berikutnya.
+        {" "}
+        Current level {guildLevel(system.guildXp)}. Existing schedules are
+        retained; the new level applies when the next season is generated.{" "}
       </p>
     </section>
   );

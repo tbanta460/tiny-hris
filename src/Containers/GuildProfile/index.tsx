@@ -8,7 +8,7 @@ import {
   Feather,
 } from "lucide-react";
 import { Badge, Button, GuildEmblem, Panel } from "@/Components/GuildUI";
-import { dailyUpkeep, formatGold } from "@/Data/guildPrototype";
+import { dailyUpkeep, formatMoney } from "@/Data/guildPrototype";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import GuildFacilities from "./components/GuildFacilities";
 
@@ -22,40 +22,37 @@ export default function GuildProfileContainer() {
         <div>
           <span className="g-eyebrow">ADVENTURERS’ GUILD · VALENWOOD</span>
           <h1>{state.guildName}</h1>
-          <p>
-            Sebuah rumah bagi petualang, dan harapan bagi mereka yang
-            membutuhkan bantuan.
-          </p>
+          <p> A home for adventurers, and hope for those in need. </p>
         </div>
-        <Badge tone="green">Peringkat Perak · II</Badge>
+        <Badge tone="green">Silver Rank · II</Badge>
       </section>
       <div className="g-stat-grid">
         {[
           {
-            label: "Dana guild",
-            value: formatGold(state.gold),
-            unit: "G",
+            label: "Guild funds",
+            value: formatMoney(state.gold),
+            unit: "",
             icon: Coins,
           },
           {
-            label: "Anggota terdaftar",
+            label: "Registered members",
             value: state.members.filter((entry) => entry.status !== "dead")
               .length,
             unit: `/ ${state.capacity}`,
             icon: UsersRound,
           },
           {
-            label: "Kepercayaan masyarakat",
+            label: "Public trust",
             value: state.publicTrust,
             unit: "/ 100",
             icon: ShieldCheck,
           },
           {
-            label: "Mitra lembaga",
+            label: "Partner institutions",
             value: state.institutions.filter(
               (institution) => institution.partnership,
             ).length,
-            unit: "kerja sama",
+            unit: "partnerships",
             icon: Handshake,
           },
         ].map(({ label, value, unit, icon: Icon }) => (
@@ -74,14 +71,14 @@ export default function GuildProfileContainer() {
       <div className="g-dashboard-grid">
         <div className="g-stack">
           <GuildFacilities />
-          <Panel title="Nama yang akan mereka ingat" eyebrow="IDENTITAS GUILD">
+          <Panel title="A name they will remember" eyebrow="GUILD IDENTITY">
             <div className="g-inline-input">
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={30}
                 placeholder={state.guildName}
-                aria-label="Nama guild baru"
+                aria-label="New guild name"
               />
               <Button
                 disabled={!name.trim() || state.busy}
@@ -89,41 +86,39 @@ export default function GuildProfileContainer() {
                   if (await state.rename(name)) setName("");
                 }}
               >
-                <Feather size={14} />
-                Simpan nama
+                <Feather size={14} /> Save name{" "}
               </Button>
             </div>
           </Panel>
         </div>
         <div className="g-stack">
-          <Panel title="Kebutuhan harian">
+          <Panel title="Daily upkeep">
             <div className="g-bio">
-              <p>
-                Setiap anggota membutuhkan makanan, tempat tinggal, dan dukungan
-                dasar.
-              </p>
+              <p> Each member needs food, accommodation, and basic support. </p>
               <div className="g-summary-row">
                 <span>
                   {
                     state.members.filter((entry) => entry.status !== "dead")
                       .length
                   }{" "}
-                  anggota × 18 G
+                  members × 18 silver{" "}
                 </span>
-                <strong>{dailyUpkeep(state)} G / hari</strong>
+                <strong>{formatMoney(dailyUpkeep(state))} / day</strong>
               </div>
               <p style={{ marginTop: 15 }}>
-                Biaya diproses ketika Anda melanjutkan hari. Pendidikan,
-                perawatan, dan persiapan ekspedisi dihitung terpisah.
+                {" "}
+                Costs are processed when the day advances. Education, treatment,
+                and expedition preparation are charged separately.{" "}
               </p>
             </div>
           </Panel>
           <div className="g-world-card">
-            <span className="g-eyebrow">NILAI YANG DIJAGA</span>
-            <h3>Pulang bersama.</h3>
+            <span className="g-eyebrow">OUR PROMISE</span>
+            <h3>Return together.</h3>
             <p>
-              Guild yang baik membangun kemampuan anggotanya sekaligus menjaga
-              mereka tetap sehat, percaya, dan memiliki masa depan.
+              {" "}
+              A good guild develops its members while keeping them healthy,
+              supported, and hopeful about their future.{" "}
             </p>
           </div>
         </div>

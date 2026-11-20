@@ -24,6 +24,9 @@ export type Attribute =
   | "willpower"
   | "perception";
 export interface Adventurer {
+  /** Version 2 uses the small-attribute, 100-HP starting scale. */
+  statScale?: 2;
+  startingQuality?: "ordinary" | "promising" | "excellent";
   id: string;
   name: string;
   age: number;
@@ -137,7 +140,7 @@ export interface GuildEquipment {
   id: string;
   name: string;
   type: string;
-  rarity: "Umum" | "Unggul" | "Langka";
+  rarity: "Common" | "Superior" | "Rare";
   condition: number;
   /** Legacy descriptive text. Display and calculations use combat effects. */
   bonus?: string;
@@ -178,7 +181,7 @@ export type GuildNotice = { text: string; tone: "success" | "error" };
 export interface Applicant {
   id: string;
   member: Adventurer;
-  source: "Pendaftaran umum" | "Rekomendasi akademi";
+  source: "Open applications" | "Academy recommendation";
   fee: number;
   motivation: string;
   recommendation?: {
@@ -217,6 +220,9 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  /** Immutable roll seed; resets regenerate the original starting roster. */
+  starterSeed?: number;
+  starterPackage?: "ordinary" | "promising" | "excellent";
   forests?: ForestSystem;
   dungeon?: DungeonState;
   academyGraduation?: AcademyGraduation;
@@ -301,6 +307,8 @@ export type WorldIncident = {
   resolvedDay?: number;
 };
 export interface MonsterRemains {
+  /** Physical outcome at death, preserved across later catalog changes. */
+  remainsType?: "corpse" | "crystal";
   id: string;
   monsterId: string;
   count: number;

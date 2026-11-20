@@ -147,8 +147,8 @@ test("archer outranges mage; only reachable attackers contribute, unless an expl
       {
         id: "net",
         name: "Jaring penarik",
-        type: "Alat",
-        rarity: "Umum",
+        type: "Tool",
+        rarity: "Common",
         condition: 100,
         bonus: "Menurunkan target",
         holderId: "guard",
@@ -200,8 +200,8 @@ test("healing is a stat-driven capability and gear effects do not stack through 
     {
       id: "custom",
       name: "Busur uji",
-      type: "Senjata",
-      rarity: "Umum",
+      type: "Weapon",
+      rarity: "Common",
       condition: 50,
       bonus: "Attack +20",
       holderId: archer.id,
@@ -414,7 +414,7 @@ test("stance, server plan and casualty records survive save/reload; old expediti
     fallen.death = {
       day: 2,
       requestId: hunt.id,
-      cause: "Gugur dalam penugasan",
+      cause: "Fell during an assignment",
     };
     const memorial = normalizeWorld(createGuildStart());
     memorial.members.push(fallen);

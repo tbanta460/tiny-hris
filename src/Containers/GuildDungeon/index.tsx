@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/Data/currency";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -43,30 +44,31 @@ export default function GuildDungeonContainer() {
   const cleared = Object.keys(state.dungeon?.clearedFloors ?? {}).length;
   return (
     <div className="dungeon-page">
-      <Link href="/dashboard#peta-wilayah" className="guild-back-link">
-        <ArrowLeft size={14} /> Peta Wilayah
+      <Link href="/dashboard#region-map" className="guild-back-link">
+        <ArrowLeft size={14} /> World Map{" "}
       </Link>
       <header className="dungeon-heading">
         <div>
           <span className="dungeon-eyebrow">DUNGEON · VALENWOOD</span>
-          <h1>Celah Silverdeep</h1>
+          <h1>Silverdeep Rift</h1>
           <p>
-            Sepuluh lantai. Sepuluh penjaga. Susun tim untuk menembus
-            kedalamannya.
+            {" "}
+            Ten floors. Ten guardians. Assemble a team to explore the
+            depths.{" "}
           </p>
         </div>
         <span className="dungeon-progress">
           <Gem size={17} />
           <strong>
             {cleared}
-            <small>/10 lantai ditaklukkan</small>
+            <small>/10 floors cleared</small>
           </strong>
         </span>
       </header>
       {!known ? (
         <section className="g-panel">
-          <h2>Jalur belum terbuka</h2>
-          <p>Temukan Silverdeep sebelum mengirim ekspedisi.</p>
+          <h2>Route locked</h2>
+          <p>Discover Silverdeep before sending an expedition.</p>
         </section>
       ) : (
         <>
@@ -74,7 +76,7 @@ export default function GuildDungeonContainer() {
             <RunStatus run={active} members={state.members} day={state.day} />
           ) : null}
           <div className="dungeon-layout">
-            <nav className="dungeon-floors" aria-label="Lantai Silverdeep">
+            <nav className="dungeon-floors" aria-label="Silverdeep floor">
               {dungeonFloors.map((entry) => {
                 const locked = entry.number > highest;
                 const defeated =
@@ -101,13 +103,13 @@ export default function GuildDungeonContainer() {
                       )}
                     </span>
                     <span>
-                      <strong>Lantai {entry.number}</strong>
+                      <strong>Floor {entry.number}</strong>
                       <small>
                         {locked
-                          ? `Kalahkan bos lantai ${entry.number - 1}`
+                          ? `Defeat the boss on floor ${entry.number - 1}`
                           : defeated
-                            ? "Ditaklukkan · Bisa diulang"
-                            : "Terbuka · Belum ditaklukkan"}
+                            ? "Cleared · Replay available"
+                            : "Unlocked · Not cleared"}
                       </small>
                     </span>
                     {!locked ? <ArrowRight size={13} /> : null}
@@ -121,7 +123,7 @@ export default function GuildDungeonContainer() {
             >
               <header>
                 <div>
-                  <span className="dungeon-eyebrow">LANTAI {selected}</span>
+                  <span className="dungeon-eyebrow">FLOOR {selected}</span>
                   <h2 id="dungeon-floor-title">{floor.name}</h2>
                 </div>
                 <Badge
@@ -132,8 +134,8 @@ export default function GuildDungeonContainer() {
                   }
                 >
                   {state.dungeon?.clearedFloors[String(selected)] !== undefined
-                    ? "Ditaklukkan"
-                    : "Belum ditaklukkan"}
+                    ? "Cleared"
+                    : "Not cleared"}
                 </Badge>
               </header>
               <div className="dungeon-encounters">
@@ -145,11 +147,12 @@ export default function GuildDungeonContainer() {
               </div>
               <section className="dungeon-rewards">
                 <h3>
-                  <Gem size={16} /> Hasil penjelajahan
+                  <Gem size={16} /> Exploration results{" "}
                 </h3>
                 <p>
-                  Bos menjatuhkan 1 perlengkapan untuk tim. Penghuni lantai
-                  berpeluang 35% menjatuhkan 1 perlengkapan tambahan.
+                  {" "}
+                  The boss drops 1 equipment item for the team. Floor
+                  inhabitants have a 35% chance to drop 1 additional item.{" "}
                 </p>
                 <div className="dungeon-drop-chances">
                   {Object.entries(chances).map(([rarity, chance]) => (
@@ -161,41 +164,45 @@ export default function GuildDungeonContainer() {
                   ))}
                 </div>
                 <details className="c-fold">
-                  <summary>Drop penghuni & pembagian hasil</summary>
+                  <summary>Inhabitant drops & reward allocation</summary>
                   <p>
-                    Kualitas perlengkapan jika jatuh:{" "}
+                    {" "}
+                    Equipment quality, conditional on a drop:{" "}
                     {Object.entries(ordinaryChances)
                       .map(([rarity, chance]) => `${rarity} ${chance}%`)
                       .join(" · ")}
                     .
                   </p>
                   <p>
-                    Hasil yang diperoleh tetap dibawa pulang saat mundur, selama
-                    ada anggota yang selamat. Setelah kembali, bagikan
-                    perlengkapan kepada anggota ekspedisi melalui menu
-                    Perlengkapan.
+                    {" "}
+                    Collected rewards survive retreat if anyone returns alive.
+                    Allocate equipment to expedition members through Equipment
+                    after their return.{" "}
                   </p>
                   <p>
-                    Anggota mendapat pengalaman dari pertarungan yang
-                    dimenangkan. Koin dibagi 70% untuk guild dan 30% untuk
-                    anggota yang kembali.
+                    {" "}
+                    Members gain experience from won encounters. Coins are split
+                    70% to the guild and 30% to returning members.{" "}
                   </p>
                 </details>
                 {selected === 10 ? (
                   <p className="dungeon-special">
-                    Penaklukan pertama: Liontin Jantung Silverdeep · Langka.
+                    {" "}
+                    First clear: Heart of Silverdeep Pendant · Rare.{" "}
                   </p>
                 ) : null}
               </section>
               <footer className="dungeon-floor-actions">
                 <div>
                   <strong>
-                    Estimasi {journey ? journey.roundTripDays + 2 : "—"} hari
+                    {" "}
+                    Estimate {journey ? journey.roundTripDays + 2 : "—"}{" "}
+                    days{" "}
                   </strong>
                   <small>
                     {selected < 10
-                      ? `Kalahkan bos untuk membuka lantai ${selected + 1}.`
-                      : "Taklukkan penjaga terakhir Silverdeep."}
+                      ? `Defeat the boss to unlock floor ${selected + 1}.`
+                      : "Defeat Silverdeep’s final guardian."}
                   </small>
                 </div>
                 <Button
@@ -208,20 +215,22 @@ export default function GuildDungeonContainer() {
                   }
                   onClick={() => setPreparing(true)}
                 >
-                  <Swords size={15} /> Siapkan tim · {dungeonCost(selected)} G
+                  <Swords size={15} /> Prepare team ·{" "}
+                  {formatMoney(dungeonCost(selected))}
                 </Button>
               </footer>
             </section>
           </div>
           {active ? (
             <p className="dungeon-muted">
-              Satu tim dapat menjelajahi Silverdeep pada satu waktu. Tunggu tim
-              kembali untuk ekspedisi berikutnya.
+              {" "}
+              Only one team may explore Silverdeep at a time. Wait for its
+              return before sending another expedition.{" "}
             </p>
           ) : null}
           {history.length ? (
             <details className="dungeon-history">
-              <summary>Ekspedisi sebelumnya</summary>
+              <summary>Previous expeditions</summary>
               <div>
                 {history.map((run) => (
                   <RunStatus

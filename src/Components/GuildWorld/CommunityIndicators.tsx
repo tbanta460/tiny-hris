@@ -36,7 +36,7 @@ export default function CommunityIndicators({
                 {needLabels[key]}
               </dt>
               <dd>
-                {value.toLocaleString("id-ID", { maximumFractionDigits: 1 })}
+                {value.toLocaleString("en-US", { maximumFractionDigits: 1 })}
                 <small>/100</small>
               </dd>
               <div className="community-summary-track" aria-hidden="true">

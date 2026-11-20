@@ -270,18 +270,22 @@ export default function GuildWorldMap({
           opacity=".8"
         >
           <text x="333" y="88" transform="rotate(-5 333 88)">
-            Punggung Aurel
+            {" "}
+            Aurel Ridge{" "}
           </text>
           <text x="58" y="245" transform="rotate(-11 58 245)">
-            Hutan Mistwood
+            {" "}
+            Mistwood Forest{" "}
           </text>
           <text fill="#425b4b" letterSpacing="1" dy="-10">
             <textPath href="#c-river-channel" startOffset="27%">
-              Sungai Barat
+              {" "}
+              West River{" "}
             </textPath>
           </text>
           <text x="212" y="216" fontSize="8" letterSpacing=".5">
-            Saluran irigasi
+            {" "}
+            Irrigation channel{" "}
           </text>
         </g>
       </svg>
@@ -309,8 +313,8 @@ export default function GuildWorldMap({
             }}
             aria-label={
               known
-                ? "Buka profil " + place.name + (burning ? " · Kebakaran" : "")
-                : "Wilayah belum dikenal"
+                ? "Open profile " + place.name + (burning ? " · Fire" : "")
+                : "Undiscovered region"
             }
             disabled={!known}
             aria-pressed={selected === place.id}
@@ -319,7 +323,7 @@ export default function GuildWorldMap({
             <span>
               <Icon size={16} aria-hidden="true" />
             </span>
-            <strong>{known ? place.name : "Belum dikenal"}</strong>
+            <strong>{known ? place.name : "Undiscovered"}</strong>
           </button>
         );
       })}
@@ -343,7 +347,7 @@ export default function GuildWorldMap({
                 left: `${zone.position[0]}%`,
                 top: `${zone.position[1]}%`,
               }}
-              aria-label={`Buka habitat ${zone.name}${burning ? " · Kebakaran" : ""}`}
+              aria-label={`Open habitat ${zone.name}${burning ? " · Fire" : ""}`}
               onClick={() => onSelect(zone.locationId)}
             >
               <span>
@@ -353,15 +357,13 @@ export default function GuildWorldMap({
             </button>
           );
         })}
-      <span className="c-map-caption">PETA GUILD · LEMBAH VALENWOOD</span>
-      <span className="c-map-legend" aria-label="Legenda peta">
+      <span className="c-map-caption">GUILD MAP · VALENWOOD VALLEY</span>
+      <span className="c-map-legend" aria-label="Map legend">
         <span>
-          <i className="c-legend-river" />
-          Sungai
+          <i className="c-legend-river" /> River{" "}
         </span>
         <span>
-          <i className="c-legend-road" />
-          Jalan
+          <i className="c-legend-road" /> Road{" "}
         </span>
       </span>
     </div>

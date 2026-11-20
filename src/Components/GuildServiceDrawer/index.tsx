@@ -43,7 +43,7 @@ export default function GuildServiceDrawer({
   return (
     <Drawer
       title={institution.name}
-      eyebrow={academy ? "PENDIDIKAN ANGGOTA" : "LAYANAN LEMBAGA"}
+      eyebrow={academy ? "MEMBER EDUCATION" : "INSTITUTION SERVICES"}
       onClose={close}
     >
       <div className={`member-service-heading g-accent-${institution.accent}`}>
@@ -51,29 +51,31 @@ export default function GuildServiceDrawer({
         <p>{institution.subtitle}</p>
       </div>
       <p className="g-section-note relation-quote-note">
-        Hubungan {institution.relationship}/100 · {quote.tier.label}
+        {" "}
+        Relationship {institution.relationship}/100 · {quote.tier.label}
       </p>
       {institution.type === "forge" ? (
         <ForgeServices institution={institution} />
       ) : (
         <>
           <p className="g-section-note">
-            {Math.max(0, institution.capacity - used)} dari{" "}
-            {institution.capacity} tempat tersedia.
+            {Math.max(0, institution.capacity - used)} of {institution.capacity}{" "}
+            places available.{" "}
           </p>
           <label className="member-shop-label">
-            Anggota
+            {" "}
+            Member{" "}
             <select
               className="g-select"
               value={selected}
               onChange={(event) => setSelected(event.target.value)}
-              aria-label="Pilih anggota untuk layanan"
+              aria-label="Choose a member for this service"
             >
-              <option value="">Pilih anggota…</option>
+              <option value="">Choose a member…</option>
               {eligible.map((member) => (
                 <option value={member.id} key={member.id}>
                   {member.name} · {member.job}
-                  {member.injury ? " · Cedera" : ""}
+                  {member.injury ? " · Injury" : ""}
                 </option>
               ))}
             </select>
@@ -89,31 +91,34 @@ export default function GuildServiceDrawer({
               />
             ) : (
               <p className="g-section-note">
-                Pilih anggota untuk menyusun program latihan.
+                {" "}
+                Choose a member to prepare a training program.{" "}
               </p>
             )
           ) : (
             <>
               <p className="g-body-copy">
-                Perawatan memulihkan kesehatan, stamina, dan mood serta
-                menangani cedera.
+                {" "}
+                Treatment restores health, stamina, and mood, and treats
+                injuries.{" "}
               </p>
               <div className="g-invoice">
-                <span>Durasi</span>
+                <span>Duration</span>
                 <strong>
                   {quote.baseDays !== quote.days ? (
                     <>
-                      <del>{quote.baseDays} hari</del> →{" "}
+                      <del>{quote.baseDays} days</del> →{" "}
                     </>
                   ) : null}
-                  {quote.days} hari
+                  {quote.days} days{" "}
                 </strong>
-                <span>Biaya dari kas guild</span>
+                <span>Paid from guild funds</span>
                 <ServicePrice base={quote.baseCost} amount={quote.cost} />
               </div>
               <div className="g-drawer-actions">
                 <Button variant="secondary" onClick={close}>
-                  Tutup
+                  {" "}
+                  Close{" "}
                 </Button>
                 <Button
                   disabled={
@@ -126,7 +131,8 @@ export default function GuildServiceDrawer({
                     if (await state.schedule(selected, institution.id)) close();
                   }}
                 >
-                  Jadwalkan perawatan
+                  {" "}
+                  Schedule treatment{" "}
                 </Button>
               </div>
             </>

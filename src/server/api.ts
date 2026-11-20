@@ -1,3 +1,4 @@
+import { englishPayload } from "./localization/english";
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase, type Database } from "./db";
 import {
@@ -18,6 +19,10 @@ import type { GuildResource } from "@/Types/api";
 
 import { readMonsters } from "./catalogApi";
 
+function json(value: unknown, init?: ResponseInit) {
+  return NextResponse.json(englishPayload(value), init);
+}
+
 const headers = { "Cache-Control": "private, no-store" };
 const allResources: GuildResource[] = [
   "summary",
@@ -33,16 +38,16 @@ const allResources: GuildResource[] = [
 ];
 async function body(request: NextRequest) {
   if (!request.headers.get("content-type")?.startsWith("application/json"))
-    throw new AuthError(415, "Format permintaan harus JSON.");
+    throw new AuthError(415, "Request content must be JSON.");
   if (Number(request.headers.get("content-length") ?? 0) > 16384)
-    throw new AuthError(413, "Permintaan terlalu besar.");
+    throw new AuthError(413, "Request too large.");
   const text = await request.text();
   if (Buffer.byteLength(text) > 16384)
-    throw new AuthError(413, "Permintaan terlalu besar.");
+    throw new AuthError(413, "Request too large.");
   try {
     return JSON.parse(text) as unknown;
   } catch {
-    throw new AuthError(400, "JSON tidak valid.");
+    throw new AuthError(400, "Invalid JSON.");
   }
 }
 function sameOrigin(request: NextRequest) {
@@ -54,7 +59,7 @@ function sameOrigin(request: NextRequest) {
     request.headers.get("sec-fetch-site") === "cross-site" ||
     (origin && origin !== expected)
   )
-    throw new AuthError(403, "Asal permintaan tidak cocok.");
+    throw new AuthError(403, "Request origin does not match.");
 }
 export async function handleGuildApi(
   request: NextRequest,
@@ -68,8 +73,8 @@ export async function handleGuildApi(
     const token = request.cookies.get(sessionCookie)?.value;
     if (route === "auth/me" && request.method === "GET") {
       const account = await findAccount(db, token);
-      if (!account) throw new AuthError(401, "Silakan login terlebih dahulu.");
-      return NextResponse.json({ account }, { headers });
+      if (!account) throw new AuthError(401, "Please sign in first.");
+      return json({ account }, { headers });
     }
     if (
       ["auth/login", "auth/register"].includes(route) &&
@@ -81,7 +86,7 @@ export async function handleGuildApi(
         await body(request),
         request.cookies.get("silverbranch-session")?.value,
       );
-      const response = NextResponse.json(
+      const response = json(
         { account: result.account },
         { headers, status: route.endsWith("register") ? 201 : 200 },
       );
@@ -102,7 +107,7 @@ export async function handleGuildApi(
         await db.query("DELETE FROM account_sessions WHERE token_hash=$1", [
           hashToken(token),
         ]);
-      const response = NextResponse.json({ ok: true }, { headers });
+      const response = json({ ok: true }, { headers });
       response.cookies.delete(sessionCookie);
       return response;
     }
@@ -112,7 +117,7 @@ export async function handleGuildApi(
       [account.id],
     );
     if (!guild)
-      throw new AuthError(404, "Guild belum tersedia. Silakan login ulang.");
+      throw new AuthError(404, "Guild unavailable. Please sign in again.");
     const admin = account.role === "admin" && guildDebugEnabled();
     if (request.method === "GET" && route === "guild/day-preview") {
       const [{ day }] = await db.query<{ day: number }>(
@@ -132,7 +137,7 @@ export async function handleGuildApi(
         `SELECT (SELECT count(*)::int FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND status!='dead') AS living,(SELECT count(*)::int FROM guild_expeditions WHERE guild_id=$1 AND status='active' AND "returnDay"=$2) AS "returningExpeditions",(SELECT count(*)::int FROM guild_dungeon_runs WHERE guild_id=$1 AND phase='returning' AND "returnDay"=$2) AS "returningDungeon",EXISTS(SELECT 1 FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND injury IS NOT NULL AND status!='treatment') AS untreated`,
         [guild.id, day + 1],
       );
-      return NextResponse.json(
+      return json(
         { ...preview, due, upkeep: preview.living * 18 },
         { headers },
       );
@@ -142,10 +147,7 @@ export async function handleGuildApi(
       segments[0] === "monsters" &&
       segments.length <= 2
     ) {
-      return NextResponse.json(
-        { data: await readMonsters(db, segments[1]) },
-        { headers },
-      );
+      return json({ data: await readMonsters(db, segments[1]) }, { headers });
     }
     if (request.method === "GET") {
       const parameters = new URLSearchParams(request.nextUrl.searchParams);
@@ -158,9 +160,9 @@ export async function handleGuildApi(
       else if (resource === "world" && segments.length === 2)
         parameters.set("locationId", segments[1]);
       else if (segments.length !== 1)
-        throw new AuthError(404, "Endpoint tidak tersedia.");
+        throw new AuthError(404, "Endpoint not found.");
       if (!isGuildResource(resource))
-        throw new AuthError(404, "Endpoint tidak tersedia.");
+        throw new AuthError(404, "Endpoint not found.");
       const result = await guildResource(
         db,
         guild.id,
@@ -173,18 +175,18 @@ export async function handleGuildApi(
         resource === "members" &&
         !result.data.members?.length
       )
-        throw new AuthError(404, "Anggota tidak ditemukan.");
-      return NextResponse.json({ ...result, adminEnabled: admin }, { headers });
+        throw new AuthError(404, "Member not found.");
+      return json({ ...result, adminEnabled: admin }, { headers });
     }
     if (request.method !== "POST")
-      throw new AuthError(405, "Metode tidak tersedia.");
+      throw new AuthError(405, "Method not allowed.");
     const parsed = parseGuildMutation(await body(request));
     if (
       !parsed ||
       commandEndpoint(parsed.command) !==
         segments.map(encodeURIComponent).join("/")
     )
-      throw new AuthError(400, "Tindakan tidak cocok dengan endpoint.");
+      throw new AuthError(400, "Action does not match this endpoint.");
     const result = await updateGuildSave(
       db,
       guild.id,
@@ -192,7 +194,7 @@ export async function handleGuildApi(
       parsed.command,
       { allowDebug: admin },
     );
-    if (!result) throw new AuthError(404, "Guild tidak ditemukan.");
+    if (!result) throw new AuthError(404, "Guild not found.");
     const conflict = "conflict" in result;
     // A game command can affect related domains. Invalidate active queries only;
     // unopened pages are fetched later. Never return the whole simulation state.
@@ -226,7 +228,7 @@ export async function handleGuildApi(
               ),
           )
         : [];
-    return NextResponse.json(
+    return json(
       {
         ok: result.ok,
         revision: result.revision,
@@ -234,23 +236,20 @@ export async function handleGuildApi(
         notice: result.notice,
         ...(conflict ? { conflict: true } : {}),
         ...(!result.ok
-          ? { error: result.notice?.text ?? "Tindakan gagal." }
+          ? { error: result.notice?.text ?? "Action failed." }
           : {}),
       },
       { headers, status: conflict ? 409 : result.ok ? 200 : 422 },
     );
   } catch (error) {
     if (error instanceof AuthError)
-      return NextResponse.json(
-        { error: error.message },
-        { headers, status: error.status },
-      );
+      return json({ error: error.message }, { headers, status: error.status });
     console.error(
       "Guild API failed:",
       (error as { code?: string }).code ?? "unexpected error",
     );
-    return NextResponse.json(
-      { error: "Server belum dapat menyelesaikan permintaan." },
+    return json(
+      { error: "The server could not complete this request." },
       { headers, status: 500 },
     );
   }

@@ -181,4 +181,4 @@ export function requestTravel(
     durationDays: Math.max(1, journey.roundTripDays + workDays),
   };
 }
-export const formatTravelDays = (days: number) => `${days} hari`;
+export const formatTravelDays = (days: number) => `${days} days`;

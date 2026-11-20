@@ -2,23 +2,23 @@ export const DAYS_PER_SEASON = 30;
 export const seasons = [
   {
     id: "spring",
-    name: "Musim Semi",
-    description: "Awal pertumbuhan dan perjalanan baru di Valenwood.",
+    name: "Spring",
+    description: "A season of growth and new journeys in Valenwood.",
   },
   {
     id: "summer",
-    name: "Musim Panas",
-    description: "Hari-hari panas menyelimuti lembah Valenwood.",
+    name: "Summer",
+    description: "Warm days settle over the Valenwood valley.",
   },
   {
     id: "autumn",
-    name: "Musim Gugur",
-    description: "Masa panen dan persiapan menjelang musim dingin.",
+    name: "Autumn",
+    description: "Harvest time and preparations for winter.",
   },
   {
     id: "winter",
-    name: "Musim Dingin",
-    description: "Musim dingin tiba di permukiman Valenwood.",
+    name: "Winter",
+    description: "Winter reaches Valenwood’s settlements.",
   },
 ] as const;
 export const DAYS_PER_YEAR = DAYS_PER_SEASON * seasons.length;
@@ -41,5 +41,5 @@ export function calendarAt(absoluteDay: number) {
 
 export function calendarLabel(day: number) {
   const date = calendarAt(day);
-  return `Hari ${date.dayOfSeason} ${date.season.name} · Tahun ${date.year}`;
+  return `Day ${date.dayOfSeason} ${date.season.name} · Year ${date.year}`;
 }

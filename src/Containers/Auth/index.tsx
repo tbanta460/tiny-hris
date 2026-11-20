@@ -21,8 +21,16 @@ export default function AuthContainer({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setValidation("");
+    if (!/^[a-zA-Z0-9_]{3,32}$/.test(username.trim())) {
+      setValidation("Username must be 3–32 letters, numbers, or underscores.");
+      return;
+    }
+    if (password.length < 8 || password.length > 128) {
+      setValidation("Password must contain 8–128 characters.");
+      return;
+    }
     if (register && confirmation !== password) {
-      setValidation("Konfirmasi password belum cocok.");
+      setValidation("Passwords do not match.");
       return;
     }
     try {
@@ -45,14 +53,14 @@ export default function AuthContainer({
             Silverbranch<small>GUILD CHRONICLES</small>
           </span>
         </Link>
-        <p className="auth-eyebrow">MEJA GUILDMASTER</p>
-        <h1>{register ? "Mulai kisahmu." : "Selamat kembali."}</h1>
+        <p className="auth-eyebrow">GUILDMASTER’S DESK</p>
+        <h1>{register ? "Begin your journey." : "Welcome back."}</h1>
         <p className="auth-intro">
           {register
-            ? "Daftarkan akun untuk membangun dan mengelola guild petualangmu."
-            : "Masuk untuk melanjutkan perjalanan guildmu."}
+            ? "Create an account to build and manage your adventurers’ guild."
+            : "Sign in to continue your guild’s journey."}
         </p>
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <label>
             Username
             <input
@@ -64,7 +72,7 @@ export default function AuthContainer({
               name="username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              placeholder="Nama akun"
+              placeholder="Username"
             />
           </label>
           <label>
@@ -78,12 +86,13 @@ export default function AuthContainer({
               name="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Minimal 8 karakter"
+              placeholder="At least 8 characters"
             />
           </label>
           {register ? (
             <label>
-              Konfirmasi password
+              {" "}
+              Confirm password{" "}
               <input
                 required
                 type="password"
@@ -102,21 +111,21 @@ export default function AuthContainer({
           ) : null}
           <button disabled={mutation.isPending} type="submit">
             {mutation.isPending
-              ? "Memproses…"
+              ? "Processing…"
               : register
-                ? "Daftar & mulai bermain"
-                : "Masuk ke guild"}
+                ? "Register & start playing"
+                : "Sign in to your guild"}
             <ArrowRight size={17} />
           </button>
         </form>
         <p className="auth-switch">
-          {register ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
+          {register ? "Already have an account?" : "New here?"}{" "}
           <Link href={register ? "/login" : "/register"}>
-            {register ? "Masuk" : "Daftar sekarang"}
+            {register ? "Sign in" : "Register now"}
           </Link>
         </p>
       </section>
-      <p className="auth-footer">Valenwood · Kerajaan Valencia</p>
+      <p className="auth-footer">Valenwood · Kingdom of Valencia</p>
     </main>
   );
 }

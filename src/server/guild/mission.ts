@@ -28,7 +28,7 @@ export function resolveMissionOutcome(
       member.death = {
         day,
         requestId: request.id,
-        cause: `Gugur saat ${request.title}`,
+        cause: `Fell during ${request.title}`,
       };
       member.activity = member.death.cause;
       dead.push(member.id);
@@ -39,8 +39,8 @@ export function resolveMissionOutcome(
       );
       if (risk.critical || member.health < 70)
         member.injury = risk.critical
-          ? "Cedera kritis · berhasil dievakuasi, membutuhkan perawatan"
-          : "Cedera penugasan · membutuhkan perawatan";
+          ? "Critical injury · evacuated, treatment required"
+          : "Assignment injury · treatment required";
     }
   }
   expedition.casualtyIds = dead;
@@ -64,9 +64,9 @@ export function resolveMissionOutcome(
       id: `casualties-${expedition.id}`,
       day,
       title: dead.length
-        ? `Korban dalam ${request.title}`
-        : `Anggota kritis berhasil dievakuasi`,
-      body: `${dead.length ? `${dead.map((id) => state.members.find((member) => member.id === id)!.name).join(", ")} gugur. Kematian bersifat permanen. ` : ""}${plan.risks
+        ? `Casualties during ${request.title}`
+        : `Critical member evacuated`,
+      body: `${dead.length ? `${dead.map((id) => state.members.find((member) => member.id === id)!.name).join(", ")} fell. Death is permanent. ` : ""}${plan.risks
         .filter((risk) => risk.critical && !dead.includes(risk.memberId))
         .map(
           (risk) =>
@@ -74,7 +74,7 @@ export function resolveMissionOutcome(
         )
         .join(
           ", ",
-        )}${plan.risks.some((risk) => risk.critical && !dead.includes(risk.memberId)) ? " membutuhkan perawatan setelah kembali." : ""}`,
+        )}${plan.risks.some((risk) => risk.critical && !dead.includes(risk.memberId)) ? " needs treatment after returning." : ""}`,
       type: "health",
       unread: true,
       memberIds: expedition.memberIds,

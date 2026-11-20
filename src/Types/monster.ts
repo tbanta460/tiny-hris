@@ -1,7 +1,28 @@
 import type { AdventurerJob, BattleStats, CommunityArea } from "./guild";
 
 export type SkillCondition = "always" | "outnumbering";
+export type MonsterTier = 1 | 2 | 3 | 4 | 5;
+export type MonsterFamily =
+  | "Beast"
+  | "Humanoid"
+  | "Undead"
+  | "Construct"
+  | "Dragon"
+  | "Ooze"
+  | "Aberration";
+export type MonsterDisposition =
+  | "Passive"
+  | "Defensive"
+  | "Territorial"
+  | "Aggressive";
 export type MonsterCombatEffect =
+  | {
+      kind: "party-stat-percent";
+      stat: "attack" | "magic" | "speed";
+      percent: number;
+      when: SkillCondition;
+      counter: { job: AdventurerJob; mitigation: number };
+    }
   | {
       kind: "poison";
       percent: number;
@@ -34,7 +55,8 @@ export type MonsterWorldCondition =
   | "productive-farmland"
   | "workers-exposed"
   | "water-used-by-residents"
-  | "medicinal-plants-present";
+  | "medicinal-plants-present"
+  | "food-stored";
 
 // Capacity modifiers describe one affected site/route, never a direct daily
 // subtraction from a settlement score. A future daily simulation owns their use.
@@ -44,6 +66,7 @@ export interface MonsterWorldEffect {
   trigger: "while-active";
   target:
     | "farmland"
+    | "food-store"
     | "trade-route"
     | "water-source"
     | "herb-site"
@@ -62,6 +85,7 @@ export interface MonsterWorldEffect {
         percent: number;
       }
     | { kind: "work-disruption"; percent: number }
+    | { kind: "storage-loss"; resource: "food"; percent: number }
     | { kind: "exposure"; hazard: "poison" | "disease"; severity: number };
   description: string;
 }
@@ -71,13 +95,17 @@ export interface MonsterDefinition {
   name: string;
   prototype: true;
   role: string;
-  element: "Netral" | "Tanah" | "Air" | "Angin";
-  grouping: "Bergerombol" | "Soliter" | "Keluarga kecil";
+  tier: MonsterTier;
+  family: MonsterFamily;
+  element: "Neutral" | "Earth" | "Water" | "Wind" | "Fire" | "Dark" | "Arcane";
+  grouping: "Pack" | "Solitary" | "Small group";
   habitats: string[];
+  habitatDescription?: string;
   traits: string[];
   behavior: string;
   combat: { movement: "ground" | "flying"; distance: number };
   temperament: {
+    disposition: MonsterDisposition;
     aggression: number;
     motivation: string;
     approach: string;

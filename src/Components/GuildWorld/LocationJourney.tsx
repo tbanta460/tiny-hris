@@ -19,8 +19,8 @@ export default function LocationJourney({
     origin,
   );
   return (
-    <section className="w-journey" aria-label="Estimasi penugasan">
-      <h3>Estimasi penugasan</h3>
+    <section className="w-journey" aria-label="Assignment estimate">
+      <h3>Assignment estimate</h3>
       {journey ? (
         <div className="w-journey-estimate">
           <span>
@@ -29,11 +29,11 @@ export default function LocationJourney({
           <strong>{formatTravelDays(journey.durationDays)}</strong>
         </div>
       ) : (
-        <p>Jalur belum dikenal.</p>
+        <p>This route is not yet known.</p>
       )}
       <details>
-        <summary>Sesuaikan perjalanan</summary>
-        <label htmlFor={`journey-origin-${destination}`}>Berangkat dari</label>
+        <summary>Adjust journey</summary>
+        <label htmlFor={`journey-origin-${destination}`}>Depart from</label>
         <select
           id={`journey-origin-${destination}`}
           value={origin}
@@ -48,7 +48,8 @@ export default function LocationJourney({
             ))}
         </select>
         <label htmlFor={`journey-work-${destination}`}>
-          Waktu bertugas di lokasi
+          {" "}
+          Work time at destination{" "}
         </label>
         <select
           id={`journey-work-${destination}`}

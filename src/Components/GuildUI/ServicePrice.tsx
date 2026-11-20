@@ -1,4 +1,4 @@
-import { formatGold } from "@/Data/guildPrototype";
+import { formatMoney } from "@/Data/guildPrototype";
 export default function ServicePrice({
   base,
   amount,
@@ -10,11 +10,11 @@ export default function ServicePrice({
     <span className="relation-price">
       {base !== amount ? (
         <>
-          <del>{formatGold(base)} G</del>
+          <del>{formatMoney(base)}</del>
           <span aria-hidden="true"> → </span>
         </>
       ) : null}
-      <strong>{formatGold(amount)} G</strong>
+      <strong>{formatMoney(amount)}</strong>
     </span>
   );
 }

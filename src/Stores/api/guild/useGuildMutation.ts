@@ -24,12 +24,12 @@ export function useGuildMutation(accountId: string) {
     retry: false,
     mutationFn: async (command: GuildCommand) => {
       if (locks.has(accountId))
-        throw new Error("Tunggu tindakan sebelumnya selesai.");
+        throw new Error("Wait for the previous action to finish.");
       const summary = client.getQueryData<ResourceResponse>([
         ...keys.resource(accountId, "summary"),
         {},
       ]);
-      if (!summary) throw new Error("Muat kondisi guild terlebih dahulu.");
+      if (!summary) throw new Error("Load guild conditions first.");
       locks.add(accountId);
       try {
         return (
@@ -60,7 +60,7 @@ export function useGuildMutation(accountId: string) {
       }
     },
     onError: async (error) => {
-      if (error.message === "Tunggu tindakan sebelumnya selesai.") return;
+      if (error.message === "Wait for the previous action to finish.") return;
       try {
         useGuildUiStore
           .getState()

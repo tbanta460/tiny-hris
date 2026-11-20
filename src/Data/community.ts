@@ -3,9 +3,9 @@ import type { GuildRequest, GuildState } from "@/Types/guild";
 export type CommunityPriority = 1 | 2 | 3;
 
 export const priorityLabel = {
-  1: "Tingkat 1 · Biasa",
-  2: "Tingkat 2 · Mendesak",
-  3: "Tingkat 3 · Darurat",
+  1: "Priority 1 · Routine",
+  2: "Priority 2 · Urgent",
+  3: "Priority 3 · Emergency",
 } satisfies Record<CommunityPriority, string>;
 
 type CommunityView = Pick<GuildState, "community" | "westernArc">;

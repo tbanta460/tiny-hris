@@ -9,7 +9,7 @@ import {
   makeEquipment,
 } from "@/Data/equipment";
 import { institutionQuote } from "@/Data/institutions";
-import { formatGold } from "@/Data/guildPrototype";
+import { formatMoney } from "@/Data/guildPrototype";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import type { Institution } from "@/Types/guild";
 
@@ -30,9 +30,10 @@ export default function ForgeServices({
   );
   return (
     <div className="relation-forge">
-      <h3>Beli stok untuk guild</h3>
+      <h3>Buy guild stock</h3>
       <label className="member-shop-label">
-        Jumlah per barang
+        {" "}
+        Quantity per item{" "}
         <select
           className="g-select"
           value={quantity}
@@ -63,22 +64,24 @@ export default function ForgeServices({
                 disabled={state.busy || state.gold < quote.cost * quantity}
                 onClick={() => state.purchaseStock(id, quantity)}
               >
-                Beli {quantity}
+                {" "}
+                Buy {quantity}
               </Button>
             </article>
           );
         })}
       </div>
       <details className="c-fold">
-        <summary>Harga jual kepada anggota</summary>
+        <summary>Sale price for members</summary>
         <p>
-          Barang masuk ke stok guild. Harga jual kepada anggota memakai harga
-          dasar barang dan kondisinya; pengaruh relasi tidak dikenakan lagi.
+          {" "}
+          Items enter guild stock. Member sale prices use the item’s base price
+          and condition; relationship modifiers are not applied again.{" "}
         </p>
       </details>
       <section className="relation-repair">
-        <h3>Perawatan stok guild</h3>
-        <p>Memulihkan kondisi barang milik guild yang tersedia untuk dijual.</p>
+        <h3>Guild stock maintenance</h3>
+        <p>Restore the condition of guild-owned items available for sale.</p>
         <div className="relation-repair-action">
           <ServicePrice base={repairQuote.baseCost} amount={repairQuote.cost} />
           <Button
@@ -86,11 +89,12 @@ export default function ForgeServices({
             disabled={state.busy || !damaged || state.gold < repairQuote.cost}
             onClick={() => state.repair()}
           >
-            Rawat stok guild
+            {" "}
+            Maintain guild stock{" "}
           </Button>
         </div>
       </section>
-      <p className="g-section-note">Dana guild: {formatGold(state.gold)} G</p>
+      <p className="g-section-note">Guild funds: {formatMoney(state.gold)}</p>
     </div>
   );
 }

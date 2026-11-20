@@ -1,19 +1,21 @@
+import { formatMoney } from "@/Data/currency";
 import Link from "next/link";
 import { Badge } from "@/Components/GuildUI";
 import type { GuildReport } from "@/Types/guild";
 
 const labels = {
-  expedition: "Laporan ekspedisi",
-  academy: "Surat akademi",
-  health: "Kabar kesehatan",
-  world: "Kabar wilayah",
-  guild: "Catatan guild",
+  expedition: "Expedition report",
+  academy: "Academy letter",
+  health: "Health report",
+  world: "Regional news",
+  guild: "Guild record",
 };
 export default function ReportEntry({ report }: { report: GuildReport }) {
   return (
     <article className="g-report-entry">
       <div className="g-report-day">
-        HARI<strong>{report.day}</strong>
+        {" "}
+        DAY<strong>{report.day}</strong>
       </div>
       <div>
         <Badge
@@ -37,7 +39,7 @@ export default function ReportEntry({ report }: { report: GuildReport }) {
             style={{ fontSize: 11 }}
           >
             {report.gold >= 0 ? "+" : ""}
-            {report.gold} G
+            {formatMoney(report.gold)}
           </strong>
         ) : null}
         {report.memberIds?.length ? (
@@ -48,7 +50,8 @@ export default function ReportEntry({ report }: { report: GuildReport }) {
                 className="g-text-link"
                 href={`/adventurers/${id}`}
               >
-                Lihat petualang ↗
+                {" "}
+                View adventurer ↗{" "}
               </Link>
             ))}
           </div>

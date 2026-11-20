@@ -21,30 +21,28 @@ export default function GuildReportsContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">
-            CATATAN KECIL, PERJALANAN YANG PANJANG
-          </span>
-          <h1>Buku Laporan Guild</h1>
+          <span className="g-eyebrow"> SMALL RECORDS, LONG JOURNEYS </span>
+          <h1>Guild Report Ledger</h1>
           <p>
-            Kabar dari tim, surat lembaga, dan akibat dari keputusan Anda
-            tersimpan di sini.
+            {" "}
+            Team reports, institution letters, and the consequences of your
+            decisions are recorded here.{" "}
           </p>
         </div>
         <Button variant="secondary" onClick={readReports}>
-          <CheckCheck size={14} />
-          Tandai sudah dibaca
+          <CheckCheck size={14} /> Mark as read{" "}
         </Button>
       </header>
       <div className="g-toolbar">
-        <div className="g-tabs" role="tablist" aria-label="Jenis laporan">
+        <div className="g-tabs" role="tablist" aria-label="Report type">
           {[
-            ["all", "Semua catatan"],
-            ["expedition", "Ekspedisi"],
-            ["academy", "Pendidikan"],
-            ["health", "Kesehatan"],
-            ["world", "Kronik Wilayah"],
+            ["all", "All records"],
+            ["expedition", "Expedition"],
+            ["academy", "Education"],
+            ["health", "Health"],
+            ["world", "Regional Chronicle"],
             ["story", "Main Story"],
-            ["guild", "Keuangan"],
+            ["guild", "Finances"],
           ].map(([value, label]) => (
             <button
               role="tab"
@@ -58,10 +56,10 @@ export default function GuildReportsContainer() {
           ))}
         </div>
         <span className="g-section-note">
-          {reports.filter((report) => report.unread).length} belum dibaca
+          {reports.filter((report) => report.unread).length} unread{" "}
         </span>
       </div>
-      <Panel title="Surat & catatan terbaru">
+      <Panel title="Latest letters & records">
         <div className="g-report-list">
           {visible.map((report) => (
             <ReportEntry key={report.id} report={report} />
@@ -69,20 +67,21 @@ export default function GuildReportsContainer() {
           {!visible.length ? (
             <EmptyState
               icon={BookOpen}
-              title="Belum ada catatan"
-              description="Laporan baru akan muncul setelah kegiatan berlangsung dan hari berganti."
+              title="No records yet"
+              description="New reports appear as activities progress and days advance."
             />
           ) : null}
         </div>
       </Panel>
-      {query.isPending ? <p role="status">Membuka buku laporan…</p> : null}
+      {query.isPending ? <p role="status">Opening report ledger…</p> : null}
       {query.error ? <p role="alert">{query.error.message}</p> : null}
       {query.hasNextPage ? (
         <Button
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          Muat laporan berikutnya
+          {" "}
+          Load more reports{" "}
         </Button>
       ) : null}
     </>

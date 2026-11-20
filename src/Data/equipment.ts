@@ -13,11 +13,47 @@ export const equipmentTemplates: Record<
     combat: EquipmentCombat;
   }
 > = {
+  "starter-blade": {
+    name: "Novice Sword",
+    type: "Weapon",
+    slot: "weapon",
+    rarity: "Common",
+    job: "Warrior",
+    price: 15,
+    combat: { stats: { attack: 1 } },
+  },
+  "starter-bow": {
+    name: "Novice Bow",
+    type: "Weapon",
+    slot: "weapon",
+    rarity: "Common",
+    job: "Archer",
+    price: 20,
+    combat: { stats: { attack: 1 }, capabilities: { physicalRange: 40 } },
+  },
+  "starter-staff": {
+    name: "Novice Staff",
+    type: "Weapon",
+    slot: "weapon",
+    rarity: "Common",
+    job: "Mage",
+    price: 20,
+    combat: { stats: { magic: 1 }, capabilities: { magicRange: 20 } },
+  },
+  "starter-prayer": {
+    name: "Novice Prayer Staff",
+    type: "Weapon",
+    slot: "weapon",
+    rarity: "Common",
+    job: "Priest",
+    price: 20,
+    combat: { stats: { magic: 1 }, capabilities: { magicRange: 12 } },
+  },
   bow: {
     name: "Willow Longbow",
-    type: "Senjata",
+    type: "Weapon",
     slot: "weapon",
-    rarity: "Unggul",
+    rarity: "Superior",
     job: "Archer",
     price: 160,
     combat: {
@@ -27,35 +63,35 @@ export const equipmentTemplates: Record<
     },
   },
   sword: {
-    name: "Pedang Baja Alderfall",
-    type: "Senjata",
+    name: "Alderfall Steel Sword",
+    type: "Weapon",
     slot: "weapon",
-    rarity: "Umum",
+    rarity: "Common",
     job: "Warrior",
     price: 100,
     combat: { stats: { attack: 6 }, attributes: { strength: 1 } },
   },
   shield: {
-    name: "Perisai Oakguard",
-    type: "Perisai",
+    name: "Oakguard Shield",
+    type: "Shield",
     slot: "offhand",
-    rarity: "Unggul",
+    rarity: "Superior",
     price: 120,
     combat: { stats: { defense: 10 }, attributes: { vitality: 1 } },
   },
   robe: {
-    name: "Jubah Moonwoven",
-    type: "Zirah",
+    name: "Moonwoven Robe",
+    type: "Armor",
     slot: "armor",
-    rarity: "Langka",
+    rarity: "Rare",
     price: 200,
     combat: { stats: { resistance: 9 }, attributes: { willpower: 2 } },
   },
   staff: {
-    name: "Tongkat Kristal",
-    type: "Senjata",
+    name: "Crystal Staff",
+    type: "Weapon",
     slot: "weapon",
-    rarity: "Unggul",
+    rarity: "Superior",
     job: "Mage",
     price: 120,
     combat: {
@@ -65,27 +101,27 @@ export const equipmentTemplates: Record<
     },
   },
   armor: {
-    name: "Zirah Kulit Pengintai",
-    type: "Zirah",
+    name: "Scout Leather Armor",
+    type: "Armor",
     slot: "armor",
-    rarity: "Umum",
+    rarity: "Common",
     price: 70,
     combat: { stats: { defense: 5 } },
   },
   blade: {
-    name: "Pedang Latihan",
-    type: "Senjata",
+    name: "Training Sword",
+    type: "Weapon",
     slot: "weapon",
-    rarity: "Umum",
+    rarity: "Common",
     job: "Warrior",
     price: 45,
     combat: { stats: { attack: 3 } },
   },
   prayer: {
-    name: "Tongkat Peziarah",
-    type: "Senjata",
+    name: "Pilgrim’s Staff",
+    type: "Weapon",
     slot: "weapon",
-    rarity: "Umum",
+    rarity: "Common",
     job: "Priest",
     price: 80,
     combat: { stats: { magic: 4 }, capabilities: { magicRange: 12 } },
@@ -110,11 +146,11 @@ export const equipmentOwner = (item: GuildEquipment) =>
 export const equipmentSlot = (item: GuildEquipment) =>
   item.slot ??
   equipmentTemplates[item.templateId ?? item.id]?.slot ??
-  (item.type === "Perisai"
+  (item.type === "Shield"
     ? "offhand"
-    : item.type === "Zirah"
+    : item.type === "Armor"
       ? "armor"
-      : item.type === "Alat"
+      : item.type === "Tool"
         ? "accessory"
         : "weapon");
 export const equipmentEffects = (item: GuildEquipment): EquipmentCombat =>
@@ -179,8 +215,7 @@ export function effectiveAttributes(
   return attributes;
 }
 export function equipmentSummary(item: GuildEquipment, effective = true) {
-  if (effective && (item.lost || item.condition <= 0))
-    return "Bonus tidak aktif";
+  if (effective && (item.lost || item.condition <= 0)) return "Bonus inactive";
   const effects = equipmentEffects(item);
   const factor = effective
     ? Math.max(0, Math.min(100, item.condition)) / 100
@@ -193,12 +228,12 @@ export function equipmentSummary(item: GuildEquipment, effective = true) {
       `${labels[key] ?? key} ${Math.round(value * factor) >= 0 ? "+" : ""}${Math.round(value * factor)}`,
   );
   if (effects.capabilities?.physicalRange)
-    parts.push(`Jangkauan ${effects.capabilities.physicalRange} m`);
+    parts.push(`Range ${effects.capabilities.physicalRange} m`);
   if (effects.capabilities?.magicRange)
-    parts.push(`Sihir ${effects.capabilities.magicRange} m`);
+    parts.push(`Magic ${effects.capabilities.magicRange} m`);
   if (effects.capabilities?.groundingRange)
-    parts.push(`Penarik target ${effects.capabilities.groundingRange} m`);
+    parts.push(`Grounding range ${effects.capabilities.groundingRange} m`);
   if (effects.capabilities?.healing)
-    parts.push(`Daya penyembuhan ${effects.capabilities.healing}`);
-  return parts.join(" · ") || "Tanpa bonus tempur";
+    parts.push(`Healing power ${effects.capabilities.healing}`);
+  return parts.join(" · ") || "No combat bonuses";
 }

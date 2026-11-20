@@ -1,10 +1,6 @@
 export default function Loading() {
   return (
-    <div
-      className="guild-page-loading"
-      role="status"
-      aria-label="Memuat halaman"
-    >
+    <div className="guild-page-loading" role="status" aria-label="Loading page">
       <span />
       <span />
       <span />

@@ -17,15 +17,17 @@ export default function EpidemicControls() {
   if (!state.epidemics) return null;
   return (
     <section className="g-panel a-controls epidemic-debug">
-      <h2>Uji wabah air</h2>
+      <h2>Water outbreak test</h2>
       <p>
-        Picu pencemaran langsung atau tinggalkan sisa monster untuk menguji
-        pencegahan. Jadwal mengikuti sakelar event yang sama dengan serangan
-        monster.
+        {" "}
+        Trigger contamination directly or leave monster remains to test
+        prevention. Outbreak schedules use the same event toggle as monster
+        attacks.{" "}
       </p>
       <div className="a-form">
         <label>
-          Wilayah wabah
+          {" "}
+          Outbreak region{" "}
           <select
             value={region}
             onChange={(event) => {
@@ -42,7 +44,8 @@ export default function EpidemicControls() {
           </select>
         </label>
         <label>
-          Tingkat wabah
+          {" "}
+          Outbreak severity{" "}
           <select
             value={tier}
             onChange={(event) => setTier(event.target.value as AttackTier)}
@@ -59,12 +62,14 @@ export default function EpidemicControls() {
         disabled={state.busy}
         onClick={() => state.runCommand(["adminOutbreak", region, tier])}
       >
-        Picu wabah sekarang
+        {" "}
+        Trigger outbreak now{" "}
       </Button>
       <hr />
       <div className="a-form">
         <label>
-          Tempat sisa monster
+          {" "}
+          Remains location{" "}
           <select
             value={site}
             onChange={(event) => setSite(event.target.value)}
@@ -77,14 +82,15 @@ export default function EpidemicControls() {
           </select>
         </label>
         <label>
-          Jenis sisa
+          {" "}
+          Remains type{" "}
           <select
             value={monster}
             onChange={(event) => setMonster(event.target.value)}
           >
-            <option value="thorn-wolf">Serigala Duri · bangkai</option>
-            <option value="stone-boar">Babi Hutan Batu · bangkai</option>
-            <option value="marsh-slime">Slime Rawa · kristal</option>
+            <option value="thorn-wolf">Thorn Wolf · corpse</option>
+            <option value="stone-boar">Stone Boar · corpse</option>
+            <option value="marsh-slime">Marsh Slime · crystal</option>
           </select>
         </label>
       </div>
@@ -95,7 +101,8 @@ export default function EpidemicControls() {
           state.runCommand(["adminRemains", region, site, monster])
         }
       >
-        Tambahkan sisa monster uji
+        {" "}
+        Add test remains{" "}
       </Button>
       <ul>
         {state.epidemics.outbreaks
@@ -106,8 +113,9 @@ export default function EpidemicControls() {
                 {locationById(item.regionId)!.name} · {epidemicLabel(item)}
               </strong>
               <p>
-                Kontaminasi {item.contamination}% · Beban penyakit{" "}
-                {item.illness}% · {item.sources.length} sumber
+                {" "}
+                Contamination {item.contamination}% · Illness burden{" "}
+                {item.illness}% · {item.sources.length} sources{" "}
               </p>
               <Button
                 variant="secondary"
@@ -116,13 +124,14 @@ export default function EpidemicControls() {
                   state.runCommand(["adminResolveEpidemic", item.id])
                 }
               >
-                Akhiri wabah tanpa EXP
+                {" "}
+                End outbreak without EXP{" "}
               </Button>
             </li>
           ))}
       </ul>
       <details className="c-fold">
-        <summary>Jadwal wabah</summary>
+        <summary>Outbreak schedule</summary>
         <ul>
           {state.epidemics.schedule.map((entry) => (
             <li key={entry.id}>
@@ -133,7 +142,7 @@ export default function EpidemicControls() {
           ))}
         </ul>
         {!state.epidemics.schedule.length ? (
-          <p>Tidak ada wabah terjadwal pada musim ini.</p>
+          <p>No outbreaks are scheduled this season.</p>
         ) : null}
       </details>
     </section>

@@ -24,7 +24,7 @@ const guildSerif = localFont({
 export const metadata: Metadata = {
   title: "Silverbranch — Guild Chronicles",
   description:
-    "Kelola guild petualang, bangun tim, dan tulis kisah mereka melalui setiap keputusan.",
+    "Manage an adventurers’ guild, build your teams, and shape their journeys through every decision.",
 };
 
 export default function RootLayout({
@@ -34,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="id"
+      lang="en"
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${guildSerif.variable} h-full antialiased`}
     >

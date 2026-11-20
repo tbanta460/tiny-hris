@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/Data/currency";
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -29,8 +30,8 @@ export default function GuildInventoryContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <h1>Perlengkapan</h1>
-          <p>Stok guild untuk dijual dan hadiah yang menunggu pembagian.</p>
+          <h1>Equipment</h1>
+          <p>Guild stock for sale and rewards awaiting allocation.</p>
         </div>
         <Button
           variant="secondary"
@@ -42,25 +43,25 @@ export default function GuildInventoryContainer() {
           }
           onClick={repair}
         >
-          <Hammer size={14} />
-          Rawat stok · {repairCost} G
+          <Hammer size={14} /> Maintain stock · {formatMoney(repairCost)}
         </Button>
       </header>
       <Link
         className="g-text-link relation-jobs-link"
         href="/institutions?institution=ironroot"
       >
-        Beli stok dari Ironroot →
+        {" "}
+        Buy stock from Ironroot →{" "}
       </Link>
       <div className="g-toolbar">
-        <div className="g-tabs" role="tablist" aria-label="Bagian perlengkapan">
+        <div className="g-tabs" role="tablist" aria-label="Equipment section">
           {[
-            ["stock", "Stok guild"],
+            ["stock", "Guild stock"],
             [
               "loot",
-              `Hadiah penugasan${pending.length ? ` (${pending.length})` : ""}`,
+              `Assignment rewards${pending.length ? ` (${pending.length})` : ""}`,
             ],
-            ["members", "Inventori anggota"],
+            ["members", "Member inventory"],
           ].map(([value, label]) => (
             <button
               key={value}
@@ -88,7 +89,7 @@ export default function GuildInventoryContainer() {
                     (item) => equipmentOwner(item) === member.id && !item.lost,
                   ).length
                 }{" "}
-                peralatan
+                equipment{" "}
               </Badge>
             </Link>
           ))}
@@ -113,14 +114,12 @@ export default function GuildInventoryContainer() {
           <EmptyState
             icon={Backpack}
             title={
-              tab === "loot"
-                ? "Belum ada hadiah untuk dibagikan"
-                : "Stok guild habis"
+              tab === "loot" ? "No rewards to allocate" : "Guild stock empty"
             }
             description={
               tab === "loot"
-                ? "Hadiah peralatan tersedia setelah rombongan menyelesaikan tugas dan kembali."
-                : "Peralatan yang telah dibeli tersimpan di inventori pribadi anggota."
+                ? "Equipment rewards become available after the team completes its assignment and returns."
+                : "Purchased equipment is stored in the member’s personal inventory."
             }
           />
         </section>

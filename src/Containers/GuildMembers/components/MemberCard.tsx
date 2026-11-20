@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { memberStamina, staminaTone } from "@/Data/memberCondition";
 import { ArrowUpRight, Heart, Activity } from "lucide-react";
-import { JobLabel, MemberStatus, Portrait } from "@/Components/GuildUI";
+import { Badge, JobLabel, MemberStatus, Portrait } from "@/Components/GuildUI";
+import { qualityLabels } from "@/Data/memberBalance";
 import type { Adventurer } from "@/Types/guild";
 
 export default function MemberCard({ member }: { member: Adventurer }) {
@@ -19,12 +20,25 @@ export default function MemberCard({ member }: { member: Adventurer }) {
           <JobLabel member={member} />
           <br />
           <MemberStatus member={member} />
+          {member.startingQuality ? (
+            <Badge
+              tone={
+                member.startingQuality === "excellent"
+                  ? "violet"
+                  : member.startingQuality === "promising"
+                    ? "gold"
+                    : "neutral"
+              }
+            >
+              {qualityLabels[member.startingQuality]}
+            </Badge>
+          ) : null}
         </div>
       </div>
       <p className="g-member-card-activity">{member.activity}</p>
       <div className="g-member-card-stats">
         <div>
-          <span>Kesehatan</span>
+          <span>Health</span>
           <strong>
             {member.health}
             <small>%</small>
@@ -57,13 +71,12 @@ export default function MemberCard({ member }: { member: Adventurer }) {
       <div className="g-member-card-foot">
         <span>
           <Heart size={10} style={{ display: "inline" }} /> {member.trust}%
-          kepercayaan · Lv. {member.level}
+          trust · Lv. {member.level}
         </span>
         <ArrowUpRight size={15} />
       </div>
       <span className="sr-only">
-        <Activity />
-        Buka profil lengkap {member.name}
+        <Activity /> Open full profile {member.name}
       </span>
     </Link>
   );

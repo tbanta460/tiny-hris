@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/Data/currency";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { useCallback } from "react";
@@ -15,16 +16,17 @@ export default function DaySummary({ onClose }: { onClose: () => void }) {
   const close = useCallback(() => onClose(), [onClose]);
   return (
     <Drawer
-      title="Hari baru, cerita baru."
-      eyebrow={`LAPORAN PAGI · HARI ${day}`}
+      title="A new day, a new chapter."
+      eyebrow={`MORNING REPORT · DAY ${day}`}
       onClose={close}
     >
       <p className="g-body-copy">
-        Surat dan kabar terbaru sudah tiba di meja Anda. Berikut perkembangan
-        guild sejak kemarin.
+        {" "}
+        The latest letters and reports have arrived. Here is what changed since
+        yesterday.{" "}
       </p>
       <div className="g-summary-list">
-        {query.isPending ? <p role="status">Membuka kabar hari ini…</p> : null}
+        {query.isPending ? <p role="status">Loading today’s reports…</p> : null}
         {query.error ? <p role="alert">{query.error.message}</p> : null}
         {reports
           .filter((report) => report.day === day)
@@ -36,14 +38,14 @@ export default function DaySummary({ onClose }: { onClose: () => void }) {
               <div>
                 <Badge tone={report.type === "world" ? "gold" : "green"}>
                   {report.type === "expedition"
-                    ? "Ekspedisi"
+                    ? "Expedition"
                     : report.type === "academy"
-                      ? "Pendidikan"
+                      ? "Education"
                       : report.type === "health"
-                        ? "Kesehatan"
+                        ? "Health"
                         : report.type === "guild"
-                          ? "Keuangan"
-                          : "Kabar wilayah"}
+                          ? "Finances"
+                          : "Regional news"}
                 </Badge>
                 <h3>{report.title}</h3>
                 <p>{report.body}</p>
@@ -54,7 +56,7 @@ export default function DaySummary({ onClose }: { onClose: () => void }) {
                     }
                   >
                     {report.gold >= 0 ? "+" : ""}
-                    {report.gold} G
+                    {formatMoney(report.gold)}
                   </strong>
                 ) : null}
               </div>
@@ -67,10 +69,10 @@ export default function DaySummary({ onClose }: { onClose: () => void }) {
           href="/reports"
           onClick={close}
         >
-          Buka buku laporan
-          <ArrowRight size={15} />
+          {" "}
+          Open report ledger <ArrowRight size={15} />
         </Link>
-        <Button onClick={close}>Mulai mengelola</Button>
+        <Button onClick={close}>Begin managing</Button>
       </div>
     </Drawer>
   );

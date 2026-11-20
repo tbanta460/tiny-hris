@@ -18,13 +18,14 @@ import {
   monsterById,
   encounterSkillProfile,
   battleLabels,
+  monsterTierLabels,
 } from "@/Data/monsters";
-import { canDeploy, formatGold, KIND_LABELS } from "@/Data/guildPrototype";
+import { canDeploy, formatMoney, KIND_LABELS } from "@/Data/guildPrototype";
 import {
   Badge,
   Button,
   Drawer,
-  Gold,
+  Money,
   JobLabel,
   MemberStatus,
   Portrait,
@@ -51,13 +52,13 @@ export default function DispatchDrawer({
   const request = state.requests.find((entry) => entry.id === requestId);
   if (detail.isPending)
     return (
-      <Drawer title="Membuka permintaan…" onClose={close}>
-        <p role="status">Memuat surat dan kebutuhan tim.</p>
+      <Drawer title="Opening request…" onClose={close}>
+        <p role="status">Loading the letter and team requirements.</p>
       </Drawer>
     );
   if (detail.error)
     return (
-      <Drawer title="Permintaan belum tersedia" onClose={close}>
+      <Drawer title="Request unavailable" onClose={close}>
         <p role="alert">{detail.error.message}</p>
       </Drawer>
     );
@@ -81,7 +82,7 @@ export default function DispatchDrawer({
     <Drawer
       wide
       title={request.title}
-      eyebrow={`${KIND_LABELS[request.kind].toUpperCase()}${requiredLeaderRank(request) ? ` · RANK ${request.rank}` : " · BANTUAN WILAYAH"}`}
+      eyebrow={`${KIND_LABELS[request.kind].toUpperCase()}${requiredLeaderRank(request) ? ` · RANK ${request.rank}` : " · REGIONAL ASSISTANCE"}`}
       onClose={close}
     >
       <div
@@ -92,8 +93,7 @@ export default function DispatchDrawer({
           {request.location}
         </Badge>
         <Badge>
-          <Clock3 size={10} />
-          Estimasi {request.duration} hari
+          <Clock3 size={10} /> Estimate {request.duration} days{" "}
         </Badge>
         {priority ? (
           <Badge
@@ -104,21 +104,21 @@ export default function DispatchDrawer({
         ) : null}
         <Badge tone={request.kind === "story" ? "green" : "neutral"}>
           {request.kind === "story"
-            ? "Selalu tersedia"
+            ? "Always available"
             : request.deadline
-              ? `Batas terima: hari ${request.deadline}`
-              : "Tanpa tenggat penerimaan"}
+              ? `Accept by day ${request.deadline}`
+              : "No acceptance deadline"}
         </Badge>
       </div>
       <p className="g-body-copy">{request.description}</p>
       {institution ? (
         <p className="relation-quest-note">
-          {institution.name} · Hubungan +{RELATION_SUCCESS} jika berhasil,{" "}
-          {RELATION_FAILURE} jika gagal.
+          {institution.name} · Relationship +{RELATION_SUCCESS} on success,{" "}
+          {RELATION_FAILURE} on failure.{" "}
         </p>
       ) : null}
       <details className="c-fold">
-        <summary>Surat lengkap</summary>
+        <summary>Full letter</summary>
         <p className="g-body-copy">{request.briefing}</p>
       </details>
       {monster ? (
@@ -126,9 +126,12 @@ export default function DispatchDrawer({
           <h3>
             {monster.name} ×{request.encounter!.count}
           </h3>
+          <Badge tone={monster.tier >= 4 ? "rust" : "gold"}>
+            Tier {monster.tier} · {monsterTierLabels[monster.tier]}
+          </Badge>
           <p>{monster.weakness}</p>
           <details className="c-fold">
-            <summary>Stat dan kemampuan lawan</summary>
+            <summary>Enemy stats and abilities</summary>
             <dl className="w-battle-stats">
               {Object.entries(battleLabels).map(([key, label]) => (
                 <div key={key}>
@@ -160,23 +163,25 @@ export default function DispatchDrawer({
       ) : null}
       <div className="g-detail-info">
         <div>
-          <span>Pemberi permintaan</span>
+          <span>Issuer</span>
           <strong>{request.issuer}</strong>
         </div>
         <div>
-          <span>Imbalan penugasan</span>
+          <span>Assignment reward</span>
           <strong>
-            <Gold amount={formatGold(request.reward)} />
+            <Money amount={formatMoney(request.reward)} />
           </strong>
         </div>
       </div>
       <p className="g-section-note member-reward-note">
-        30% imbalan dibagi rata kepada anggota yang kembali; sisanya masuk kas
-        guild.
+        {" "}
+        30% of the reward is shared among returning members; the remainder
+        enters guild funds.{" "}
       </p>
       {request.equipmentRewards?.length ? (
         <p className="member-reward-note">
-          Hadiah peralatan:{" "}
+          {" "}
+          Equipment rewards:{" "}
           {request.equipmentRewards
             .map(
               (entry) =>
@@ -194,11 +199,14 @@ export default function DispatchDrawer({
               disabled={state.busy}
               onClick={() => state.startChapter(request.id)}
             >
-              Mulai Bab
+              {" "}
+              Start Book{" "}
             </Button>
           ) : (
             <p>
-              Bab sudah dimulai. Lanjutkan hari untuk menerima kabar pertama.
+              {" "}
+              This book has started. Advance the day to receive the first
+              report.{" "}
             </p>
           )}
         </div>
@@ -214,10 +222,12 @@ export default function DispatchDrawer({
             onRecommend={setSelected}
           />
           <h3 className="g-section-label">
-            SUSUN TIM · PILIH {request.partySize}–4 ANGGOTA
+            {" "}
+            ASSEMBLE TEAM · SELECT {request.partySize}–4 MEMBERS{" "}
           </h3>
           <p className="g-section-note" style={{ marginBottom: 13 }}>
-            Pertimbangkan kemampuan, kondisi, dan keragaman job anggota.
+            {" "}
+            Consider attributes, condition, and job variety.{" "}
           </p>
           {state.members.map((member) => {
             const available = canDeploy(member);
@@ -248,7 +258,7 @@ export default function DispatchDrawer({
                 </div>
                 <input
                   type="checkbox"
-                  aria-label={`Pilih ${member.name}`}
+                  aria-label={`Choose ${member.name}`}
                   checked={selected.includes(member.id)}
                   disabled={
                     !available ||
@@ -266,16 +276,17 @@ export default function DispatchDrawer({
             );
           })}
           <div className="g-invoice">
-            <span>Dana guild</span>
-            <Gold amount={formatGold(state.gold)} />
-            <span>Biaya persiapan ekspedisi</span>
-            <strong>−{request.cost} G</strong>
-            <span>Perkiraan kembali</span>
-            <strong>Hari {state.day + request.duration}</strong>
+            <span>Guild funds</span>
+            <Money amount={formatMoney(state.gold)} />
+            <span>Expedition preparation cost</span>
+            <strong>−{formatMoney(request.cost)}</strong>
+            <span>Estimated return</span>
+            <strong>Day {state.day + request.duration}</strong>
           </div>
           <div className="g-drawer-actions">
             <Button variant="secondary" onClick={close}>
-              Pertimbangkan dulu
+              {" "}
+              Decide later{" "}
             </Button>
             <Button
               disabled={
@@ -288,7 +299,8 @@ export default function DispatchDrawer({
                 if (await state.dispatch(request.id, selected, stance)) close();
               }}
             >
-              Utus {selected.length || ""} petualang
+              {" "}
+              Dispatch {selected.length || ""} adventurers{" "}
               <ArrowRight size={15} />
             </Button>
           </div>
@@ -299,13 +311,13 @@ export default function DispatchDrawer({
           <p>
             {expedition
               ? expedition.outcome === "success"
-                ? `Tujuan di lokasi telah selesai. Tim sedang pulang dan tiba di guild pada hari ${expedition.returnDay}.`
+                ? `The objective is complete. The team is returning and will arrive on day ${expedition.returnDay}.`
                 : expedition.outcome === "cancelled"
-                  ? `Penugasan telah ditutup. Tim kembali pada hari ${expedition.returnDay}.`
-                  : `Tim sedang menjalankan permintaan ini dan diperkirakan kembali pada hari ${expedition.returnDay}. Lanjutkan hari untuk mengikuti perkembangannya.`
+                  ? `The assignment is closed. The team returns on day ${expedition.returnDay}.`
+                  : `A team is handling this request and is expected back on day ${expedition.returnDay}. Advance the day to follow its progress.`
               : request.status === "completed"
-                ? "Permintaan telah diselesaikan. Laporan hasilnya tersedia di Buku Laporan."
-                : "Pemberi permintaan telah menutup penerimaan untuk pekerjaan ini."}
+                ? "This request is complete. Its report is available in the Report Ledger."
+                : "The issuer has closed this request."}
           </p>
         </div>
       )}

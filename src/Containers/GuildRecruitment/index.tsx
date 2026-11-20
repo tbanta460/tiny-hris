@@ -30,18 +30,18 @@ export default function GuildRecruitmentContainer({
     <>
       <header className="g-page-heading">
         <div>
-          <h1>Pendaftaran Anggota</h1>
-          <p>Bandingkan kemampuan, kebutuhan tim, dan biaya penerimaan.</p>
+          <h1>Member Recruitment</h1>
+          <p>Compare attributes, team needs, and recruitment costs.</p>
         </div>
         <Badge tone={space ? "green" : "rust"}>
           <UserRoundPlus size={12} />
-          {space} tempat tersedia
+          {space} places available{" "}
         </Badge>
       </header>
-      <div className="g-tabs" role="tablist" aria-label="Sumber pendaftaran">
+      <div className="g-tabs" role="tablist" aria-label="Application source">
         {[
-          ["public", `Pendaftaran umum (${regular.length})`],
-          ["academy", `Rekomendasi akademi (${graduates.length})`],
+          ["public", `Open applications (${regular.length})`],
+          ["academy", `Academy recommendations (${graduates.length})`],
         ].map(([value, label]) => (
           <button
             role="tab"
@@ -56,11 +56,11 @@ export default function GuildRecruitmentContainer({
       </div>
       {source === "academy" ? (
         <div className="graduation-banner">
-          <h2>Angkatan Tahun {period.year}</h2>
+          <h2>Year cohort {period.year}</h2>
           <p>
             {period.active
-              ? `Tersedia hingga Hari 5 Musim Dingin · tersisa ${period.remaining} hari.`
-              : "Rekomendasi tersedia selama 10 hari: Hari 26 Musim Gugur–Hari 5 Musim Dingin."}
+              ? `Available through Winter 5 · remaining ${period.remaining} days.`
+              : "Recommendations are available for 10 days: Autumn 26–Winter 5."}
           </p>
         </div>
       ) : null}
@@ -81,14 +81,14 @@ export default function GuildRecruitmentContainer({
             title={
               source === "academy"
                 ? period.active
-                  ? "Semua rekomendasi sudah diterima"
-                  : "Rekomendasi sedang tidak tersedia"
-                : "Belum ada pendaftaran baru"
+                  ? "All recommended graduates have been recruited"
+                  : "Recommendations unavailable"
+                : "No new applications"
             }
             description={
               source === "academy"
-                ? "Akademi mengirim rekomendasi lulusan menjelang Musim Dingin. Kualitas calon mengikuti hubungan saat angkatan diterbitkan."
-                : "Anggota yang sudah diterima dapat dilihat di Anggota Guild."
+                ? "The academy recommends graduates before winter. Candidate quality reflects your relationship when the cohort is published."
+                : "Recruited adventurers appear in Guild Members."
             }
           />
         </section>

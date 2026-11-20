@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeWorld } from "../src/server/guild/world";
-import { createGuildStart } from "../src/server/guild/seed";
+import { createGuildStart } from "./fixtures/experiencedGuild";
 import { guildRules } from "../src/server/guild/rules";
 import { triggerMonsterAttack } from "../src/server/guild/monsterAttack";
 import {

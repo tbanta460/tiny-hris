@@ -43,21 +43,21 @@ export default function InstitutionCard({
         <small>{institution.subtitle}</small>
         <div className="g-institution-relationship">
           <div>
-            <span>Hubungan</span>
+            <span>Relationship</span>
             <strong>{institution.relationship}/100</strong>
           </div>
           <Meter
             value={institution.relationship}
-            label={`Hubungan dengan ${institution.name}`}
+            label={`Relationship with ${institution.name}`}
           />
         </div>
         <div className="g-institution-meta">
           <span>
             {institution.type === "forge"
-              ? "Rawat stok"
+              ? "Maintain stock"
               : institution.type === "academy"
-                ? `${Math.max(0, institution.capacity - occupied)} tempat tersedia`
-                : `${quote.days} hari perawatan`}
+                ? `${Math.max(0, institution.capacity - occupied)} places available`
+                : `${quote.days} days of treatment`}
           </span>
           {institution.type !== "academy" ? (
             <ServicePrice base={quote.baseCost} amount={quote.cost} />
@@ -65,22 +65,24 @@ export default function InstitutionCard({
         </div>
         <Button variant="secondary" onClick={() => onSelect(institution.id)}>
           {institution.type === "forge"
-            ? "Pasokan & perbaikan"
-            : "Pilih layanan"}
+            ? "Supplies & repairs"
+            : "Choose service"}
           <ArrowUpRight size={13} />
         </Button>
         <Link
           className="g-text-link relation-jobs-link"
           href={`/requests?institution=${institution.id}`}
         >
-          Pekerjaan lembaga →
+          {" "}
+          Institution requests →{" "}
         </Link>
         {institution.type === "academy" ? (
           <Link
             className="g-text-link relation-jobs-link"
             href="/recruitment?source=academy"
           >
-            Rekomendasi lulusan →
+            {" "}
+            Graduate recommendations →{" "}
           </Link>
         ) : null}
       </div>

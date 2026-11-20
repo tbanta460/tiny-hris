@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EmptyState, Panel } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { equipmentOwner } from "@/Data/equipment";
-import { formatGold } from "@/Data/guildPrototype";
+import { formatMoney } from "@/Data/guildPrototype";
 import EquipmentCard from "@/Containers/GuildInventory/components/EquipmentCard";
 
 export default function MemberEquipment({ memberId }: { memberId: string }) {
@@ -13,8 +13,8 @@ export default function MemberEquipment({ memberId }: { memberId: string }) {
   const items = equipment.filter((entry) => equipmentOwner(entry) === memberId);
   return (
     <Panel
-      title="Inventori pribadi"
-      eyebrow={`UANG PRIBADI · ${formatGold(member?.gold ?? 0)} G`}
+      title="Personal inventory"
+      eyebrow={`PERSONAL FUNDS · ${formatMoney(member?.gold ?? 0)}`}
     >
       <div className="member-inventory-body">
         <div className="g-equipment-grid">
@@ -25,12 +25,13 @@ export default function MemberEquipment({ memberId }: { memberId: string }) {
         {!items.length ? (
           <EmptyState
             icon={Backpack}
-            title="Inventori masih kosong"
-            description="Dapatkan peralatan dari hadiah penugasan atau beli dari stok guild."
+            title="Inventory empty"
+            description="Earn equipment through assignments or buy it from guild stock."
           />
         ) : null}
         <Link className="g-button g-button-secondary" href="/inventory">
-          Lihat stok & hadiah penugasan <span>↗</span>
+          {" "}
+          View stock & assignment rewards <span>↗</span>
         </Link>
       </div>
     </Panel>

@@ -248,3 +248,15 @@
 .c-arc-entries p {
   font-size: 12px;
 }
+.w-bestiary-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.w-bestiary-filters label { display: grid; gap: 6px; font-size: 12px; }
+.w-bestiary-filters input, .w-bestiary-filters select {
+  width: 100%; min-height: 38px; padding: 8px 10px;
+  border: 1px solid #7a6140; background: #2b231c; color: #f2e5c4;
+}
+@media (max-width: 640px) { .w-bestiary-filters { grid-template-columns: 1fr; } }

@@ -32,31 +32,31 @@ export function openingChronicle() {
     chronicle(
       "west-attack",
       18,
-      "Serangan di Ladang Barat",
-      "Menjelang fajar, kawanan pemakan akar keluar dari Hutan Barat dan merusak petak gandum Alderfall. Petani mundur ke desa. Pengintai memperkirakan kawanan akan mencapai gerbang ibu kota dalam dua hari jika lolos dari ladang.",
+      "Attack on the Western Fields",
+      "Before dawn, root-eating monsters emerged from the western forest and damaged Alderfall’s wheat. Farmers retreated. Scouts expect the group to reach the capital gate in two days if it escapes the fields.",
       ["food", "safety"],
     ),
     chronicle(
       "river-herbs",
       18,
-      "Penyembuh menunggu kiriman herba",
-      "Balai Whitehaven meminta moonleaf dari Mistwood untuk menangani warga yang terluka selama musim monster. Seorang petualang sudah berangkat mengambilnya.",
+      "Healers await herb supplies",
+      "Whitehaven requests Mistwood moonleaf to treat residents injured during monster season. An adventurer is already gathering it.",
       ["health"],
       false,
     ),
     chronicle(
       "river-crossing",
       18,
-      "Jembatan Willowmere roboh",
-      "Banjir menggerus penyangga jembatan. Tukang desa menyiapkan kayu dan tali, sementara pedagang memutar lewat jalan hutan yang sering dilewati monster.",
+      "Willowmere Bridge collapsed",
+      "Flooding eroded the bridge supports. Village builders prepare timber and ropes while merchants detour through a monster-infested forest road.",
       ["safety", "access"],
       false,
     ),
     chronicle(
       "river-mine",
       18,
-      "Pintu tambang Emberfall ditutup",
-      "Mandor Garrick menghentikan giliran kerja setelah kawanan terlihat di mulut tambang. Pengiriman bijih ke Ironroot tertunda.",
+      "Emberfall Mine entrance closed",
+      "Foreman Garrick stopped work after monsters appeared at the mine entrance. Ore deliveries to Ironroot are delayed.",
       ["livelihood"],
       false,
     ),
@@ -65,65 +65,65 @@ export function openingChronicle() {
 
 const gate = {
   id: "west-gate",
-  title: "Pertahankan Gerbang Barat",
+  title: "Defend the West Gate",
   kind: "hunt",
   rank: "II",
-  location: "Gerbang Ibu Kota",
-  issuer: "Garnisun Kerajaan Valencia",
-  description: "Bantu penjaga memukul mundur kawanan sebelum hujan tiba.",
+  location: "Capital Gate",
+  issuer: "Valencia Royal Garrison",
+  description: "Help guards repel the group before the rain arrives.",
   briefing:
-    "Gerbang barat bertahan. Satu tim bisa membantu garnisun menghalau kawanan dan mengamankan lereng di atas Sungai Barat sebelum hujan.",
+    "The West Gate is holding. A team can help the garrison repel monsters and secure the slopes above the West River before rain.",
   reward: 420,
   duration: 1,
   cost: 55,
   recommended: 52,
   partySize: 2,
-  traits: ["Pertahanan", "Dukungan"],
+  traits: ["Defense", "Support"],
   threatReduction: 10,
 } as const;
 
 const river = {
   id: "west-river",
-  title: "Amankan dan murnikan Sungai Barat",
+  title: "Secure and purify the West River",
   kind: "gathering",
   rank: "I",
-  location: "Sungai Barat",
-  issuer: "Penjaga Sungai",
+  location: "West River",
+  issuer: "River Wardens",
   description:
-    "Hentikan aliran racun ke hilir sebelum warga kembali mengambil air.",
+    "Stop poison flowing downstream before residents collect water again.",
   briefing:
-    "Tutup titik pengambilan air dan bantu tabib memurnikan mata air. Air aman akan mencegah kasus baru yang bersumber dari sungai.",
+    "Close the water intake and help healers purify the spring. Safe water prevents new river-related cases.",
   reward: 280,
   duration: 1,
   cost: 30,
   recommended: 38,
   partySize: 1,
-  traits: ["Pengetahuan arkanum", "Dukungan"],
+  traits: ["Arcane knowledge", "Support"],
   threatReduction: 0,
 } as const;
 
 const outbreak = {
   id: "west-outbreak",
-  title: "Bantu tabib merawat warga hilir",
+  title: "Help healers treat downstream residents",
   kind: "escort",
   rank: "I",
   location: "Whitehaven",
-  issuer: "Balai Penyembuhan Whitehaven",
-  description: "Antarkan obat dan bantu perawatan warga hilir.",
+  issuer: "Whitehaven Infirmary",
+  description: "Deliver medicine and assist downstream treatment.",
   briefing:
-    "Tabib membutuhkan kiriman ramuan untuk pasien di desa hilir. Bantu mereka menjangkau warga yang masih sakit.",
+    "Healers need remedies delivered to downstream patients. Help them reach residents who remain ill.",
   reward: 250,
   duration: 1,
   cost: 30,
   recommended: 35,
   partySize: 1,
-  traits: ["Dukungan"],
+  traits: ["Support"],
   threatReduction: 0,
 } as const;
 const riverOutbreak = {
   ...outbreak,
   id: "west-river-outbreak",
-  title: "Antar obat untuk warga terdampak sungai",
+  title: "Deliver medicine to river-affected residents",
 } as const;
 
 export function advanceWesternArc(
@@ -158,8 +158,8 @@ export function advanceWesternArc(
     fieldsSecured = true;
     add(
       "west-intercepted",
-      "Kawanan dicegat di Alderfall",
-      "Tim guild menutup jalur ke ibu kota dan memukul mundur kawanan. Ladang bisa ditanami kembali, meski sebagian panen telah hilang.",
+      "Monsters intercepted at Alderfall",
+      "The guild team blocked the route to the capital and repelled the group. Fields can be replanted, although part of the harvest was lost.",
       ["safety"],
     );
   } else if (arc.phase === "village" && day >= 20) {
@@ -167,8 +167,8 @@ export function advanceWesternArc(
     post(gate, 22);
     add(
       "west-at-gate",
-      "Kawanan mencapai gerbang ibu kota",
-      "Penjaga menutup gerbang barat dan mengalihkan gerobak ke jalur lain. Garnisun meminta bantuan sebelum hujan membawa racun dari lereng ke sungai.",
+      "Monsters reach the capital gate",
+      "Guards closed the West Gate and diverted carts. The garrison requests help before rain washes poison from the slopes into the river.",
       ["safety", "access"],
     );
   }
@@ -178,10 +178,10 @@ export function advanceWesternArc(
     const byGuild = completed.has(gate.id);
     add(
       "west-gate-secured",
-      "Gerbang Barat kembali aman",
+      "The West Gate is safe again",
       byGuild
-        ? "Tim guild dan garnisun memukul mundur kawanan. Gerobak kembali melewati gerbang barat."
-        : "Pasukan cadangan kerajaan mengusir kawanan. Gerbang dibuka kembali dan petani dapat mulai memulihkan ladang.",
+        ? "The guild and garrison repelled the group. Carts are passing through the West Gate again."
+        : "Royal reserves drove the monsters away. The gate reopened and farmers can restore their fields.",
       ["safety", "access"],
     );
   }
@@ -190,8 +190,8 @@ export function advanceWesternArc(
     post(river, day + 4);
     add(
       "west-river-tainted",
-      "Racun monster mencapai Sungai Barat",
-      "Hujan membawa limpasan dari lereng pertempuran ke sungai. Air di hilir berubah keruh. Penjaga sungai meminta guild membantu mengamankan sumber air.",
+      "Monster poison reaches the West River",
+      "Rain carried battlefield runoff into the river. Downstream water is cloudy. River wardens request help securing the water source.",
       ["food"],
     );
   }
@@ -202,10 +202,10 @@ export function advanceWesternArc(
     arc.riverDay = null;
     add(
       "west-river-clean",
-      "Sungai Barat kembali aman",
+      "The West River is safe again",
       completed.has(river.id)
-        ? "Tim guild dan tabib memurnikan sumber air. Desa hilir boleh membuka tempat pengambilan air kembali."
-        : "Tabib kerajaan menutup sumber racun dan memurnikan air. Penjaga sungai membuka kembali titik pengambilan air.",
+        ? "Guild members and healers purified the water. Downstream villages may reopen their water intakes."
+        : "Royal healers contained the poison and purified the water. River wardens reopened collection sites.",
       ["food"],
     );
   }
@@ -216,8 +216,8 @@ export function advanceWesternArc(
       chronicle(
         "west-fever-started",
         day,
-        "Demam rawa dilaporkan di hilir",
-        "Tabib Whitehaven menemukan demam rawa di permukiman hilir. Mereka meminta guild membantu mengantar ramuan ke rumah warga.",
+        "Marsh fever reported downstream",
+        "Whitehaven identified marsh fever downstream. The healers request help delivering remedies to residents.",
         ["health"],
         false,
       ),
@@ -230,15 +230,15 @@ export function advanceWesternArc(
       post(riverOutbreak, day + 5);
       add(
         "west-outbreak-started",
-        "Wabah racun dilaporkan di hilir",
-        "Tabib Whitehaven menerima warga yang sakit setelah mengambil air dari Sungai Barat. Mereka mengaitkan kasus itu dengan pencemaran dari lereng Gerbang Barat.",
+        "Poison outbreak reported downstream",
+        "Whitehaven received patients who used West River water. The cases are linked to contamination from the West Gate slopes.",
         ["health"],
       );
     } else {
       add(
         "west-outbreak-worse",
-        "Air tercemar memperburuk wabah hilir",
-        "Tabib Whitehaven melaporkan kondisi pasien demam rawa memburuk setelah air tercemar mencapai desa. Perawatan berlanjut sambil penjaga sungai menutup sumber racun.",
+        "Contaminated water worsens the downstream outbreak",
+        "Whitehaven reports that marsh fever worsened after contaminated water reached the village. Treatment continues while wardens contain the poison source.",
         ["health"],
       );
     }
@@ -254,10 +254,10 @@ export function advanceWesternArc(
       chronicle(
         "west-outbreak-contained-" + day,
         day,
-        "Tabib menyatakan wabah terkendali",
+        "Healers declare the outbreak controlled",
         arc.outbreakLinked
-          ? "Sumber air kembali aman. Tabib merawat warga yang masih sakit dan tidak melaporkan penyebaran baru dari sungai."
-          : "Tabib merampungkan penanganan demam rawa dan memantau warga yang sudah pulih.",
+          ? "The water is safe again. Healers treat remaining patients and report no new river-related spread."
+          : "Healers completed marsh fever treatment and are monitoring recovered residents.",
         ["health"],
         arc.outbreakLinked,
       ),

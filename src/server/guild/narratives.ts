@@ -136,6 +136,7 @@ export function advanceNarrative(
       const remainsId = "remains-main-poison-2";
       state.world.remains.push({
         id: remainsId,
+        remainsType: "corpse",
         monsterId: "stone-boar",
         count: 1,
         locationId: "alderfall",

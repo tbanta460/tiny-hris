@@ -36,17 +36,19 @@ export default function MissionAdvice({
   return (
     <section
       className="mission-advice"
-      aria-label="Rekomendasi dan risiko penugasan"
+      aria-label="Assignment recommendations and risks"
     >
-      <h3>Rekomendasi tim</h3>
+      <h3>Recommended team</h3>
       {requiredLeaderRank(request) > 0 ? (
         <p className="mission-stance-note">
-          Pemimpin tim minimal rank {roman(requiredLeaderRank(request))}.
+          {" "}
+          Minimum leader rank {roman(requiredLeaderRank(request))}.
         </p>
       ) : null}
       {!request.encounter ? (
         <p className="mission-stance-note">
-          Mengutamakan{" "}
+          {" "}
+          Prioritizes{" "}
           {Object.keys(taskProfile(request).weights)
             .map((key) => ATTRIBUTE_LABELS[key as Attribute])
             .join(", ")}
@@ -61,7 +63,7 @@ export default function MissionAdvice({
         ))}
       </p>
       <details className="c-fold">
-        <summary>Alasan rekomendasi</summary>
+        <summary>Recommendation reasons</summary>
         <ul>
           {suggestions.map((item, index) => (
             <li key={index}>
@@ -77,13 +79,15 @@ export default function MissionAdvice({
           onRecommend(recommendTeam(roster, request, equipment, stance))
         }
       >
-        Pilih tim yang disarankan
+        {" "}
+        Use suggested team{" "}
       </button>
       <label
         className="mission-stance-label"
         htmlFor={`mission-stance-${request.id}`}
       >
-        Sikap penugasan
+        {" "}
+        Mission stance{" "}
       </label>
       <select
         id={`mission-stance-${request.id}`}
@@ -106,30 +110,31 @@ export default function MissionAdvice({
           </p>
           <dl className="mission-risk-values">
             <div>
-              <dt>Cedera</dt>
+              <dt>Injury</dt>
               <dd>{riskLabels[assessment.injuryRisk]}</dd>
             </div>
             <div>
-              <dt>Kematian</dt>
+              <dt>Death</dt>
               <dd>{riskLabels[assessment.deathRisk]}</dd>
             </div>
             {request.encounter ? (
               <div>
-                <dt>Menjangkau target</dt>
+                <dt>Reaches target</dt>
                 <dd>
-                  {assessment.reachCount}/{members.length} anggota
+                  {assessment.reachCount}/{members.length} members{" "}
                 </dd>
               </div>
             ) : null}
           </dl>
           {assessment.deathRisk !== "none" ? (
             <p className="mission-lethal">
-              Anggota dapat gugur. Kematian bersifat permanen.
-              {!assessment.healerCount ? " Tim belum memiliki penyembuh." : ""}
+              {" "}
+              Members may die. Death is permanent.{" "}
+              {!assessment.healerCount ? " The team has no healer." : ""}
             </p>
           ) : null}
           <details className="c-fold">
-            <summary>Kondisi tiap anggota</summary>
+            <summary>Individual conditions</summary>
             <ul>
               {assessment.risks.map((risk) => (
                 <li key={risk.memberId}>
@@ -140,16 +145,14 @@ export default function MissionAdvice({
                     }
                     :
                   </strong>{" "}
-                  {risk.canReach
-                    ? "Dapat berkontribusi"
-                    : "Tidak menjangkau target"}{" "}
-                  · Cedera{" "}
+                  {risk.canReach ? "Can contribute" : "Cannot reach target"} ·
+                  Injury{" "}
                   {risk.healthLoss < 15
-                    ? "ringan"
+                    ? "light"
                     : risk.healthLoss < 40
-                      ? "sedang"
-                      : "berat"}
-                  {risk.critical ? " · Risiko kritis" : ""}
+                      ? "moderate"
+                      : "severe"}
+                  {risk.critical ? " · Critical risk" : ""}
                 </li>
               ))}
             </ul>
@@ -157,7 +160,8 @@ export default function MissionAdvice({
         </>
       ) : (
         <p className="mission-stance-note">
-          Pilih anggota untuk melihat perkiraan hasil dan risiko.
+          {" "}
+          Select members to preview the outcome and risks.{" "}
         </p>
       )}
     </section>

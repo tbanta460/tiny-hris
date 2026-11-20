@@ -14,15 +14,12 @@ export default function MemberHistory({ memberId }: { memberId: string }) {
     report.memberIds?.includes(memberId),
   );
   return (
-    <Panel
-      title="Catatan perjalanan"
-      eyebrow="PRESTASI, PENDIDIKAN & PENGALAMAN"
-    >
+    <Panel title="Journey log" eyebrow="ACHIEVEMENTS, EDUCATION & EXPERIENCE">
       <div className="g-member-task-list">
         {history.length ? (
           history.map((report) => (
             <article key={report.id}>
-              <Badge>Hari {report.day}</Badge>
+              <Badge>Day {report.day}</Badge>
               <h3 style={{ marginTop: 8 }}>{report.title}</h3>
               <p>{report.body}</p>
             </article>
@@ -30,19 +27,20 @@ export default function MemberHistory({ memberId }: { memberId: string }) {
         ) : (
           <EmptyState
             icon={BookOpen}
-            title="Halaman pertama masih kosong"
-            description="Penugasan, pendidikan, dan perawatan yang selesai akan tercatat di sini."
+            title="The first page is still blank"
+            description="Completed assignments, training, and treatment will be recorded here."
           />
         )}
       </div>
-      {query.isPending ? <p role="status">Membuka riwayat…</p> : null}
+      {query.isPending ? <p role="status">Loading history…</p> : null}
       {query.error ? <p role="alert">{query.error.message}</p> : null}
       {query.hasNextPage ? (
         <Button
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          Muat riwayat berikutnya
+          {" "}
+          Load more history{" "}
         </Button>
       ) : null}
     </Panel>

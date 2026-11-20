@@ -18,7 +18,7 @@ export function setDebugCalendar(
     dayOfSeason < 1 ||
     dayOfSeason > 30
   )
-    throw new Error("Tanggal uji tidak valid.");
+    throw new Error("Invalid test date.");
   const target = nextCalendarDate(previous.day, seasonIndex, dayOfSeason);
   const delta = target - previous.day;
   if (!delta) return structuredClone(previous);

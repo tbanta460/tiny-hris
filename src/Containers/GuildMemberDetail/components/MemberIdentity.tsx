@@ -1,6 +1,6 @@
 "use client";
 import { Moon, GraduationCap, HeartPulse } from "lucide-react";
-import { formatGold } from "@/Data/guildPrototype";
+import { formatMoney } from "@/Data/guildPrototype";
 import { memberStamina, staminaTone } from "@/Data/memberCondition";
 import {
   Button,
@@ -11,6 +11,8 @@ import {
 } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import type { Adventurer } from "@/Types/guild";
+import { qualityLabels } from "@/Data/memberBalance";
+import { Badge } from "@/Components/GuildUI";
 
 export default function MemberIdentity({
   member,
@@ -23,10 +25,10 @@ export default function MemberIdentity({
   const available = ["ready", "rest"].includes(member.status);
   const stamina = memberStamina(member);
   const condition = [
-    ["Kesehatan", member.health, "green"],
+    ["Health", member.health, "green"],
     ["Mood", member.mood, member.mood >= 65 ? "green" : "gold"],
     ["Stamina", stamina, staminaTone(stamina)],
-    ["Kepercayaan pada guild", member.trust, "green"],
+    ["Trust in the guild", member.trust, "green"],
   ] as const;
   return (
     <aside className="g-panel g-profile-card">
@@ -34,19 +36,34 @@ export default function MemberIdentity({
       <h2>{member.name}</h2>
       <JobLabel member={member} />
       <MemberStatus member={member} />
+      {member.startingQuality ? (
+        <Badge
+          tone={
+            member.startingQuality === "excellent"
+              ? "violet"
+              : member.startingQuality === "promising"
+                ? "gold"
+                : "neutral"
+          }
+        >
+          {qualityLabels[member.startingQuality]}
+        </Badge>
+      ) : null}
       {member.death ? (
         <p className="member-death-note">
-          Gugur pada hari {member.death.day}. {member.death.cause}. Riwayat
-          anggota tetap tersimpan.
+          {" "}
+          Fell on day {member.death.day}. {member.death.cause}. This member’s
+          history is preserved.{" "}
         </p>
       ) : null}
       <p>
-        {member.age} tahun · {member.origin}
+        {member.age} years · {member.origin}
         <br />
         {member.activity}
       </p>
       <p className="member-wallet">
-        Uang pribadi <strong>{formatGold(member.gold ?? 0)} G</strong>
+        {" "}
+        Personal funds <strong>{formatMoney(member.gold ?? 0)}</strong>
       </p>
       <div className="g-profile-stats">
         {condition.map(([label, value, tone]) => (
@@ -63,24 +80,21 @@ export default function MemberIdentity({
         disabled={!available || !!member.injury}
         onClick={() => onService("solmere")}
       >
-        <GraduationCap size={14} />
-        Kirim ke akademi
+        <GraduationCap size={14} /> Send to academy{" "}
       </Button>
       <Button
         disabled={!available}
         variant={member.injury ? "danger" : "secondary"}
         onClick={() => onService("whitehaven")}
       >
-        <HeartPulse size={14} />
-        Jadwalkan perawatan
+        <HeartPulse size={14} /> Schedule treatment{" "}
       </Button>
       <Button
         disabled={!available}
         variant="ghost"
         onClick={() => rest(member.id)}
       >
-        <Moon size={14} />
-        Jadwalkan istirahat
+        <Moon size={14} /> Schedule rest{" "}
       </Button>
     </aside>
   );

@@ -4,11 +4,11 @@ import type { AttackRegion } from "@/Types/monsterAttack";
 import type { CommunityArea, GuildState, WorldState } from "@/Types/guild";
 
 export const needLabels: Record<CommunityArea, string> = {
-  food: "Pangan & Air",
-  health: "Kesehatan",
-  safety: "Keamanan",
-  access: "Akses & Distribusi",
-  livelihood: "Penghidupan",
+  food: "Food & Water",
+  health: "Health",
+  safety: "Safety",
+  access: "Access & Distribution",
+  livelihood: "Livelihood",
 };
 export const needKeys = Object.keys(needLabels) as CommunityArea[];
 type Scores = Record<CommunityArea, number>;
@@ -46,68 +46,64 @@ export const worldLocations: WorldLocation[] = [
     initial: true,
     position: [56, 40],
     description:
-      "Ibu kota lembah Valenwood di sisi timur Sungai Barat, tempat berdirinya Silverbranch.",
+      "The capital of Valenwood valley, east of the West River and home to Silverbranch.",
     population: 12000,
-    role: "Pusat perdagangan, pertahanan, pendidikan, dan penyembuhan",
-    production: ["Peralatan", "Ramuan", "Jasa perdagangan"],
-    dependencies: [
-      "Gandum Alderfall",
-      "Air Sungai Barat",
-      "Jembatan Willowmere",
-    ],
-    strategic: "Gerbang Barat mengatur arus pasokan utama menuju ibu kota.",
+    role: "Trade, defense, education, and healing hub",
+    production: ["Equipment", "Remedies", "Trade services"],
+    dependencies: ["Alderfall wheat", "West River water", "Willowmere Bridge"],
+    strategic: "The West Gate regulates the capital’s main supply route.",
     weights: { food: 30, health: 75, safety: 70, access: 50, livelihood: 60 },
     baseline: { food: 92, health: 94, safety: 96, access: 94, livelihood: 94 },
     sites: [
       {
         id: "food-storehouse",
-        name: "Gudang Pangan Aurelia",
-        purpose: "Penyimpanan cadangan pangan ibu kota",
+        name: "Aurelia Food Storehouse",
+        purpose: "Capital food reserves",
       },
       {
         id: "guildhall",
-        name: "Balai Silverbranch",
-        purpose: "Pengelolaan guild dan penerimaan surat",
+        name: "Silverbranch Hall",
+        purpose: "Guild management and incoming letters",
       },
       {
         id: "square",
-        name: "Alun-alun",
-        purpose: "Pertemuan warga dan pengumuman kerajaan",
+        name: "Town Square",
+        purpose: "Public gatherings and royal announcements",
       },
       {
         id: "market",
-        name: "Pasar Aurelia",
-        purpose: "Perdagangan pangan dan perlengkapan",
+        name: "Aurelia Market",
+        purpose: "Food and equipment trade",
       },
       {
         id: "alley",
-        name: "Gang Lentera",
-        purpose: "Permukiman padat dan jalan kecil",
+        name: "Lantern Alley",
+        purpose: "Dense housing and narrow streets",
       },
       {
         id: "west-gate",
-        name: "Gerbang Barat",
-        purpose: "Pintu pasokan dari desa",
+        name: "West Gate",
+        purpose: "Village supply entrance",
       },
       {
         id: "east-gate",
-        name: "Gerbang Timur",
-        purpose: "Jalur ke kawasan timur",
+        name: "East Gate",
+        purpose: "Route to the eastern district",
       },
       {
         id: "palace",
-        name: "Kawasan Istana",
-        purpose: "Pemerintahan dan garnisun",
+        name: "Palace District",
+        purpose: "Government and garrison",
       },
       {
         id: "academy",
-        name: "Akademi Solmere",
-        purpose: "Pendidikan dan penelitian",
+        name: "Solmere Academy",
+        purpose: "Education and research",
       },
       {
         id: "healer",
-        name: "Balai Whitehaven",
-        purpose: "Perawatan warga dan petualang",
+        name: "Whitehaven Infirmary",
+        purpose: "Care for residents and adventurers",
       },
     ],
   },
@@ -118,28 +114,32 @@ export const worldLocations: WorldLocation[] = [
     initial: true,
     position: [29, 54],
     description:
-      "Desa lumbung di tepi Hutan Mistwood, sebelah barat Aurelia. Saluran dari Sungai Barat mengairi ladang gandum yang menyuplai ibu kota.",
+      "A farming village beside Mistwood Forest, west of Aurelia. Channels from the West River irrigate wheat fields that supply the capital.",
     population: 900,
-    role: "Pemasok pangan pokok",
-    production: ["Gandum", "Ternak", "Sayuran"],
-    dependencies: ["Sungai Barat", "Jalan Barat"],
+    role: "Staple food supplier",
+    production: ["Wheat", "Livestock", "Vegetables"],
+    dependencies: ["West River", "West Road"],
     strategic:
-      "Panen desa kecil ini menopang sebagian besar pasokan gandum lembah.",
+      "This small village’s harvest supplies much of the valley’s wheat.",
     weights: { food: 50, health: 10, safety: 10, access: 20, livelihood: 20 },
     baseline: { food: 95, health: 92, safety: 94, access: 92, livelihood: 92 },
     sites: [
       {
         id: "village-square",
-        name: "Pusat Desa",
-        purpose: "Pertemuan petani dan pos bantuan",
+        name: "Village Square",
+        purpose: "Farmers’ meeting place and aid post",
       },
-      { id: "west-fields", name: "Ladang Barat", purpose: "Produksi gandum" },
-      { id: "granary", name: "Lumbung", purpose: "Cadangan pangan" },
-      { id: "well", name: "Sumur Desa", purpose: "Air rumah tangga" },
+      {
+        id: "west-fields",
+        name: "Western Fields",
+        purpose: "Wheat production",
+      },
+      { id: "granary", name: "Granary", purpose: "Food reserves" },
+      { id: "well", name: "Village Well", purpose: "Household water" },
       {
         id: "village-gate",
-        name: "Jalan Masuk",
-        purpose: "Pengiriman hasil panen",
+        name: "Village Entrance",
+        purpose: "Harvest shipments",
       },
     ],
   },
@@ -150,158 +150,159 @@ export const worldLocations: WorldLocation[] = [
     initial: true,
     position: [39, 83],
     description:
-      "Desa di tepi barat Sungai Barat, sebelah selatan Aurelia. Pedagang mengikuti jalan tepian menuju Jembatan Willowmere untuk menyeberang ke ibu kota.",
+      "A village on the West River’s western bank, south of Aurelia. Merchants follow the riverside road to Willowmere Bridge to reach the capital.",
     population: 1700,
-    role: "Penghubung perdagangan sungai",
-    production: ["Ikan", "Kayu", "Jasa angkut"],
-    dependencies: ["Jembatan Willowmere", "Sungai Barat"],
-    strategic: "Penyeberangan mengatur arus gerobak dan pengiriman antardesa.",
+    role: "River trade connection",
+    production: ["Fish", "Timber", "Hauling services"],
+    dependencies: ["Willowmere Bridge", "West River"],
+    strategic: "The crossing regulates carts and deliveries between villages.",
     weights: { food: 20, health: 15, safety: 20, access: 30, livelihood: 20 },
     baseline: { food: 92, health: 93, safety: 95, access: 96, livelihood: 93 },
     sites: [
       {
         id: "fish-market",
-        name: "Pasar Ikan",
-        purpose: "Pasokan pangan dan perdagangan hasil sungai",
+        name: "Fish Market",
+        purpose: "Food supply and river trade",
       },
       {
         id: "storehouse",
-        name: "Gudang Willowmere",
-        purpose: "Cadangan pangan desa",
+        name: "Willowmere Storehouse",
+        purpose: "Village food reserves",
       },
       {
         id: "willow-square",
-        name: "Pusat Desa",
-        purpose: "Pasar kecil dan rumah penduduk",
+        name: "Village Square",
+        purpose: "Small market and homes",
       },
       {
         id: "riverside",
-        name: "Permukiman Tepi Sungai",
-        purpose: "Tempat tinggal warga hilir",
+        name: "Riverside Homes",
+        purpose: "Homes of downstream residents",
       },
       {
         id: "water-intake",
-        name: "Tempat Pengambilan Air",
-        purpose: "Pasokan air warga",
+        name: "Water Intake",
+        purpose: "Community water supply",
       },
       {
         id: "watchpost",
-        name: "Pos Penjaga",
-        purpose: "Pengawasan penyeberangan",
+        name: "Watchpost",
+        purpose: "Crossing surveillance",
       },
     ],
   },
   {
     id: "bridge",
-    name: "Jembatan Willowmere",
+    name: "Willowmere Bridge",
     kind: "bridge",
     initial: true,
     position: [48, 64],
     description:
-      "Jembatan di utara Willowmere yang menghubungkan jalan desa di tepi barat dengan jalur Aurelia di tepi timur Sungai Barat.",
-    role: "Penyeberangan utama",
+      "A bridge north of Willowmere connecting the western village road with Aurelia’s route on the West River’s eastern bank.",
+    role: "Main crossing",
     production: [],
-    dependencies: ["Tukang Willowmere"],
-    strategic: "Menyalurkan 70% arus gerobak pada rute Willowmere–Aurelia.",
+    dependencies: ["Willowmere Builders"],
+    strategic: "Carries 70% of cart traffic on the Willowmere–Aurelia route.",
     connects: ["willowmere", "aurelia", "west-road", "river"],
     traffic: 70,
     alternative:
-      "Jalur Hutan Mistwood menghubungkan desa-desa di sisi barat; perjalanan ke Aurelia tetap memerlukan jembatan.",
+      "The Mistwood trail connects western villages; travel to Aurelia still requires the bridge.",
     sites: [],
   },
   {
     id: "mistwood",
-    name: "Hutan Mistwood",
+    name: "Mistwood Forest",
     kind: "forest",
     initial: true,
     position: [14, 39],
-    description: "Hutan Barat, sumber herba dan tempat hidup kawanan monster.",
-    role: "Habitat dan sumber bahan",
-    production: ["Moonleaf", "Kayu", "Hasil buruan"],
-    dependencies: ["Jalur pengintai"],
-    strategic: "Terhubung langsung ke Ladang Barat Alderfall.",
+    description:
+      "Western woodland providing herbs and habitat for monster groups.",
+    role: "Habitat and material source",
+    production: ["Moonleaf", "Timber", "Game meat"],
+    dependencies: ["Scout trail"],
+    strategic: "Directly connected to Alderfall’s Western Fields.",
     connects: ["alderfall", "west-road"],
     habitat: ["thorn-wolf", "stone-boar", "spore-moth"],
     sites: [],
   },
   {
     id: "west-road",
-    name: "Jalan Barat",
+    name: "West Road",
     kind: "road",
     initial: true,
     position: [41, 49],
     description:
-      "Jalan gerobak dari lumbung Alderfall menyusuri sisi barat sungai, lalu melewati Jembatan Willowmere menuju Gerbang Barat Aurelia.",
-    role: "Distribusi pangan",
+      "A cart road from Alderfall’s granaries follows the western riverbank, crosses Willowmere Bridge, and reaches Aurelia’s West Gate.",
+    role: "Food distribution",
     production: [],
-    dependencies: ["Keamanan sepanjang jalan"],
-    strategic: "Membawa 80% kiriman gandum Alderfall.",
+    dependencies: ["Road safety"],
+    strategic: "Carries 80% of Alderfall’s wheat shipments.",
     connects: ["alderfall", "bridge"],
     traffic: 80,
-    alternative: "Jalur tepi hutan · arus terbatas",
+    alternative: "Forest-edge trail · limited traffic",
     habitat: ["goblin-scout", "thorn-wolf"],
     sites: [],
   },
   {
     id: "river",
-    name: "Tepian Sungai Barat",
+    name: "West Riverbank",
     kind: "river",
     initial: true,
     position: [48.5, 78],
     description:
-      "Tempat pengambilan air di tepi timur sungai, di selatan jembatan. Sungai Barat berhulu di pegunungan utara, mengalir di barat Aurelia, lalu menuju Willowmere di hilir. Saluran cabangnya mengairi Alderfall.",
-    role: "Air dan irigasi",
-    production: ["Air", "Ikan"],
-    dependencies: ["Kebersihan hulu"],
+      "A water collection site on the eastern bank, south of the bridge. The West River rises in the northern mountains, passes west of Aurelia, and flows downstream toward Willowmere. A branch channel irrigates Alderfall.",
+    role: "Water and irrigation",
+    production: ["Water", "Fish"],
+    dependencies: ["Upstream water quality"],
     strategic:
-      "Pencemaran hulu dapat mencapai permukiman yang mengambil air di hilir.",
+      "Upstream contamination can reach settlements drawing water downstream.",
     connects: ["alderfall", "aurelia", "willowmere"],
     habitat: ["marsh-slime"],
     sites: [],
   },
   {
     id: "emberfall",
-    name: "Tambang Emberfall",
+    name: "Emberfall Mine",
     kind: "site",
     initial: true,
     position: [77, 49],
-    description: "Tambang bijih yang menyuplai bengkel Ironroot di Aurelia.",
-    role: "Bahan perlengkapan",
-    production: ["Bijih besi"],
-    dependencies: ["Pintu tambang yang aman"],
-    strategic: "Pasokan bengkel guild bergantung pada pengiriman bijih.",
+    description: "An ore mine supplying Ironroot Forge in Aurelia.",
+    role: "Equipment materials",
+    production: ["Iron ore"],
+    dependencies: ["Safe mine entrance"],
+    strategic: "The guild forge’s supplies depend on ore shipments.",
     connects: ["aurelia"],
     habitat: ["stone-boar"],
     sites: [],
   },
   {
     id: "silverdeep",
-    name: "Celah Silverdeep",
+    name: "Silverdeep Rift",
     kind: "site",
     initial: true,
     position: [82, 73],
     description:
-      "Dungeon sepuluh lantai di bawah reruntuhan Silverdeep. Setiap lantai dijaga monster dan seorang penjaga.",
-    role: "Eksplorasi dungeon",
-    production: ["Kristal"],
-    dependencies: ["Jalur pengintai"],
+      "A ten-floor dungeon beneath Silverdeep’s ruins. Each floor houses monsters and a guardian.",
+    role: "Dungeon exploration",
+    production: ["Crystal"],
+    dependencies: ["Scout trail"],
     strategic:
-      "Kalahkan bos untuk membuka lantai berikutnya. Relik yang ditemukan dapat dibagikan kepada anggota ekspedisi.",
+      "Defeat each boss to unlock the next floor. Found relics can be allocated to expedition members.",
     connects: ["aurelia"],
     habitat: ["ruin-golem"],
     sites: [],
   },
   {
     id: "northwatch",
-    name: "Menara Northwatch",
+    name: "Northwatch Tower",
     kind: "site",
     initial: false,
     position: [59, 15],
-    description: "Menara tua yang disebut dalam surat kerajaan.",
-    role: "Lokasi penyelidikan kerajaan",
+    description: "An old tower mentioned in the royal letter.",
+    role: "Royal investigation site",
     production: [],
-    dependencies: ["Jalan utara"],
-    strategic: "Petunjuk segel utara.",
+    dependencies: ["Northern road"],
+    strategic: "Clues to the northern seal.",
     connects: ["aurelia"],
     habitat: ["ruin-golem"],
     sites: [],
@@ -313,38 +314,38 @@ export const worldLocations: WorldLocation[] = [
     initial: false,
     position: [84, 19],
     description:
-      "Desa di balik jalur utara, tempat arsip lama kerajaan disimpan.",
+      "A village beyond the northern route, home to the kingdom’s ancient archives.",
     population: 1300,
-    role: "Desa arsip dan penghasil tanaman obat",
-    production: ["Herba", "Pengetahuan"],
-    dependencies: ["Jalan Utara", "Kiriman peralatan"],
-    strategic: "Penghubung menuju wilayah berikutnya.",
+    role: "Archive village and medicinal crop supplier",
+    production: ["Herbs", "Knowledge"],
+    dependencies: ["North Road", "Equipment deliveries"],
+    strategic: "Connection to the next region.",
     weights: { food: 15, health: 12, safety: 12, access: 15, livelihood: 15 },
     baseline: { food: 88, health: 92, safety: 89, access: 85, livelihood: 88 },
     connects: ["northwatch"],
     sites: [
       {
         id: "archives",
-        name: "Arsip Eldergrove",
-        purpose: "Catatan kerajaan dan penelitian segel",
+        name: "Eldergrove Archives",
+        purpose: "Royal records and seal research",
       },
       {
         id: "herb-gardens",
-        name: "Kebun Herba",
-        purpose: "Produksi tanaman obat",
+        name: "Herb Garden",
+        purpose: "Medicinal crop production",
       },
     ],
   },
 ];
 
 export const locationKinds = {
-  capital: "Ibu kota",
-  village: "Desa",
-  bridge: "Jembatan",
-  forest: "Hutan",
-  road: "Jalan",
-  river: "Sungai",
-  site: "Lokasi khusus",
+  capital: "Capital",
+  village: "Village",
+  bridge: "Bridge",
+  forest: "Forest",
+  road: "Road",
+  river: "River",
+  site: "Special site",
 };
 export const locationById = (id: string) =>
   worldLocations.find((entry) => entry.id === id);
@@ -491,29 +492,29 @@ export function infrastructureState(state: GuildState, id: string) {
         ["burning", "contained"].includes(fire.status),
     );
     if (active)
-      return "Aktivitas di hutan sekitar dibatasi. Jalur bantuan pemadaman tetap tersedia.";
+      return "Nearby forest activities are restricted. Firefighting assistance routes remain open.";
     if (state.forests.zones[zone.id].damage > 0)
-      return "Akses dan hasil hutan sekitar masih dalam pemulihan.";
+      return "Nearby forest access and production are still recovering.";
   }
   if (state.simulationMode === "foundation")
     return id === "river"
-      ? "Titik pengambilan air dapat diakses"
-      : "Jalur dan lokasi dapat diakses";
+      ? "Water collection site accessible"
+      : "Routes and sites accessible";
   if (id === "bridge")
     return complete(state, "willowmere-bridge")
-      ? "Lintasan sementara dibuka"
-      : "Rusak · gerobak harus memutar";
+      ? "Temporary crossing open"
+      : "Damaged · carts must detour";
   if (id === "river")
     return state.westernArc.riverDay === null
-      ? "Sumber air dapat digunakan"
-      : "Tercemar · pengambilan air dibatasi";
+      ? "Water source usable"
+      : "Contaminated · water collection restricted";
   if (id === "west-road")
     return state.westernArc.phase === "gate"
-      ? "Gerbang ditutup · distribusi terganggu"
-      : "Rute distribusi terbuka";
+      ? "Gate closed · distribution disrupted"
+      : "Distribution route open";
   if (id === "emberfall")
     return complete(state, "mine")
-      ? "Pekerja kembali masuk"
-      : "Pintu tambang terhalang monster";
-  return "Dapat dijangkau";
+      ? "Workers returning"
+      : "Mine entrance blocked by monsters";
+  return "Accessible";
 }

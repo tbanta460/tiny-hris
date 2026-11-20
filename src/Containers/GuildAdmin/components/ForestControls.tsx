@@ -31,17 +31,19 @@ export default function ForestControls() {
   return (
     <section
       className="g-panel a-controls forest-debug"
-      aria-label="Admin kebakaran hutan"
+      aria-label="Forest fire administration"
     >
-      <span className="g-eyebrow">HABITAT & KEBAKARAN</span>
-      <h2>Uji kebakaran hutan</h2>
+      <span className="g-eyebrow">HABITATS & FIRES</span>
+      <h2>Forest fire test</h2>
       <p>
-        Musim Panas menjadi peluang utama. Pemicu admin melewati syarat musim,
-        kekeringan, dan jeda; populasi habitat tetap dihitung.
+        {" "}
+        Summer has the highest fire risk. Admin triggers bypass season, dryness,
+        and cooldown checks; habitat populations are still tracked.{" "}
       </p>
       <div className="a-form">
         <label>
-          Zona hutan
+          {" "}
+          Forest zone{" "}
           <select
             value={zoneId}
             onChange={(event) => setZoneId(event.target.value as ForestZoneId)}
@@ -54,7 +56,8 @@ export default function ForestControls() {
           </select>
         </label>
         <label>
-          Tingkat kebakaran
+          {" "}
+          Fire severity{" "}
           <select
             value={tier}
             onChange={(event) => setTier(event.target.value as AttackTier)}
@@ -72,32 +75,35 @@ export default function ForestControls() {
           disabled={state.busy}
           onClick={() => state.runCommand(["adminForestFire", zoneId, tier])}
         >
-          Picu kebakaran sekarang
+          {" "}
+          Trigger fire now{" "}
         </Button>
         <Button
           variant="secondary"
           disabled={state.busy}
           onClick={state.nextDay}
         >
-          Lanjut 1 hari
+          {" "}
+          Advance 1 day{" "}
         </Button>
         <Link
           className="g-button g-button-secondary"
           href={`/world/${current.locationId}`}
         >
-          Lihat habitat & permintaan
+          {" "}
+          View habitat & requests{" "}
         </Link>
       </div>
       <details className="c-fold">
-        <summary>Kondisi kering & populasi zona</summary>
+        <summary>Dry conditions & zone population</summary>
         <p>
-          {system.weather === "rain" ? "Hujan" : "Kering"} · {system.dryDays}{" "}
-          hari tanpa hujan · Kekeringan{" "}
-          {system.zones[zoneId].dryness.toFixed(0)}%
+          {system.weather === "rain" ? "Rain" : "Dry"} · {system.dryDays} days
+          without rain · Dryness {system.zones[zoneId].dryness.toFixed(0)}%
         </p>
         <div className="a-form">
           <label>
-            Kekeringan pengujian (%)
+            {" "}
+            Test dryness (%){" "}
             <input
               type="number"
               min={0}
@@ -118,7 +124,8 @@ export default function ForestControls() {
               state.runCommand(["adminForestDryness", zoneId, dryness])
             }
           >
-            Terapkan kondisi kering
+            {" "}
+            Apply dry conditions{" "}
           </Button>
         </div>
         <ul className="forest-residents">
@@ -126,7 +133,8 @@ export default function ForestControls() {
             <li key={resident.monsterId}>
               <strong>
                 {monsterById(resident.monsterId)?.name} ·{" "}
-                {system.zones[zoneId].population[resident.monsterId]} tersisa
+                {system.zones[zoneId].population[resident.monsterId]}{" "}
+                remaining{" "}
               </strong>
               <p>{resident.response}</p>
             </li>
@@ -145,17 +153,19 @@ export default function ForestControls() {
                 </Badge>
               </h3>
               <p>
-                Api {fire.intensity.toFixed(0)}% (
+                {" "}
+                Fire {fire.intensity.toFixed(0)}% (
                 {fire.intensity
                   ? forestTierLabel[forestTier(fire.intensity)]
-                  : "Padam"}
-                ) · Kerusakan {system.zones[fire.zoneId].damage.toFixed(1)}% ·
-                Tekanan migrasi {fire.pressure.toFixed(0)}%
+                  : "Extinguished"}{" "}
+                ) · Damage {system.zones[fire.zoneId].damage.toFixed(1)}% ·
+                Migration pressure {fire.pressure.toFixed(0)}%
               </p>
               <p>
-                Mulai {calendarLabel(fire.startDay)} ·{" "}
-                {fire.forced ? "Pemicu admin" : "Jadwal musim"}
-                {fire.migrationId ? " · Kawanan migrasi sudah tercatat" : ""}
+                {" "}
+                Start {calendarLabel(fire.startDay)} ·{" "}
+                {fire.forced ? "Admin trigger" : "Season schedule"}
+                {fire.migrationId ? " · Migrating group already recorded" : ""}
               </p>
               <div className="a-inline-actions">
                 <Button
@@ -169,7 +179,8 @@ export default function ForestControls() {
                     state.runCommand(["adminForestMigration", fire.id])
                   }
                 >
-                  Picu migrasi habitat
+                  {" "}
+                  Trigger habitat migration{" "}
                 </Button>
                 <Button
                   variant="secondary"
@@ -181,7 +192,8 @@ export default function ForestControls() {
                     state.runCommand(["adminExtinguishForest", fire.id])
                   }
                 >
-                  Padamkan tanpa EXP
+                  {" "}
+                  Extinguish without EXP{" "}
                 </Button>
               </div>
             </article>
@@ -189,14 +201,14 @@ export default function ForestControls() {
       </div>
       {system.migrations.length ? (
         <details className="c-fold">
-          <summary>Kawanan migrasi ({system.migrations.length})</summary>
+          <summary>Migrating groups ({system.migrations.length})</summary>
           <div className="a-table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Asal</th>
+                  <th>Origin</th>
                   <th>Monster</th>
-                  <th>Jumlah</th>
+                  <th>Count</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -208,10 +220,10 @@ export default function ForestControls() {
                     <td>{group.count}</td>
                     <td>
                       {group.status === "moving"
-                        ? "Bergerak / perbatasan"
+                        ? "Moving / at border"
                         : group.status === "attacking"
-                          ? "Menyerang permukiman"
-                          : "Ditangani"}
+                          ? "Attacking settlement"
+                          : "Handled"}
                     </td>
                   </tr>
                 ))}
@@ -221,20 +233,21 @@ export default function ForestControls() {
         </details>
       ) : null}
       <details className="c-fold">
-        <summary>Jadwal kebakaran musim ini ({schedule.length})</summary>
+        <summary>This season’s fire schedule ({schedule.length})</summary>
         <p>
-          Daftar calon event tersimpan sekali. Api baru muncul jika tanggal dan
-          kondisi kering terpenuhi. Sakelar jadwal event juga mengatur pemicu
-          ini.
+          {" "}
+          Candidates are stored once. Fires begin only when the date and dry
+          conditions match. The event schedule toggle also controls these
+          triggers.{" "}
         </p>
         {schedule.length ? (
           <div className="a-table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Tanggal</th>
-                  <th>Zona</th>
-                  <th>Tingkat</th>
+                  <th>Date</th>
+                  <th>Zone</th>
+                  <th>Severity</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -247,10 +260,10 @@ export default function ForestControls() {
                     <td>
                       {
                         {
-                          scheduled: "Terjadwal",
-                          active: "Berjalan",
-                          done: "Padam",
-                          skipped: "Dilewati",
+                          scheduled: "Scheduled",
+                          active: "Running",
+                          done: "Extinguished",
+                          skipped: "Skipped",
                         }[entry.status]
                       }
                       {entry.reason ? <small> · {entry.reason}</small> : null}
@@ -261,7 +274,7 @@ export default function ForestControls() {
             </table>
           </div>
         ) : (
-          <p>Tidak ada calon kebakaran untuk musim ini.</p>
+          <p>No fire candidates this season.</p>
         )}
       </details>
     </section>

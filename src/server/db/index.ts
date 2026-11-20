@@ -7,6 +7,7 @@ import { migrations } from "./migrations";
 import { postgresPoolConfig } from "./config";
 import { migrateLegacyGuilds } from "./upgrade";
 import { seedCatalog } from "./catalog";
+import { migrateEnglishText } from "./englishUpgrade";
 
 export interface Sql {
   query<T extends object>(text: string, values?: unknown[]): Promise<T[]>;
@@ -101,6 +102,11 @@ export async function createDatabase(
           if (migration.version === 4) {
             await seedCatalog(sql);
             await migrateLegacyGuilds(sql);
+          }
+          if (migration.version === 5) await seedCatalog(sql);
+          if (migration.version === 6) {
+            await seedCatalog(sql, true);
+            await migrateEnglishText(sql);
           }
           await sql.query('INSERT INTO "SchemaMigrations" VALUES ($1)', [
             migration.version,

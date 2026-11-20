@@ -22,9 +22,8 @@ export default function GuildLocationContainer({
   const [request, setRequest] = useState<string | null>(null);
   return (
     <div className="guild-location-page">
-      <Link href="/dashboard#peta-wilayah" className="guild-back-link">
-        <ArrowLeft size={14} />
-        Peta Wilayah
+      <Link href="/dashboard#region-map" className="guild-back-link">
+        <ArrowLeft size={14} /> World Map{" "}
       </Link>
       {known && place ? (
         <>
@@ -37,7 +36,7 @@ export default function GuildLocationContainer({
           {scores ? (
             <CommunityIndicators
               scores={scores}
-              title={`Kondisi masyarakat ${place.name}`}
+              title={`Community conditions in ${place.name}`}
             />
           ) : null}
           <LocationDossier
@@ -48,8 +47,8 @@ export default function GuildLocationContainer({
         </>
       ) : (
         <div className="g-panel">
-          <h1>Lokasi belum dikenal</h1>
-          <p>Jalur menuju tempat ini belum terbuka.</p>
+          <h1>Undiscovered location</h1>
+          <p>The route to this location is not yet open.</p>
         </div>
       )}
       {request ? (

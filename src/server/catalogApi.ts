@@ -1,6 +1,15 @@
 import type { Sql } from "./db";
-import type { MonsterDefinition } from "@/Types/monster";
-export async function readMonsters(sql: Sql, id?: string) {
+import type {
+  MonsterDefinition,
+  MonsterCombatEffect,
+  MonsterTier,
+  MonsterFamily,
+  MonsterDisposition,
+} from "@/Types/monster";
+export async function readMonsters(
+  sql: Sql,
+  id?: string,
+): Promise<MonsterDefinition[]> {
   const values = id ? [id] : [];
   const monsters = await sql.query<{
     id: string;
@@ -10,7 +19,10 @@ export async function readMonsters(sql: Sql, id?: string) {
     magic: number;
     resistance: number;
     speed: number;
-    definition: Partial<MonsterDefinition>;
+    tier: MonsterTier;
+    family: MonsterFamily;
+    disposition: MonsterDisposition;
+    definition: Omit<MonsterDefinition, "stats" | "skills" | "habitats">;
   }>(
     `SELECT * FROM catalog_monsters ${id ? "WHERE id=$1" : ""} ORDER BY id LIMIT 50`,
     values,
@@ -20,7 +32,7 @@ export async function readMonsters(sql: Sql, id?: string) {
     id: string;
     name: string;
     description: string;
-    effects: unknown[];
+    effects: MonsterCombatEffect[];
   }>("SELECT * FROM catalog_monster_skills ORDER BY monster_id,id");
   const habitats = await sql.query<{ monster_id: string; location_id: string }>(
     "SELECT * FROM catalog_monster_habitats ORDER BY monster_id,location_id",
@@ -28,6 +40,12 @@ export async function readMonsters(sql: Sql, id?: string) {
   return monsters.map((monster) => ({
     ...monster.definition,
     id: monster.id,
+    tier: monster.tier,
+    family: monster.family,
+    temperament: {
+      ...monster.definition.temperament,
+      disposition: monster.disposition,
+    },
     stats: {
       hp: monster.hp,
       attack: monster.attack,

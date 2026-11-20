@@ -1,4 +1,6 @@
-import { battleLabels, monsterById } from "@/Data/monsters";
+"use client";
+import { useState } from "react";
+import { battleLabels, monsterById, monsterTierLabels } from "@/Data/monsters";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { locationById, needLabels } from "@/Data/world";
 import { Badge } from "@/Components/GuildUI";
@@ -10,11 +12,75 @@ import { useMonstersQuery } from "@/Stores/api/catalog/useMonstersQuery";
 export default function MonsterBestiary() {
   const state = useGuildData();
   const query = useMonstersQuery(state.account.id);
-  const monsters = query.data ?? [];
+  const [search, setSearch] = useState("");
+  const [tier, setTier] = useState("");
+  const [family, setFamily] = useState("");
+  const catalog = query.data ?? [];
+  const families = [
+    ...new Set(
+      catalog.flatMap(({ family }) =>
+        typeof family === "string" && family.trim() ? [family] : [],
+      ),
+    ),
+  ].sort();
+  const monsters = catalog
+    .filter(
+      (monster) =>
+        (!tier || monster.tier === Number(tier)) &&
+        (!family || monster.family === family) &&
+        `${monster.name} ${monster.traits.join(" ")}`
+          .toLowerCase()
+          .includes(search.trim().toLowerCase()),
+    )
+    .sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));
   return (
     <>
-      {query.isPending ? <p role="status">Membuka bestiari…</p> : null}
+      {query.isPending ? <p role="status">Opening bestiary…</p> : null}
       {query.error ? <p role="alert">{query.error.message}</p> : null}
+      <div className="w-bestiary-filters">
+        <label>
+          Search monsters
+          <input
+            type="search"
+            value={search}
+            placeholder="Name or trait…"
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label>
+          Species tier
+          <select
+            value={tier}
+            onChange={(event) => setTier(event.target.value)}
+          >
+            <option value="">All tiers</option>
+            {Object.entries(monsterTierLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                Tier {value} · {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Family
+          <select
+            value={family}
+            onChange={(event) => setFamily(event.target.value)}
+          >
+            <option value="">All families</option>
+            {families.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {!query.isPending && !query.error ? (
+        <p className="g-section-note">
+          {monsters.length} of {catalog.length} species
+        </p>
+      ) : null}
       <div className="w-bestiary-grid">
         {monsters.map((monster) => (
           <article className="g-panel w-monster-card" key={monster.id}>
@@ -22,33 +88,43 @@ export default function MonsterBestiary() {
               <Swords size={24} />
               <div>
                 <span>
-                  {monster.element} · {monster.grouping}
+                  {monster.family} · {monster.element} · {monster.grouping}
                 </span>
                 <h2>{monster.name}</h2>
               </div>
             </div>
             <p>
-              <Badge tone="gold">Data dummy</Badge> {monster.role}
+              <Badge
+                tone={
+                  monster.tier >= 4
+                    ? "rust"
+                    : monster.tier === 3
+                      ? "violet"
+                      : "gold"
+                }
+              >
+                Tier {monster.tier} · {monsterTierLabels[monster.tier]}
+              </Badge>{" "}
+              <Badge tone="neutral">{monster.temperament.disposition}</Badge>
             </p>
             <p>{monster.behavior}</p>
             <p>
-              <strong>Posisi:</strong>{" "}
-              {monster.combat.movement === "flying" ? "Terbang" : "Darat"}
+              <strong>Position:</strong>{" "}
+              {monster.combat.movement === "flying" ? "Flying" : "Ground"}
               {monster.combat.distance
-                ? ` · Jarak target ${monster.combat.distance} m`
-                : " · Jarak dekat"}
+                ? ` · Target distance ${monster.combat.distance} m`
+                : " · Melee range"}
             </p>
             <p>
-              <strong>Sifat:</strong> {monster.traits.join(" · ")}
+              <strong>Traits:</strong> {monster.traits.join(" · ")}
               <br />
               <strong>Habitat:</strong>{" "}
-              {monster.habitats
-                .map((id) => locationById(id)?.name ?? id)
-                .join(", ")}
+              {monster.habitatDescription ??
+                monster.habitats
+                  .map((id) => locationById(id)?.name ?? id)
+                  .join(", ")}
               <br />
-              <strong>Dorongan:</strong> {monster.temperament.motivation}
-              <br />
-              <strong>Pendekatan:</strong> {monster.temperament.approach}
+              <strong>Motivation:</strong> {monster.temperament.motivation}
             </p>
             {forestZones.some((zone) =>
               zone.residents.some(
@@ -56,7 +132,7 @@ export default function MonsterBestiary() {
               ),
             ) ? (
               <p>
-                <strong>Zona hutan:</strong>{" "}
+                <strong>Forest zones:</strong>{" "}
                 {forestZones
                   .filter((zone) =>
                     zone.residents.some(
@@ -78,8 +154,8 @@ export default function MonsterBestiary() {
                 </div>
               ))}
             </dl>
-            <details className="w-monster-details" open>
-              <summary>Skill dan penanganan</summary>
+            <details className="w-monster-details">
+              <summary>Skills and counterplay</summary>
               <ul>
                 {monster.skills.map((skill) => (
                   <li key={skill.id}>
@@ -90,7 +166,7 @@ export default function MonsterBestiary() {
               </ul>
             </details>
             <details className="w-monster-details">
-              <summary>Potensi dampak ke masyarakat</summary>
+              <summary>Potential community impact</summary>
               <ul>
                 {monster.worldEffects.map((effect) => (
                   <li key={effect.id}>
@@ -106,7 +182,7 @@ export default function MonsterBestiary() {
               </ul>
             </details>
             <p>
-              <strong>Pertimbangan tim</strong>
+              <strong>Team considerations</strong>
               <br />
               {monster.weakness}
             </p>
@@ -118,12 +194,12 @@ export default function MonsterBestiary() {
               )}
               <span>
                 {monster.remains === "corpse"
-                  ? "Meninggalkan bangkai"
-                  : "Berubah menjadi kristal"}
+                  ? "Leaves a corpse"
+                  : "Crystallizes on death"}
                 <small>
                   {monster.aftermath.hazard
-                    ? `Risiko penyakit setelah ${monster.aftermath.hazard.delayDays} hari terlantar`
-                    : "Penanganan sisa pertempuran tersedia lewat permintaan"}
+                    ? `Disease risk after ${monster.aftermath.hazard.delayDays} days unattended`
+                    : "Battlefield cleanup is available through requests"}
                   <br />
                   {monster.aftermath.cleanup}
                 </small>
@@ -132,8 +208,11 @@ export default function MonsterBestiary() {
           </article>
         ))}
       </div>
+      {!query.isPending && !query.error && !monsters.length ? (
+        <p>No monsters match these filters.</p>
+      ) : null}
       <section className="g-panel w-remains-log">
-        <h2>Sisa pertempuran yang tercatat</h2>
+        <h2>Recorded battle remains</h2>
         {state.world.remains.length ? (
           state.world.remains.map((remains) => (
             <div key={remains.id}>
@@ -143,15 +222,16 @@ export default function MonsterBestiary() {
               </span>
               <strong>
                 {remains.handledDay === undefined
-                  ? "Menunggu penanganan"
-                  : "Ditangani hari " + remains.handledDay}
+                  ? "Awaiting cleanup"
+                  : "Handled on day " + remains.handledDay}
               </strong>
             </div>
           ))
         ) : (
           <p>
-            Catatan akan muncul ketika tim mengalahkan monster atau sebuah
-            chapter meninggalkan sisa pertempuran.
+            {" "}
+            Records appear after teams defeat monsters or a chapter leaves
+            battle remains.{" "}
           </p>
         )}
       </section>

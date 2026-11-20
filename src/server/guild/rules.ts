@@ -1,3 +1,4 @@
+import { formatMoney } from "@/Data/currency";
 import { recommendationAvailable } from "./academyGraduation";
 import { enterDungeon, advanceDungeonDay } from "./dungeon";
 import { advanceForestWorld } from "./forests";
@@ -60,18 +61,19 @@ export function guildRules(
   };
   const success = (text: string) => set({ notice: { text, tone: "success" } });
   const storyAction = (id: string, play: boolean) => {
-    if (id !== "main" && id !== "rowan") return fail("Cerita tidak ditemukan.");
+    if (id !== "main" && id !== "rowan") return fail("Story not found.");
     if (get().eventSystem)
       return fail(
-        "Cerita demo dinonaktifkan selama pengujian satu event serangan monster.",
+        "Demo stories are disabled while the monster attack event is being tested.",
       );
     const next = advanceNarrative(get(), id as StoryId, play);
-    if (!next) return fail("Chapter ini sudah dibaca atau belum tersedia.");
+    if (!next)
+      return fail("This chapter was already read or is not yet available.");
     set(next);
     success(
       play
-        ? "Cerita dimulai. Chapter pertama telah dibuka."
-        : "Chapter berikutnya dibuka. Kondisi dunia diperbarui.",
+        ? "Story started. The first chapter is open."
+        : "Next chapter opened. World conditions updated.",
     );
     return true;
   };
@@ -85,7 +87,7 @@ export function guildRules(
       const error = enterDungeon(state, floor, ids, stance);
       if (error) return fail(error);
       set(state);
-      success(`Tim berangkat menuju Silverdeep lantai ${floor}.`);
+      success(`The team departs for Silverdeep floor ${floor}.`);
       return true;
     },
     dispatch: (
@@ -94,7 +96,7 @@ export function guildRules(
       stance: MissionStance = "safe",
     ) => {
       if (!["safe", "balanced", "determined"].includes(stance))
-        return fail("Sikap penugasan tidak valid.");
+        return fail("Invalid mission stance.");
       const state = get();
       const request = state.requests.find((entry) => entry.id === requestId);
       const memberIds = [...new Set(ids)];
@@ -102,39 +104,39 @@ export function guildRules(
         memberIds.includes(member.id),
       );
       if (request?.kind === "story")
-        return fail("Buka cerita melalui Play dan Lanjut Chapter.");
+        return fail("Open the story using Play and Next Chapter.");
       if (
         request?.locationId &&
         state.world.discovered[request.locationId] === undefined
       )
-        return fail("Jalur menuju lokasi ini belum terbuka.");
+        return fail("The route to this location is not open.");
       if (
         !request ||
         request.status !== "open" ||
         (request.deadline !== undefined && request.deadline < state.day)
       )
-        return fail("Permintaan ini sudah tidak tersedia.");
+        return fail("This request is no longer available.");
       if (
         members.length !== memberIds.length ||
         members.length < request.partySize ||
         members.length > 4
       )
         return fail(
-          `Pilih ${request.partySize}–4 anggota untuk ekspedisi ini.`,
+          `Choose ${request.partySize}–4 members for this expedition.`,
         );
       if (members.some((member) => !canDeploy(member)))
-        return fail("Sebagian anggota sedang tidak tersedia.");
+        return fail("Some members are unavailable.");
       if (
         state.simulationMode === "foundation" &&
         !requestTravel(request, Object.keys(state.world.discovered))
       )
-        return fail("Rute menuju lokasi penugasan belum tersedia.");
+        return fail("The route to the assignment location is unavailable.");
       if (!teamCertified(members, request))
         return fail(
-          `Permintaan ini membutuhkan pemimpin tim minimal rank ${["", "I", "II", "III", "IV", "V"][requiredLeaderRank(request)]}. Anggota rank lebih rendah boleh mendampingi.`,
+          `This request needs a team leader of at least rank ${["", "I", "II", "III", "IV", "V"][requiredLeaderRank(request)]}. Lower-ranked members may accompany the leader.`,
         );
       if (state.gold < request.cost)
-        return fail("Dana guild belum mencukupi biaya persiapan.");
+        return fail("Insufficient guild funds for preparation.");
       const travel = state.eventSystem
         ? requestTravel(request, Object.keys(state.world.discovered))
         : null;
@@ -183,7 +185,7 @@ export function guildRules(
         ),
       });
       success(
-        `Tim berangkat ke ${request.location}. Perkiraan kembali: hari ${state.day + request.duration}.`,
+        `The team departs for ${request.location}. Estimated return: day ${state.day + request.duration}.`,
       );
       return true;
     },
@@ -193,18 +195,16 @@ export function guildRules(
         (entry) => entry.id === applicantId,
       );
       if (!applicant || !recommendationAvailable(state, applicant))
-        return fail("Pelamar sudah tidak tersedia.");
+        return fail("This applicant is no longer available.");
       if (state.members.some((member) => member.id === applicant.member.id))
-        return fail("Anggota ini sudah direkrut.");
+        return fail("This member has already been recruited.");
       if (
         state.members.filter((entry) => entry.status !== "dead").length >=
         state.capacity
       )
-        return fail(
-          "Kapasitas guild penuh. Perluas fasilitas terlebih dahulu.",
-        );
+        return fail("The guild is full. Expand its facilities first.");
       if (state.gold < applicant.fee)
-        return fail("Dana guild belum mencukupi biaya penerimaan.");
+        return fail("Insufficient guild funds for recruitment.");
       set({
         gold: state.gold - applicant.fee,
         members: [
@@ -223,7 +223,7 @@ export function guildRules(
         ),
       });
       success(
-        `${applicant.member.name} resmi bergabung. Biaya kebutuhan harian bertambah 18 G.`,
+        `${applicant.member.name} has joined. Daily upkeep increases by 18 silver.`,
       );
       return true;
     },
@@ -238,23 +238,25 @@ export function guildRules(
         (entry) => entry.id === institutionId,
       );
       if (!member || !institution || institution.type === "forge")
-        return fail("Layanan tidak ditemukan.");
+        return fail("Service not found.");
       if (!["ready", "rest"].includes(member.status))
-        return fail("Anggota masih menjalankan kegiatan lain.");
+        return fail("This member is occupied with another activity.");
       if (
         institution.type === "academy" &&
         (member.health < 70 || !!member.injury)
       )
-        return fail("Pulihkan kesehatan anggota sebelum mengikuti pendidikan.");
+        return fail(
+          "Restore this member’s health before enrolling in education.",
+        );
       if (institution.type === "healing" && selection)
-        return fail("Program latihan hanya tersedia di akademi.");
+        return fail("Training programs are only available at an academy.");
       const training =
         institution.type === "academy" && selection
           ? trainingPreview(member, selection, institution, state.day)
           : null;
       if (institution.type === "academy" && !training)
         return fail(
-          "Pilih program dan 1–3 atribut yang belum mencapai batas latihan.",
+          "Choose a program and 1–3 attributes below the training limit.",
         );
       const quote = institutionQuote(institution);
       const price = training?.cost ?? quote.cost;
@@ -264,9 +266,9 @@ export function guildRules(
         state.members.filter((entry) => entry.status === status).length >=
         institution.capacity
       )
-        return fail("Kapasitas layanan sedang penuh.");
+        return fail("This service is at capacity.");
       if (state.gold < price)
-        return fail("Dana belum mencukupi biaya layanan.");
+        return fail("Insufficient funds for this service.");
       set({
         gold: state.gold - price,
         members: state.members.map((entry) =>
@@ -274,7 +276,7 @@ export function guildRules(
             ? {
                 ...entry,
                 status,
-                activity: `${training ? training.attributes.join(" & ") : "Pemulihan"} · ${institution.name}`,
+                activity: `${training ? training.attributes.join(" & ") : "Recovery"} · ${institution.name}`,
                 availableDay: endDay,
                 training: training ?? undefined,
                 idleDays: 0,
@@ -283,7 +285,7 @@ export function guildRules(
         ),
       });
       success(
-        `${member.name} dijadwalkan di ${institution.name} sampai hari ${endDay}.`,
+        `${member.name} is scheduled at ${institution.name} until day ${endDay}.`,
       );
       return true;
     },
@@ -291,7 +293,7 @@ export function guildRules(
       const state = get();
       const member = state.members.find((entry) => entry.id === memberId);
       if (!member || !["ready", "rest"].includes(member.status)) {
-        fail("Anggota masih menjalankan kegiatan lain.");
+        fail("This member is occupied with another activity.");
         return;
       }
       set({
@@ -300,23 +302,24 @@ export function guildRules(
             ? {
                 ...entry,
                 status: "rest",
-                activity: "Istirahat terjadwal di guild",
+                activity: "Scheduled rest at the guild",
                 availableDay: state.day + 1,
                 idleDays: 0,
               }
             : entry,
         ),
       });
-      success(`${member.name} mendapat jadwal istirahat satu hari.`);
+      success(`${member.name} is scheduled for one day of rest.`);
     },
     examine: (memberId: string) => {
       const state = get();
       const member = state.members.find((entry) => entry.id === memberId);
       if (!member || !examReadiness(member).eligible)
         return fail(
-          "Ujian memerlukan progres sertifikasi 100, pengalaman lapangan minimal 70, kemampuan sesuai bidang, serta kondisi siap bertugas.",
+          "The exam requires 100 certification progress, at least 70 field experience, sufficient professional ability, and readiness for assignment.",
         );
-      if (state.gold < 180) return fail("Biaya ujian kompetensi adalah 180 G.");
+      if (state.gold < 180)
+        return fail("The certification exam costs 180 silver.");
       set({
         gold: state.gold - 180,
         members: state.members.map((entry) =>
@@ -331,7 +334,7 @@ export function guildRules(
             : entry,
         ),
       });
-      success(`${member.name} lulus ujian kompetensi. Rank meningkat!`);
+      success(`${member.name} passed the certification exam. Rank increased!`);
       return true;
     },
     buyEquipment: (equipmentId: string, memberId: string) => {
@@ -339,7 +342,7 @@ export function guildRules(
       const error = buyMemberEquipment(state, equipmentId, memberId);
       if (error) return fail(error);
       set(state);
-      success("Pembelian selesai. Perlengkapan menjadi milik anggota.");
+      success("Purchase complete. The equipment now belongs to the member.");
       return true;
     },
     claimLoot: (lootId: string, equipmentId: string, memberId: string) => {
@@ -347,7 +350,7 @@ export function guildRules(
       const error = allocateLoot(state, lootId, equipmentId, memberId);
       if (error) return fail(error);
       set(state);
-      success("Hadiah masuk ke inventori pribadi anggota.");
+      success("The reward entered the member’s personal inventory.");
       return true;
     },
     equip: (equipmentId: string, memberId?: string) => {
@@ -357,21 +360,21 @@ export function guildRules(
       set(state);
       success(
         memberId
-          ? "Perlengkapan dipakai."
-          : "Perlengkapan disimpan di inventori pribadi.",
+          ? "Equipment worn."
+          : "Equipment stored in personal inventory.",
       );
       return true;
     },
     partner: (_institutionId: string) => {
       void _institutionId;
-      return fail("Hubungan dibangun melalui penyelesaian pekerjaan lembaga.");
+      return fail("Build relationships by completing institution requests.");
     },
     purchaseStock: (templateId: string, quantity: number) => {
       const state = structuredClone(get());
       const error = purchaseIronrootStock(state, templateId, quantity);
       if (error) return fail(error);
       set(state);
-      success("Stok Ironroot dibeli dan masuk ke gudang guild.");
+      success("Ironroot stock purchased and delivered to the guild warehouse.");
       return true;
     },
     repair: () => {
@@ -385,14 +388,16 @@ export function guildRules(
             entry.condition < 100,
         )
       )
-        return fail("Perlengkapan di gudang sudah dalam kondisi baik.");
+        return fail("Warehouse equipment is already in good condition.");
       const forge = state.institutions.find(
         (entry) => entry.id === "ironroot" && entry.type === "forge",
       );
-      if (!forge) return fail("Bengkel Ironroot belum tersedia.");
+      if (!forge) return fail("Ironroot Forge is unavailable.");
       const quote = institutionQuote(forge);
       if (state.gold < quote.cost)
-        return fail(`Dana belum mencukupi biaya pemeliharaan ${quote.cost} G.`);
+        return fail(
+          `Insufficient funds for maintenance costing ${formatMoney(quote.cost)}.`,
+        );
       set({
         gold: state.gold - quote.cost,
         equipment: state.equipment.map((entry) =>
@@ -401,24 +406,23 @@ export function guildRules(
             : entry,
         ),
       });
-      success("Ironroot merawat perlengkapan yang tersedia di gudang.");
+      success("Ironroot maintained the available warehouse equipment.");
       return true;
     },
     rename: (name: string) => {
       const clean = name.trim().slice(0, 30);
       if (clean) {
         set({ guildName: clean });
-        success("Nama guild diperbarui.");
+        success("Guild name updated.");
       }
     },
     expand: () => {
       const state = get();
       if (state.capacity >= 12)
-        return fail("Fasilitas prototype sudah mencapai kapasitas maksimal.");
-      if (state.gold < 600)
-        return fail("Perluasan fasilitas membutuhkan 600 G.");
+        return fail("These facilities have reached their maximum capacity.");
+      if (state.gold < 600) return fail("Facility expansion costs 600 silver.");
       set({ gold: state.gold - 600, capacity: state.capacity + 2 });
-      success("Kapasitas penginapan bertambah dua tempat.");
+      success("Lodging capacity increased by two places.");
       return true;
     },
     readReports: () =>
@@ -442,7 +446,9 @@ export function guildRules(
         state.world.discovered[id] === undefined ||
         state.world.serviceAreas.includes(id)
       )
-        return fail("Wilayah ini belum bisa ditambahkan ke cakupan guild.");
+        return fail(
+          "This region cannot yet be added to the guild’s service area.",
+        );
       set({
         world: {
           ...state.world,
@@ -452,8 +458,8 @@ export function guildRules(
           {
             id: `coverage-${id}`,
             day: state.day,
-            title: `Layanan guild meluas ke ${place.name}`,
-            body: "Permukiman ini kini masuk ringkasan kebutuhan masyarakat dan cakupan bantuan guild.",
+            title: `Guild coverage expands to ${place.name}`,
+            body: "This settlement is now included in community welfare summaries and guild assistance coverage.",
             type: "guild",
             unread: true,
             locationIds: [id],
@@ -461,7 +467,7 @@ export function guildRules(
           ...state.reports,
         ],
       });
-      success(`${place.name} masuk cakupan layanan guild.`);
+      success(`${place.name} is now covered by the guild.`);
       return true;
     },
     nextDay: () => {
@@ -506,12 +512,12 @@ export function guildRules(
           additions.push({
             id: `academy-${member.id}-${day}`,
             day,
-            title: `${member.name} menyelesaikan pendidikan`,
+            title: `${member.name} completed training`,
             body: `${
               Object.entries(gains)
                 .map(([key, gain]) => `${key} +${gain}`)
-                .join(", ") || "Program lama selesai"
-            }. Progres sertifikasi +${rankProgress(trained) - rankProgress(member)}.`,
+                .join(", ") || "Previous program completed"
+            }. Certification progress +${rankProgress(trained) - rankProgress(member)}.`,
             type: "academy",
             memberIds: [member.id],
             unread: true,
@@ -521,7 +527,7 @@ export function guildRules(
             attributes,
             training: undefined,
             status: "ready",
-            activity: "Kembali dari akademi",
+            activity: "Returned from the academy",
             availableDay: undefined,
             mood: clamp(member.mood + 5),
             idleDays: 0,
@@ -534,8 +540,8 @@ export function guildRules(
           additions.push({
             id: `health-${member.id}-${day}`,
             day,
-            title: `${member.name} pulih dan kembali ke guild`,
-            body: "Tim Whitehaven menyelesaikan perawatan. Kondisi kesehatan telah pulih dan anggota dapat kembali mengikuti kegiatan.",
+            title: `${member.name} recovered and returned to the guild`,
+            body: "Whitehaven completed treatment. Health is restored and the member can resume activities.",
             type: "health",
             memberIds: [member.id],
             unread: true,
@@ -543,7 +549,7 @@ export function guildRules(
           return {
             ...member,
             status: "ready",
-            activity: "Selesai menjalani perawatan",
+            activity: "Treatment completed",
             availableDay: undefined,
             health: 100,
             fatigue: Math.max(0, member.fatigue - 40),
@@ -556,7 +562,7 @@ export function guildRules(
           return {
             ...member,
             status: "ready",
-            activity: "Selesai beristirahat",
+            activity: "Finished resting",
             availableDay: undefined,
             fatigue: Math.max(0, member.fatigue - 30),
             mood: clamp(member.mood + 4),
@@ -640,8 +646,8 @@ export function guildRules(
                   ),
                   status: member.injury ? "rest" : "ready",
                   activity: member.injury
-                    ? "Kembali · membutuhkan perawatan"
-                    : "Kembali dari ekspedisi",
+                    ? "Returned · treatment needed"
+                    : "Returned from expedition",
                   availableDay: undefined,
                   fatigue: clamp(member.fatigue + 24),
                   mood: clamp(member.mood + (cancelled ? 0 : good ? 5 : -7)),
@@ -673,11 +679,11 @@ export function guildRules(
           id: `report-${expedition.id}`,
           day,
           title: cancelled
-            ? `${request.title} — ditutup`
+            ? `${request.title} — closed`
             : good
-              ? `${request.title} — selesai`
-              : `${request.title} — hasil belum tuntas`,
-          body: `${survivorNames ? `${survivorNames} kembali ke guild.` : "Tidak ada anggota tim yang kembali."} ${fallenNames ? `${fallenNames} gugur dalam penugasan. ` : ""}${cancelled ? "Penugasan ditutup. Tim kembali tanpa hadiah penugasan." : good ? `Tujuan penugasan tercapai. Pengalaman anggota dan kepercayaan masyarakat meningkat. Imbalan: ${settlement.guildIncome} G ke kas guild, ${settlement.personalIncome} G dibagikan kepada anggota.` : `${expedition.resolutionReason ?? "Tujuan belum tercapai sepenuhnya."} Permintaan dibuka kembali.`}`,
+              ? `${request.title} — completed`
+              : `${request.title} — objective incomplete`,
+          body: `${survivorNames ? `${survivorNames} returned to the guild.` : "No team members returned."} ${fallenNames ? `${fallenNames} fell during the assignment. ` : ""}${cancelled ? "Assignment closed. The team returned without assignment rewards." : good ? `Objective completed. Members gained experience and public trust improved. Rewards: ${formatMoney(settlement.guildIncome)} to guild funds, ${formatMoney(settlement.personalIncome)} shared among members.` : `${expedition.resolutionReason ?? "The objective was not fully completed."} The request has reopened.`}`,
           type: "expedition",
           gold: settlement.guildIncome,
           memberIds: expedition.memberIds,
@@ -761,12 +767,12 @@ export function guildRules(
         requests.push({
           ...state.requests.find((request) => request.id === "story-1")!,
           id: "story-2",
-          title: "Jejak di Balik Segel",
+          title: "Traces Behind the Seal",
           description:
-            "Bukti dari Northwatch mengarah pada jaringan pengikut Raja Iblis. Dewan meminta penyelidikan lanjutan.",
+            "Evidence from Northwatch points to a network serving the Demon King. The council requests further investigation.",
           briefing:
-            "Surat baru dari kerajaan mengonfirmasi bahwa simbol di Northwatch adalah bagian dari segel kuno. Kirim tim untuk menelusuri asal simbol itu di Arsip Eldergrove. Anggota tim bebas dipilih; cerita utama tetap tersedia tanpa tenggat.",
-          location: "Arsip Eldergrove",
+            "A new royal letter confirms that Northwatch’s symbol belongs to an ancient seal. Send a team to investigate its origin in Eldergrove Archives. Any members may participate; the main story has no deadline.",
+          location: "Eldergrove Archives",
           reward: 980,
           duration: 4,
           cost: 150,
@@ -783,21 +789,21 @@ export function guildRules(
       )
         requests.push({
           id: `patrol-${day}`,
-          title: `Patroli Perbatasan · Hari ${day}`,
+          title: `Border Patrol · Day ${day}`,
           kind: "hunt",
           rank: "I",
-          location: "Perbatasan Willowmere",
-          issuer: "Penjaga Perbatasan",
+          location: "Willowmere Border",
+          issuer: "Border Guards",
           description:
-            "Bantu penjaga memastikan jalur desa tetap aman selama musim monster.",
+            "Help the guards keep village routes safe during monster season.",
           briefing:
-            "Penjaga membutuhkan bantuan patroli. Periksa jalur dan laporkan jejak monster. Tugas lapangan ini cocok untuk anggota yang sedang mengumpulkan pengalaman.",
+            "Guards need patrol assistance. Inspect routes and report monster tracks. This field assignment suits members building experience.",
           reward: 220,
           duration: 1,
           cost: 30,
           recommended: 40,
           partySize: 1,
-          traits: ["Pengamatan"],
+          traits: ["Observation"],
           postedDay: day,
           status: "open",
           threatReduction: 5,
@@ -806,8 +812,8 @@ export function guildRules(
         additions.push({
           id: `world-${day}`,
           day,
-          title: "Pasokan bijih mulai terganggu",
-          body: "Ancaman monster di sekitar Emberfall meningkat. Bengkel Ironroot melaporkan hambatan pengiriman. Menuntaskan permintaan pengamanan dapat membantu memulihkan jalur.",
+          title: "Ore supplies disrupted",
+          body: "Monster pressure near Emberfall increased. Ironroot reports delivery disruptions. Securing the route can restore shipments.",
           type: "world",
           unread: true,
         });
@@ -832,16 +838,16 @@ export function guildRules(
         additions.push({
           id: `season-${day}`,
           day,
-          title: `${nextDate.season.name} tiba`,
-          body: `Hari 1 ${nextDate.season.name}, Tahun ${nextDate.year}. ${nextDate.season.description}`,
+          title: `${nextDate.season.name} arrived`,
+          body: `Day 1 ${nextDate.season.name}, Year ${nextDate.year}. ${nextDate.season.description}`,
           type: "world",
           unread: true,
         });
       additions.push({
         id: `ledger-${day}`,
         day,
-        title: `Catatan harian · Hari ${day}`,
-        body: `Kebutuhan ${members.filter((entry) => entry.status !== "dead").length} anggota: ${cost} G. Pemasukan penugasan: ${income} G. ${balance < 0 ? "Dana tidak mencukupi. Guild membutuhkan pemasukan baru." : "Semua kebutuhan dasar anggota terpenuhi."}`,
+        title: `Daily ledger · Day ${day}`,
+        body: `Upkeep for ${members.filter((entry) => entry.status !== "dead").length} members: ${formatMoney(cost)}. Assignment income: ${formatMoney(income)}. ${balance < 0 ? "Insufficient funds. The guild needs new income." : "All basic member needs are covered."}`,
         type: "guild",
         gold: income - cost,
         unread: true,
@@ -877,7 +883,7 @@ export function guildRules(
     },
     reset: () =>
       set({
-        ...createGuildStart(),
+        ...createGuildStart(get().starterSeed ?? get().eventSystem?.seed ?? 0),
         eventSystem: undefined,
         epidemics: undefined,
         institutionRelations: undefined,
@@ -885,7 +891,7 @@ export function guildRules(
         dungeon: undefined,
         forests: undefined,
         notice: {
-          text: "Progres guild direset ke Hari 1 Musim Semi, Tahun 1.",
+          text: "Guild progress reset to Spring 1, Year 1.",
           tone: "success",
         },
       }),

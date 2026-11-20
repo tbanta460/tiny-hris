@@ -30,8 +30,8 @@ api.interceptors.response.use(
           : {
               error:
                 error.code === "ECONNABORTED"
-                  ? "Permintaan melewati batas waktu. Muat ulang kondisi terbaru."
-                  : "Server belum dapat dihubungi.",
+                  ? "This request has expired. Reload the latest conditions."
+                  : "Unable to reach the server.",
             },
       ),
     );

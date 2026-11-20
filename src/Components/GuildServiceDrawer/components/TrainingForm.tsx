@@ -40,7 +40,8 @@ export default function TrainingForm({
     <div className="member-training-form">
       <fieldset>
         <legend>
-          Kemampuan yang dilatih <small>· maksimal 3</small>
+          {" "}
+          Attributes to train <small>· maximum 3</small>
         </legend>
         <div className="member-training-choices">
           {trainingAttributes.map((attribute) => (
@@ -83,11 +84,11 @@ export default function TrainingForm({
           </select>
         </label>
       ) : (
-        <p>Latihan gabungan · {attributes.length} kemampuan</p>
+        <p>Combined training · {attributes.length} attributes</p>
       )}
       {preview ? (
         <section className="member-training-preview" aria-live="polite">
-          <h3>Hasil pendidikan</h3>
+          <h3>Training gains</h3>
           {attributes.map((attribute) => (
             <div key={attribute}>
               <span>{ATTRIBUTE_LABELS[attribute]}</span>
@@ -99,22 +100,23 @@ export default function TrainingForm({
             </div>
           ))}
           <div>
-            <span>Durasi</span>
+            <span>Duration</span>
             <strong>
               {preview.baseDays !== preview.endDay - state.day ? (
                 <>
-                  <del>{preview.baseDays} hari</del> →{" "}
+                  <del>{preview.baseDays} days</del> →{" "}
                 </>
               ) : null}
-              {preview.endDay - state.day} hari · kembali hari {preview.endDay}
+              {preview.endDay - state.day} days · returns on day{" "}
+              {preview.endDay}
             </strong>
           </div>
           <div>
-            <span>Progres sertifikasi</span>
+            <span>Certification progress</span>
             <strong>+{preview.rankXp}</strong>
           </div>
           <div>
-            <span>Biaya dari kas guild</span>
+            <span>Paid from guild funds</span>
             <ServicePrice
               base={preview.baseCost ?? preview.cost}
               amount={preview.cost}
@@ -122,14 +124,16 @@ export default function TrainingForm({
           </div>
         </section>
       ) : (
-        <p role="status">Pilih 1–3 kemampuan yang belum mencapai 100.</p>
+        <p role="status">Choose 1–3 attributes below 100.</p>
       )}
       <p className="g-section-note">
-        Anggota tidak tersedia untuk penugasan selama pendidikan.
+        {" "}
+        Members cannot take assignments while studying.{" "}
       </p>
       <div className="g-drawer-actions">
         <Button variant="secondary" onClick={onClose}>
-          Tutup
+          {" "}
+          Close{" "}
         </Button>
         <Button
           disabled={state.busy || full || !preview || state.gold < preview.cost}
@@ -138,11 +142,12 @@ export default function TrainingForm({
               onClose();
           }}
         >
-          Daftarkan pendidikan
+          {" "}
+          Enroll in training{" "}
         </Button>
       </div>
       {preview && state.gold < preview.cost ? (
-        <p role="status">Dana guild belum mencukupi.</p>
+        <p role="status">Insufficient guild funds.</p>
       ) : null}
     </div>
   );

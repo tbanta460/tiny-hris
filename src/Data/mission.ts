@@ -28,21 +28,21 @@ import {
 import { canDeploy, teamReadiness } from "./guildPrototype";
 
 export const stanceLabels: Record<MissionStance, string> = {
-  safe: "Utamakan keselamatan",
-  balanced: "Seimbang",
-  determined: "Tuntaskan tugas",
+  safe: "Prioritize safety",
+  balanced: "Balanced",
+  determined: "Complete the objective",
 };
 export const stanceDescriptions: Record<MissionStance, string> = {
-  safe: "Mundur lebih cepat ketika anggota terluka.",
-  balanced: "Lanjutkan selama tim masih mampu bertahan.",
+  safe: "Withdraw earlier when members are injured.",
+  balanced: "Continue while the team can still hold its ground.",
   determined:
-    "Bertahan lebih lama untuk menuntaskan tujuan; korban lebih mungkin terjadi.",
+    "Fight longer to complete the objective; casualties become more likely.",
 };
 export const riskLabels: Record<RiskLevel, string> = {
-  none: "Tidak terdeteksi",
-  low: "Rendah",
-  medium: "Sedang",
-  high: "Tinggi",
+  none: "None detected",
+  low: "Low",
+  medium: "Moderate",
+  high: "High",
 };
 const kits: Record<AdventurerJob, CombatCapabilities> = {
   Warrior: { physicalRange: 2, magicRange: 0, groundingRange: 0, healing: 0 },
@@ -97,26 +97,28 @@ function recommendations(
       return [
         {
           job: "Warrior",
-          reason:
-            "Tenaga dan ketahanan untuk membuat batas api serta memasok air",
+          reason: "Strength and endurance for firebreaks and water supply",
         },
         {
           job: "Priest",
-          reason: "Dukungan penyembuhan dan perlindungan terhadap paparan asap",
+          reason: "Healing support and protection from smoke exposure",
         },
-        { job: "Archer", reason: "Pengamatan arah api dan jalur evakuasi" },
+        {
+          job: "Archer",
+          reason: "Observe fire movement and evacuation routes",
+        },
       ];
     if (request.epidemicAction === "purify")
       return [
         {
           job: "Priest",
 
-          reason: "Perlindungan paparan dan dukungan petugas kesehatan",
+          reason: "Exposure protection and support for medical workers",
         },
         {
           job: "Mage",
 
-          reason: "Kemampuan arkanum untuk membantu pemurnian",
+          reason: "Arcane knowledge to assist purification",
         },
       ];
     if (medical && request.epidemicAction !== "water")
@@ -124,12 +126,12 @@ function recommendations(
         {
           job: "Priest",
 
-          reason: "Penanganan bahan obat dan perlindungan paparan",
+          reason: "Handle medicinal ingredients and reduce exposure",
         },
         {
           job: "Archer",
 
-          reason: "Pengamatan dan pencarian bahan di lapangan",
+          reason: "Observation and field gathering",
         },
       ];
     return [
@@ -138,15 +140,15 @@ function recommendations(
 
         reason:
           request.kind === "escort"
-            ? "Melindungi rombongan"
-            : "Pengamatan dan navigasi",
+            ? "Protect the party"
+            : "Observation and navigation",
       },
       ...(request.kind === "escort"
         ? [
             {
               job: "Archer" as const,
 
-              reason: "Mengawasi jalur perjalanan",
+              reason: "Watch the travel route",
             },
           ]
         : []),
@@ -158,30 +160,30 @@ function recommendations(
     result.push({
       job: "Archer",
 
-      reason: `Menjangkau target hingga ${target.distance} m`,
+      reason: `Reach targets up to ${target.distance} m`,
     });
   if (
     monster.stats.defense > monster.stats.resistance * 1.5 ||
-    (monster.grouping === "Bergerombol" && target.distance <= 20)
+    (monster.grouping === "Pack" && target.distance <= 20)
   )
     result.push({
       job: "Mage",
 
       reason:
         monster.stats.defense > monster.stats.resistance * 1.5
-          ? "Menembus pertahanan fisik dengan sihir"
-          : "Menangani kawanan dengan serangan area",
+          ? "Bypass physical defenses with magic"
+          : "Handle groups with area attacks",
     });
   if (result.length < 2)
     result.push({
       job: "Warrior",
 
-      reason: "Menahan serangan dan melindungi anggota yang rapuh",
+      reason: "Absorb attacks and protect vulnerable members",
     });
   result.push({
     job: "Priest",
 
-    reason: "Pemulihan dan stabilisasi anggota kritis",
+    reason: "Healing and stabilization for critical members",
   });
   return result;
 }
@@ -257,8 +259,8 @@ export function assessMission(
       likelySuccess: success,
       retreated: !success,
       reason: success
-        ? "Kemampuan tim memadai untuk tugas ini."
-        : "Kemampuan atau jumlah anggota belum mencukupi.",
+        ? "The team has the skills needed for this assignment."
+        : "The team lacks sufficient ability or members.",
       risks,
       injuryRisk: injuryLevel(
         Math.max(0, ...risks.map((risk) => risk.healthLoss)),
@@ -274,6 +276,15 @@ export function assessMission(
     request.encounter!.count,
     available,
   );
+  // Encounter debuffs modify fresh profiles once; neither members nor catalog data mutate.
+  for (const entry of profiles)
+    for (const [key, percent] of Object.entries(enemy.partyModifiers)) {
+      const stat = key as "attack" | "magic" | "speed";
+      entry.stats[stat] = Math.max(
+        0,
+        Math.round(entry.stats[stat] * (1 + Math.max(-90, percent) / 100)),
+      );
+    }
   const distance = monster.combat.distance;
   const grounded = profiles.some(
     (entry) =>
@@ -323,7 +334,7 @@ export function assessMission(
       const area =
         entry.member.job === "Mage" &&
         reach[i].magical &&
-        monster.grouping === "Bergerombol"
+        monster.grouping === "Pack"
           ? Math.min(1.8, Math.sqrt(count))
           : 1;
       damage += Math.max(physical, magical * area);
@@ -392,7 +403,7 @@ export function assessMission(
   const risks = profiles.map((entry, i) => {
     const loss = Math.min(
       entry.member.health,
-      Math.max(0, Math.ceil(((startHp[i] - hp[i]) / maxHp[i]) * 100)),
+      Math.max(0, Math.ceil(((startHp[i] - hp[i]) / maxHp[i]) * 100 - 1e-9)),
     );
     const lethal = hp[i] <= maxHp[i] * 0.15;
     const deathChance = lethal
@@ -414,12 +425,12 @@ export function assessMission(
   const canComplete = reachCount > 0 && profiles.length >= request.partySize;
   const success = canComplete && enemyHp === 0;
   const reason = !reachCount
-    ? "Tidak ada anggota yang dapat menjangkau target. Pembasmian tidak dapat diselesaikan."
+    ? "No member can reach the target. Extermination cannot be completed."
     : success
-      ? "Tim mampu menjangkau dan menghadapi target."
+      ? "The team can reach and confront the target."
       : retreated
-        ? "Tim diperkirakan mundur sebelum tujuan tercapai."
-        : "Serangan tim belum cukup untuk menuntaskan pertarungan.";
+        ? "The team is expected to withdraw before completing the objective."
+        : "The team lacks the damage needed to finish the battle.";
   return {
     version: 1,
     stance,

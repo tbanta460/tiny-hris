@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/Data/currency";
 import { useCallback } from "react";
 import { ArrowRight, UsersRound } from "lucide-react";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
@@ -41,7 +42,7 @@ export default function ApplicantReview({
         <div>
           <JobLabel member={applicant.member} />
           <p className="g-section-note">
-            {applicant.member.age} tahun · {applicant.member.origin}
+            {applicant.member.age} years · {applicant.member.origin}
           </p>
           <div className="g-traits">
             {applicant.member.traits.map((trait) => (
@@ -52,12 +53,12 @@ export default function ApplicantReview({
       </div>
       {applicant.recommendation ? (
         <p className="graduation-deadline">
-          {graduateQualityLabels[applicant.recommendation.quality]} · Angkatan
-          Tahun {applicant.recommendation.year} · tersisa{" "}
-          {graduationPeriod(state.day).remaining} hari.
+          {graduateQualityLabels[applicant.recommendation.quality]} · Year
+          cohort {applicant.recommendation.year} · remaining{" "}
+          {graduationPeriod(state.day).remaining} days.{" "}
         </p>
       ) : null}
-      <h3 className="g-section-label">KEMAMPUAN AWAL</h3>
+      <h3 className="g-section-label">INITIAL ATTRIBUTES</h3>
       <div className="g-attribute-grid" style={{ padding: 0, gap: 10 }}>
         {(Object.keys(applicant.member.attributes) as Attribute[]).map(
           (key) => (
@@ -72,12 +73,12 @@ export default function ApplicantReview({
           ),
         )}
       </div>
-      <h3 className="g-section-label">TEKNIK & PERLENGKAPAN AWAL</h3>
+      <h3 className="g-section-label">STARTING TECHNIQUES & EQUIPMENT</h3>
       <ul className="graduate-techniques">
         {applicant.member.skills.map((skill) => (
           <li key={skill}>
             <strong>{skill}</strong> ·{" "}
-            {memberTechniques[skill]?.description ?? "Catatan teknik"}
+            {memberTechniques[skill]?.description ?? "Technique notes"}
           </li>
         ))}
       </ul>
@@ -97,17 +98,19 @@ export default function ApplicantReview({
       <div className="g-callout">
         <UsersRound size={19} />
         <p>
-          Penerimaan membutuhkan {applicant.fee} G. Kebutuhan anggota bertambah
-          18 G per hari. Tersedia{" "}
+          {" "}
+          Recruitment costs {formatMoney(applicant.fee)}. Daily upkeep increases
+          by 18 silver. Available{" "}
           {state.capacity -
             state.members.filter((entry) => entry.status !== "dead")
               .length}{" "}
-          tempat di penginapan guild.
+          places in guild lodging.{" "}
         </p>
       </div>
       <div className="g-drawer-actions">
         <Button variant="secondary" onClick={close}>
-          Pertimbangkan dulu
+          {" "}
+          Decide later{" "}
         </Button>
         <Button
           disabled={
@@ -124,8 +127,8 @@ export default function ApplicantReview({
             if (await state.recruit(applicant.id)) close();
           }}
         >
-          Terima menjadi anggota
-          <ArrowRight size={14} />
+          {" "}
+          Recruit member <ArrowRight size={14} />
         </Button>
       </div>
     </Drawer>

@@ -1,5 +1,5 @@
 import { GraduationCap, Mail, ArrowUpRight } from "lucide-react";
-import { Badge, Button, Gold, JobLabel, Portrait } from "@/Components/GuildUI";
+import { Badge, Button, Money, JobLabel, Portrait } from "@/Components/GuildUI";
 import { graduateQualityLabels } from "@/Data/academyGraduation";
 import type { Applicant } from "@/Types/guild";
 
@@ -13,7 +13,7 @@ export default function ApplicantCard({
   return (
     <article className="g-application-card">
       <span className="g-application-source">
-        {applicant.source === "Rekomendasi akademi" ? (
+        {applicant.source === "Academy recommendation" ? (
           <GraduationCap size={13} />
         ) : (
           <Mail size={12} />
@@ -26,7 +26,7 @@ export default function ApplicantCard({
             applicant.recommendation.quality === "excellent" ? "violet" : "gold"
           }
         >
-          {graduateQualityLabels[applicant.recommendation.quality]} · Tahun{" "}
+          {graduateQualityLabels[applicant.recommendation.quality]} · Year{" "}
           {applicant.recommendation.year}
         </Badge>
       ) : null}
@@ -37,33 +37,35 @@ export default function ApplicantCard({
           <JobLabel member={applicant.member} />
           <br />
           <span className="g-section-note">
-            {applicant.member.age} tahun · Lv. {applicant.member.level}
+            {applicant.member.age} years · Lv. {applicant.member.level}
           </span>
         </div>
       </div>
       <p className="g-application-quote">“{applicant.motivation}”</p>
       <div className="g-application-details">
         <span>
-          Kondisi awal
+          {" "}
+          Initial condition{" "}
           <Badge tone="green" dot>
-            Sehat & siap belajar
+            {" "}
+            Healthy & ready to learn{" "}
           </Badge>
         </span>
         <span>
-          Asal
-          <br />
+          {" "}
+          Origin <br />
           {applicant.member.origin}
         </span>
       </div>
       <div className="g-application-footer">
         <div>
-          <span className="g-section-note">Biaya penerimaan</span>
+          <span className="g-section-note">Recruitment fee</span>
           <br />
-          <Gold amount={applicant.fee} />
+          <Money amount={applicant.fee} />
         </div>
         <Button variant="secondary" onClick={() => onSelect(applicant.id)}>
-          Tinjau profil
-          <ArrowUpRight size={13} />
+          {" "}
+          Review profile <ArrowUpRight size={13} />
         </Button>
       </div>
     </article>

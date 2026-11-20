@@ -9,8 +9,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
-import { formatGold } from "@/Data/guildPrototype";
-import { Button, Drawer, Gold } from "@/Components/GuildUI";
+import { formatMoney } from "@/Data/guildPrototype";
+import { Button, Drawer, Money } from "@/Components/GuildUI";
 
 import { useNextDayPreviewQuery } from "@/Stores/api/guild/useNextDayPreviewQuery";
 import { useNextDayMutation } from "@/Stores/api/guild/useNextDayMutation";
@@ -31,47 +31,45 @@ export default function NextDayPanel({
   const dungeonComing = preview.data?.returningDungeon ?? 0;
   return (
     <Drawer
-      title="Menutup hari ini"
-      eyebrow={`CATATAN GUILD · HARI ${state.day}`}
+      title="End the day"
+      eyebrow={`GUILD RECORD · DAY ${state.day}`}
       onClose={close}
     >
       <div className="g-next-date">
         <CalendarDays size={24} />
         <div>
-          <small>Hari berikutnya</small>
+          <small>Next day</small>
           <strong>{calendarLabel(state.day + 1)}</strong>
         </div>
       </div>
       {preview.isPending ? (
-        <p role="status">Memeriksa kegiatan guild…</p>
+        <p role="status">Reviewing guild activities…</p>
       ) : null}
       {preview.error ? <p role="alert">{preview.error.message}</p> : null}
-      <h3 className="g-section-label">YANG DIPERKIRAKAN BESOK</h3>
+      <h3 className="g-section-label">EXPECTED TOMORROW</h3>
       <div className="g-summary-row">
         <span>
-          <Coins size={17} />
-          Kebutuhan {preview.data?.living ?? 0} anggota
+          <Coins size={17} /> Upkeep {preview.data?.living ?? 0} members{" "}
         </span>
-        <strong>−{preview.data?.upkeep ?? 0} G</strong>
+        <strong>−{formatMoney(preview.data?.upkeep ?? 0)}</strong>
       </div>
       <div className="g-summary-row">
         <span>
-          <Tent size={17} />
-          Tim yang kembali
+          <Tent size={17} /> Returning teams{" "}
         </span>
-        <strong>{coming.length + dungeonComing} ekspedisi</strong>
+        <strong>{coming.length + dungeonComing} expeditions </strong>
       </div>
       {due.map((member) => (
         <div className="g-summary-row" key={member.id}>
           <span>{member.name}</span>
           <span>
             {member.status === "academy"
-              ? "Pendidikan selesai"
+              ? "Training completed"
               : member.status === "treatment"
-                ? "Perawatan selesai"
+                ? "Treatment completed"
                 : member.status === "expedition"
-                  ? "Kembali ke guild"
-                  : "Selesai istirahat"}
+                  ? "Return to the guild"
+                  : "Rest completed"}
           </span>
         </div>
       ))}
@@ -79,23 +77,25 @@ export default function NextDayPanel({
         <div className="g-callout g-callout-warning">
           <AlertTriangle size={18} />
           <p>
-            Ada anggota yang belum mendapat perawatan. Anda tetap bisa
-            melanjutkan hari, tetapi mood mereka dapat menurun.
+            {" "}
+            Some members still need treatment. You may advance the day, but
+            their mood may decline.{" "}
           </p>
         </div>
       ) : null}
       <div className="g-invoice">
-        <span>Dana saat ini</span>
-        <Gold amount={formatGold(state.gold)} />
-        <span>Perkiraan setelah kebutuhan harian*</span>
+        <span>Current funds</span>
+        <Money amount={formatMoney(state.gold)} />
+        <span>Estimated balance after daily upkeep*</span>
         <strong>
-          {formatGold(Math.max(0, state.gold - (preview.data?.upkeep ?? 0)))} G
+          {formatMoney(Math.max(0, state.gold - (preview.data?.upkeep ?? 0)))}
         </strong>
-        <small>*Belum termasuk imbalan ekspedisi yang kembali.</small>
+        <small>*Excludes rewards from returning expeditions.</small>
       </div>
       <div className="g-drawer-actions">
         <Button variant="secondary" onClick={close}>
-          Kembali mengelola
+          {" "}
+          Keep managing{" "}
         </Button>
         <Button
           disabled={state.busy || preview.isPending || !!preview.error}
@@ -108,7 +108,8 @@ export default function NextDayPanel({
             }
           }}
         >
-          Lanjut ke hari {state.day + 1}
+          {" "}
+          Advance to day {state.day + 1}
           <ArrowRight size={16} />
         </Button>
       </div>

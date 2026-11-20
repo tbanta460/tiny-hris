@@ -1,4 +1,5 @@
 import type { Adventurer, GuildRequest } from "@/Types/guild";
+import { usesStarterScale } from "./memberBalance";
 
 export const rankProgress = (member: Adventurer) => member.rankXp ?? member.xp;
 export const levelRequirement = (level: number) => 100 + (level - 1) * 15;
@@ -75,7 +76,9 @@ export function examReadiness(member: Adventurer) {
           ? a.intelligence * 0.7 + a.willpower * 0.3
           : a.willpower * 0.6 + a.intelligence * 0.4,
   );
-  const required = 50 + member.rank * 7;
+  const required = usesStarterScale(member)
+    ? 3 + member.rank
+    : 50 + member.rank * 7;
   const field = rankProgress(member) - (member.trainingRankXp ?? 0);
   return {
     score,

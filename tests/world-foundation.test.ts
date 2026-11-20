@@ -61,7 +61,7 @@ test("remains from victories create work, delayed bodies affect health, and clea
       )!.handledDay,
       24,
     );
-    assert.equal(monsterById("spore-moth")!.remains, "crystal");
+    assert.equal(monsterById("spore-moth")!.remains, "corpse");
     await act(["dispatch", "mistwood-spores", ["mira"]]);
     const crystals = await act(["nextDay"]);
     assert.ok(

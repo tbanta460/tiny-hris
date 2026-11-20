@@ -219,7 +219,7 @@ test("advance notice appears once, and legacy academic applicants become ordinar
   assert.equal(
     migrated.applicants.find((applicant) => applicant.id === "app-oren")!
       .source,
-    "Pendaftaran umum",
+    "Open applications",
   );
 });
 

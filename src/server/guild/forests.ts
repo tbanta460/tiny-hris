@@ -66,22 +66,22 @@ function updateFireRequest(state: GuildState, fire: ForestFire) {
   if (old && old.status !== "open") return;
   const request: GuildRequest = {
     id: `suppress-${fire.id}`,
-    title: `Padamkan kebakaran ${zone.name}`,
+    title: `Suppress the fire at ${zone.name}`,
     kind: "support",
     rank: "I",
     location: zone.name,
     locationId: zone.locationId,
-    issuer: "Penjaga Hutan & Dewan Valencia",
+    issuer: "Forest Rangers & Valencia Council",
     description:
-      "Bantu membuat batas api dan memasok air agar kebakaran tidak meluas.",
-    briefing: `Api dapat membesar sebelum tim tiba. Tim membutuhkan tenaga untuk membuat batas api, ketahanan terhadap asap, serta dukungan penyembuhan. Penanganan dinilai di lokasi; menerima permintaan saja belum menghentikan kebakaran. ${zone.description}`,
+      "Build firebreaks and supply water to prevent the fire from spreading.",
+    briefing: `The fire may grow before the team arrives. Members need strength for firebreaks, smoke endurance, and healing support. Intervention is assessed at the site; accepting the request alone does not stop the fire. ${zone.description}`,
     reward: config.reward,
     cost: config.cost,
     duration: 3,
     workDays: 1,
     partySize: config.size,
     recommended: config.readiness,
-    traits: ["Dukungan", "Ketahanan"],
+    traits: ["Support", "Endurance"],
     postedDay: old?.postedDay ?? state.day,
     status: "open",
     threatReduction: 0,
@@ -106,7 +106,7 @@ export function triggerForestFire(
   const system = state.forests;
   const zone = forestZone(zoneId);
   if (!system || !zone || !["low", "medium", "high"].includes(tier))
-    return "Zona atau tingkat kebakaran tidak valid.";
+    return "Invalid forest zone or fire severity.";
   if (
     system.fires.some(
       (fire) =>
@@ -114,7 +114,7 @@ export function triggerForestFire(
         ["burning", "contained"].includes(fire.status),
     )
   )
-    return "Zona ini masih mengalami kebakaran.";
+    return "This zone already has an active fire.";
   if (!forced) {
     const date = calendarAt(state.day);
     if (
@@ -127,13 +127,13 @@ export function triggerForestFire(
             ? 60
             : 50)
     )
-      return "Menunggu musim dan kondisi hutan yang cukup kering.";
+      return "Waiting for a suitable season and sufficiently dry forest conditions.";
     if (
       system.fires.some(
         (fire) => fire.zoneId === zoneId && state.day - fire.startDay < 10,
       )
     )
-      return "Jeda kebakaran zona ini belum mencapai 10 hari.";
+      return "This zone is still within its 10-day fire cooldown.";
   }
   const travel = requestTravel(
     { locationId: zone.locationId, workDays: 1 },
@@ -160,8 +160,8 @@ export function triggerForestFire(
     state,
     fire,
     `${fire.id}-start`,
-    `Kebakaran di ${zone.name}`,
-    `Api ${forestTierLabel[tier].toLowerCase()} terdeteksi. Penjaga meminta bantuan guild. ${zone.description} Penanganan cepat dapat menekan perpindahan monster.`,
+    `Fire in ${zone.name}`,
+    `Fire ${forestTierLabel[tier].toLowerCase()} detected. Rangers request guild assistance. ${zone.description} A rapid response can reduce monster displacement.`,
   );
   return null;
 }
@@ -173,15 +173,16 @@ export function createForestMigration(
 ) {
   const system = state.forests!;
   if (fire.status !== "burning")
-    return "Migrasi baru hanya dipicu saat api masih aktif.";
-  if (fire.migrationId) return "Kawanan dari kebakaran ini sudah tercatat.";
+    return "Migration can only be triggered while the fire is active.";
+  if (fire.migrationId)
+    return "This fire’s migrating group is already recorded.";
   const zone = forestZone(fire.zoneId)!;
   const condition = system.zones[zone.id];
   const available = zone.residents.filter(
     (entry) => (condition.population[entry.monsterId] ?? 0) > 0,
   );
   if (!available.length)
-    return "Tidak ada populasi habitat yang dapat bermigrasi.";
+    return "No habitat population is available to migrate.";
   const rng = seededRandom(system.seed ^ seedFromString(`${fire.id}-species`));
   let roll =
     rng() * available.reduce((sum, entry) => sum + entry.flightWeight, 0);
@@ -212,14 +213,14 @@ export function createForestMigration(
   });
   const request: GuildRequest = {
     id: `intercept-${id}`,
-    title: `Cegat kawanan dari ${zone.name}`,
+    title: `Intercept the group from ${zone.name}`,
     kind: "hunt",
     rank: "I",
     location: zone.name,
     locationId: zone.locationId,
-    issuer: "Penjaga Hutan",
-    description: `${count} ${monsterById(resident.monsterId)!.name} keluar dari habitatnya dan mengancam jalur sekitar.`,
-    briefing: `Kawanan ini berasal dari kebakaran ${zone.name}. ${resident.response} Cegat sebelum mereka mencapai permukiman. Jumlah kawanan tetap dan tidak bertambah setiap hari.`,
+    issuer: "Forest Rangers",
+    description: `${count} ${monsterById(resident.monsterId)!.name} have left their habitat and threaten nearby routes.`,
+    briefing: `This group was displaced by the fire at ${zone.name}. ${resident.response} Intercept them before they reach a settlement. Their numbers are fixed and do not increase daily.`,
     encounter: { monsterId: resident.monsterId, count },
     reward: 180 + count * 30,
     cost: 20 + count * 5,
@@ -227,7 +228,7 @@ export function createForestMigration(
     workDays: 1,
     recommended: 0,
     partySize: count >= 4 ? 2 : 1,
-    traits: ["Pengamatan", "Pertahanan"],
+    traits: ["Observation", "Defense"],
     postedDay: day,
     status: "open",
     threatReduction: 0,
@@ -245,8 +246,8 @@ export function createForestMigration(
     state,
     fire,
     `${id}-departure`,
-    `Monster keluar dari ${zone.name}`,
-    `${count} ${monsterById(resident.monsterId)!.name} meninggalkan hutan. Mereka lebih dahulu mengancam ${zone.locationId === "emberfall" ? "pekerja tambang dan pengiriman bijih" : "jalur di sekitar hutan"}. Permintaan pencegatan tersedia.`,
+    `Monsters leave ${zone.name}`,
+    `${count} ${monsterById(resident.monsterId)!.name} have left the forest. They first threaten ${zone.locationId === "emberfall" ? "mine workers and ore shipments" : "nearby forest routes"}. An interception request is available.`,
     day,
   );
   return null;
@@ -256,7 +257,7 @@ export function adminExtinguishForest(state: GuildState, id: string) {
   const fire = state.forests?.fires.find(
     (fire) => fire.id === id && ["burning", "contained"].includes(fire.status),
   );
-  if (!fire) return "Kebakaran aktif tidak ditemukan.";
+  if (!fire) return "Active fire not found.";
   fire.handledDay = state.day;
   extinguishForestFire(state, fire, state.day, true);
   return null;
@@ -308,7 +309,7 @@ export function advanceForestWorld(state: GuildState) {
       if (entry.status !== "scheduled" || entry.plannedDay > day) continue;
       if (day > entry.windowEnd) {
         entry.status = "skipped";
-        entry.reason = "Rentang berlalu tanpa kondisi yang sesuai.";
+        entry.reason = "The window passed without suitable conditions.";
         continue;
       }
       const error = triggerForestFire(state, entry.zoneId, entry.tier);
@@ -352,8 +353,8 @@ export function advanceForestWorld(state: GuildState) {
           state,
           fire,
           `${fire.id}-escalated-${forestTier(fire.intensity)}`,
-          `Api di ${zone.name} membesar`,
-          `Api kini ${forestTierLabel[forestTier(fire.intensity)].toLowerCase()}. Kerusakan hutan dan kebutuhan tim meningkat.`,
+          `Fire at ${zone.name} is spreading`,
+          `The fire is now ${forestTierLabel[forestTier(fire.intensity)].toLowerCase()}. Forest damage and team requirements have increased.`,
           day,
         );
       if (!fire.migrationId && fire.pressure >= 45) {
@@ -371,8 +372,8 @@ export function advanceForestWorld(state: GuildState) {
         state,
         fire,
         `${fire.id}-recovered`,
-        `${zone.name} kembali dapat dimanfaatkan`,
-        "Akses dan bahan hutan pulih bertahap. Populasi yang sudah meninggalkan habitat tidak diisi ulang secara otomatis.",
+        `${zone.name} is usable again`,
+        "Forest access and resources recover gradually. Departed populations are not automatically replenished.",
         day,
       );
     }
@@ -419,8 +420,8 @@ export function advanceForestWorld(state: GuildState) {
       state,
       fire,
       `${group.id}-arrival`,
-      "Kawanan migrasi mencapai permukiman",
-      `${group.count} ${monsterById(group.monsterId)!.name} dari ${forestZone(group.zoneId)!.name} mulai menguasai lokasi warga. Permintaan penanganan serangan tersedia; memadamkan api asal tidak otomatis mengalahkan kawanan ini.`,
+      "Migrating monsters reach a settlement",
+      `${group.count} ${monsterById(group.monsterId)!.name} of ${forestZone(group.zoneId)!.name} began occupying a community site. An assault response request is available; extinguishing the original fire does not defeat this group.`,
       day,
     );
   }

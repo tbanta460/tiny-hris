@@ -70,7 +70,7 @@ export async function findAccount(
 }
 export async function requireAccount(sql: Sql, token: string | undefined) {
   const account = await findAccount(sql, token);
-  if (!account) throw new AuthError(401, "Silakan login terlebih dahulu.");
+  if (!account) throw new AuthError(401, "Please sign in first.");
   return account;
 }
 export async function ensureOwnedGuild(
@@ -94,12 +94,13 @@ export async function ensureOwnedGuild(
     );
     if (claimed) return claimed.id;
   }
-  const state = normalizeWorld(createGuildStart(), seedFromString(accountId));
+  const seed = seedFromString(accountId);
+  const state = normalizeWorld(createGuildStart(seed), seed);
   return insertRelationalGuild(sql, state, undefined, accountId);
 }
 export function credentials(input: unknown) {
   if (!input || typeof input !== "object")
-    throw new AuthError(400, "Username dan password wajib diisi.");
+    throw new AuthError(400, "Username and password are required.");
   const { username, password } = input as Record<string, unknown>;
   if (
     typeof username !== "string" ||
@@ -110,7 +111,7 @@ export function credentials(input: unknown) {
   )
     throw new AuthError(
       400,
-      "Username 3–32 huruf, angka, atau _. Password minimal 8 karakter.",
+      "Username must be 3–32 letters, numbers, or underscores. Password must contain at least 8 characters.",
     );
   return { username: username.trim().toLowerCase(), password };
 }
@@ -121,10 +122,7 @@ async function limitAuth(db: Database, username: string, operation: string) {
     [bucket],
   );
   if (row.attempts > 10)
-    throw new AuthError(
-      429,
-      "Terlalu banyak percobaan. Coba lagi dalam 15 menit.",
-    );
+    throw new AuthError(429, "Too many attempts. Try again in 15 minutes.");
 }
 export async function authenticate(
   db: Database,
@@ -141,7 +139,7 @@ export async function authenticate(
       username === "admin" ||
       username === process.env.GUILD_ADMIN_USERNAME?.toLowerCase()
     )
-      throw new AuthError(409, "Username sudah digunakan.");
+      throw new AuthError(409, "Username already taken.");
     const passwordHash = await hashPassword(password);
     try {
       account = await db.transaction(async (sql) => {
@@ -154,7 +152,7 @@ export async function authenticate(
       });
     } catch (error) {
       if ((error as { code?: string }).code === "23505")
-        throw new AuthError(409, "Username sudah digunakan.");
+        throw new AuthError(409, "Username already taken.");
       throw error;
     }
   } else {
@@ -166,7 +164,7 @@ export async function authenticate(
       ? await verifyPassword(password, stored.password_hash)
       : (await scrypt(password, "missing-account-salt", 64), false);
     if (!stored || !valid)
-      throw new AuthError(401, "Username atau password tidak cocok.");
+      throw new AuthError(401, "Incorrect username or password.");
     account = { id: stored.id, username: stored.username, role: stored.role };
     await db.transaction((sql) =>
       ensureOwnedGuild(sql, account.id, legacyToken),

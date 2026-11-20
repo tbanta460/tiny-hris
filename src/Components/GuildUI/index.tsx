@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/Data/currency";
 
 import Link from "next/link";
 import {
@@ -61,7 +62,7 @@ export function Portrait({
     <div
       className={`g-portrait g-portrait-${size} g-accent-${member.accent}`}
       role="img"
-      aria-label={`Potret ${member.name}`}
+      aria-label={`Portrait of ${member.name}`}
     >
       <svg viewBox="0 0 100 110" aria-hidden="true">
         <path className="g-portrait-aura" d="M0 0h100v110H0z" />
@@ -136,7 +137,7 @@ export function Badge({
   );
 }
 export function MemberStatus({ member }: { member: Adventurer }) {
-  if (member.status === "dead") return <Badge tone="rust">Gugur</Badge>;
+  if (member.status === "dead") return <Badge tone="rust">Fallen</Badge>;
   const needsCare = !!member.injury && member.status !== "treatment";
   return (
     <Badge
@@ -153,7 +154,7 @@ export function MemberStatus({ member }: { member: Adventurer }) {
       }
       dot
     >
-      {needsCare ? "Butuh perawatan" : STATUS_LABELS[member.status]}
+      {needsCare ? "Needs treatment" : STATUS_LABELS[member.status]}
     </Badge>
   );
 }
@@ -253,12 +254,11 @@ export function Meter({
     </div>
   );
 }
-export function Gold({ amount }: { amount: number | string }) {
+export function Money({ amount }: { amount: number | string }) {
   return (
     <span className="g-gold">
       <Coins size={14} />
-      {amount}
-      <small>G</small>
+      {typeof amount === "number" ? formatMoney(amount) : amount}
     </span>
   );
 }
@@ -332,7 +332,7 @@ export function Drawer({
   }, [onClose]);
   return (
     <div className="g-overlay">
-      <button className="g-scrim" aria-label="Tutup panel" onClick={onClose} />
+      <button className="g-scrim" aria-label="Close panel" onClick={onClose} />
       <div
         ref={ref}
         tabIndex={-1}
@@ -348,7 +348,7 @@ export function Drawer({
           </div>
           <button
             className="g-icon-button"
-            aria-label="Tutup"
+            aria-label="Close"
             onClick={onClose}
           >
             <X size={20} />

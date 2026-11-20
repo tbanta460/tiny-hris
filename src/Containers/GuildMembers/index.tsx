@@ -39,34 +39,32 @@ export default function GuildMembersContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">
-            SETIAP ANGGOTA PUNYA PERJALANANNYA SENDIRI
-          </span>
-          <h1>Para Petualang</h1>
+          <span className="g-eyebrow"> EVERY MEMBER HAS A JOURNEY </span>
+          <h1>The Adventurers</h1>
           <p>
-            Kenali potensi mereka. Perhatikan kondisinya. Bangun tim yang bisa
-            saling mengandalkan.
+            {" "}
+            Discover their potential. Watch their condition. Build a team that
+            can rely on one another.{" "}
           </p>
         </div>
         <div className="g-heading-actions">
           <Badge>
-            {counts.members}/{capacity} tempat terisi
+            {counts.members}/{capacity} places occupied{" "}
           </Badge>
           <Link className="g-button g-button-primary" href="/recruitment">
-            <UserRoundPlus size={14} />
-            Tinjau pelamar
+            <UserRoundPlus size={14} /> Review applicants{" "}
           </Link>
         </div>
       </header>
       <div className="g-toolbar">
-        <div className="g-tabs" role="tablist" aria-label="Kondisi anggota">
+        <div className="g-tabs" role="tablist" aria-label="Member condition">
           {[
-            ["all", "Semua anggota"],
-            ["ready", "Siap bertugas"],
-            ["expedition", "Ekspedisi"],
-            ["academy", "Pendidikan"],
-            ["care", "Kesehatan"],
-            ["fallen", "Gugur"],
+            ["all", "All members"],
+            ["ready", "Ready"],
+            ["expedition", "Expedition"],
+            ["academy", "Education"],
+            ["care", "Health"],
+            ["fallen", "Fallen"],
           ].map(([value, label]) => (
             <button
               role="tab"
@@ -83,8 +81,8 @@ export default function GuildMembersContainer() {
           <label className="g-search">
             <Search size={14} />
             <input
-              aria-label="Cari petualang"
-              placeholder="Cari petualang…"
+              aria-label="Search adventurers"
+              placeholder="Search adventurers…"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -98,7 +96,7 @@ export default function GuildMembersContainer() {
           >
             {["all", "Warrior", "Archer", "Mage", "Priest"].map((value) => (
               <option key={value} value={value}>
-                {value === "all" ? "Semua job" : value}
+                {value === "all" ? "All jobs" : value}
               </option>
             ))}
           </select>
@@ -114,14 +112,15 @@ export default function GuildMembersContainer() {
         <section className="g-panel">
           <EmptyState
             icon={UsersRound}
-            title="Tidak ada anggota di kategori ini"
-            description="Ubah filter atau pencarian untuk melihat anggota lainnya."
+            title="No members in this category"
+            description="Adjust filters or search to find other members."
           />
         </section>
       )}
       <p className="g-board-footer">
-        Anggota yang sedang belajar, dirawat, atau berekspedisi akan kembali
-        tersedia setelah kegiatannya selesai.
+        {" "}
+        Members in training, treatment, or expeditions become available when
+        their activities end.{" "}
       </p>
       {listQuery.hasNextPage ? (
         <button
@@ -129,12 +128,11 @@ export default function GuildMembersContainer() {
           disabled={listQuery.isFetchingNextPage}
           onClick={() => void listQuery.fetchNextPage()}
         >
-          Muat berikutnya
+          {" "}
+          Load more{" "}
         </button>
       ) : null}
-      {listQuery.isPending ? (
-        <p role="status">Membuka daftar petualang…</p>
-      ) : null}
+      {listQuery.isPending ? <p role="status">Loading adventurers…</p> : null}
       {listQuery.error ? <p role="alert">{listQuery.error.message}</p> : null}
     </>
   );

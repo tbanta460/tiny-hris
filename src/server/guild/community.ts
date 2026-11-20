@@ -16,80 +16,79 @@ type RequestTemplate = Omit<GuildRequest, "status" | "postedDay">;
 
 const fields: RequestTemplate = {
   id: "alderfall-fields",
-  title: "Usir monster dari ladang",
+  title: "Drive monsters out of the fields",
   kind: "hunt",
   rank: "I",
   location: "Alderfall",
-  issuer: "Perhimpunan Petani Alderfall",
-  description:
-    "Hentikan kawanan pemakan akar sebelum ladang siap ditanami kembali.",
+  issuer: "Alderfall Farmers’ Association",
+  description: "Stop the root-eating group so farmers can replant.",
   briefing:
-    "Petani menemukan jejak kawanan dari Hutan Barat. Cegat mereka sebelum mencapai gerbang ibu kota dua hari lagi. Perbekalan desa tetap terbatas sampai pasokan datang atau petani bisa menanam kembali.",
+    "Farmers found tracks leading from the western forest. Intercept the group before it reaches the capital gate in two days. Village provisions remain limited until supplies arrive or planting resumes.",
   reward: 310,
   duration: 2,
   cost: 45,
   recommended: 48,
   partySize: 2,
-  traits: ["Pengamatan", "Pertahanan"],
+  traits: ["Observation", "Defense"],
   threatReduction: 6,
 };
 
 const bridge: RequestTemplate = {
   id: "willowmere-bridge",
-  title: "Amankan Jembatan Willowmere",
+  title: "Secure Willowmere Bridge",
   kind: "escort",
   rank: "I",
   location: "Willowmere",
-  issuer: "Kepala Desa Willowmere",
+  issuer: "Willowmere Village Council",
   description:
-    "Bantu tukang desa mengevakuasi penyeberang dan memasang lintasan sementara.",
+    "Help village builders evacuate travelers and install a temporary crossing.",
   briefing:
-    "Banjir merobohkan penyangga jembatan. Tukang desa membawa tali dan kayu. Anggota guild mengamankan tepi sungai dan membantu pemasangan lintasan sementara.",
+    "Flooding destroyed the bridge supports. Village builders have brought timber and ropes. Guild members secure the banks and help install a temporary crossing.",
   reward: 240,
   duration: 1,
   cost: 35,
   recommended: 38,
   partySize: 1,
-  traits: ["Pertahanan", "Dukungan"],
+  traits: ["Defense", "Support"],
   threatReduction: 0,
 };
 
 const replant: RequestTemplate = {
   id: "alderfall-replant",
-  title: "Bantu tanam ulang ladang",
+  title: "Help replant the fields",
   kind: "gathering",
   rank: "I",
   location: "Alderfall",
-  issuer: "Perhimpunan Petani Alderfall",
-  description: "Bantu petani menyiapkan petak dan menanam benih cepat tumbuh.",
+  issuer: "Alderfall Farmers’ Association",
+  description: "Help farmers prepare plots and sow fast-growing seeds.",
   briefing:
-    "Ladang sudah aman. Petani membutuhkan bantuan menyiapkan lahan dan mengangkut benih dari lumbung desa. Mereka akan merawat tanaman setelah tim pulang.",
+    "The fields are safe. Farmers need help preparing soil and carrying seeds from the granary. They will tend the crops after the team returns.",
   reward: 190,
   duration: 2,
   cost: 25,
   recommended: 35,
   partySize: 1,
-  traits: ["Dukungan"],
+  traits: ["Support"],
   threatReduction: 0,
 };
 
 const relief: RequestTemplate = {
   id: "alderfall-relief",
-  title: "Kawal kiriman pangan darurat",
+  title: "Escort emergency food supplies",
   kind: "escort",
   rank: "II",
   location: "Alderfall",
-  issuer: "Dewan Alderfall & Serikat Pedagang",
+  issuer: "Alderfall Council & Merchants’ Guild",
   description:
-    "Jaga gerobak gandum yang didanai Dewan hingga tiba di lumbung desa.",
+    "Protect the council-funded wheat carts until they reach the village granary.",
   briefing:
-    "Dewan membuka lumbung cadangan dan membeli gandum dari kota. Serikat menyiapkan gerobak. Guild bertanggung jawab membawa kiriman melewati jalur hutan hingga tiba di Alderfall.",
+    "The council has opened reserve stores and purchased wheat from the city. The merchants provide carts. The guild must escort the shipment through the forest to Alderfall.",
   reward: 460,
   duration: 2,
   cost: 65,
   recommended: 52,
   partySize: 2,
-  traits: ["Pertahanan", "Dukungan"],
+  traits: ["Defense", "Support"],
   threatReduction: 4,
 };
 
@@ -145,8 +144,8 @@ export function advanceCommunity(
     grainDays += 3;
     report(
       "alderfall-caravan",
-      "Karavan gandum tiba di Alderfall",
-      "Pengawal guild membawa gerobak hingga ke lumbung. Juru lumbung mencatat kiriman setara tiga hari konsumsi.",
+      "Wheat caravan reaches Alderfall",
+      "Guild escorts delivered carts to the granary. The keeper recorded supplies equivalent to three days of consumption.",
       ["food", "access"],
     );
   }
@@ -159,22 +158,22 @@ export function advanceCommunity(
     requests.push(post(replant, day));
     report(
       "alderfall-fields",
-      "Ladang Alderfall sudah aman",
-      "Petani dapat kembali bekerja. Cadangan belum pulih. Surat permintaan untuk membantu tanam ulang kini tersedia.",
+      "Alderfall’s fields are safe",
+      "Farmers can resume work. Reserves have not recovered. A replanting request is now available.",
     );
   }
   if (completed.has(replant.id)) {
     report(
       "alderfall-replant",
-      "Alderfall memulai pemulihan panen",
-      "Petani mengambil alih perawatan tanaman. Cadangan pangan akan mulai pulih pada pergantian hari berikutnya.",
+      "Alderfall begins crop recovery",
+      "Farmers are tending the crops. Food reserves will begin recovering on the following day.",
     );
   }
   if (completed.has(relief.id)) {
     report(
       "alderfall-delivery",
-      "Gandum darurat tiba di Alderfall",
-      "Kiriman Dewan menambah cadangan setara lima hari konsumsi. Pemulihan ladang tetap menentukan pasokan berikutnya.",
+      "Emergency wheat reaches Alderfall",
+      "The council’s shipment adds five days of food reserves. Field recovery still determines future supply.",
     );
   }
   if (
@@ -188,45 +187,45 @@ export function advanceCommunity(
     requests.push(post(relief, day));
     report(
       "alderfall-council",
-      "Dewan Alderfall membuka lumbung darurat",
-      "Pembagian gandum dari cadangan memberi warga satu hari tambahan. Dewan dan Serikat Pedagang meminta guild mengawal kiriman berikutnya.",
+      "Alderfall Council opens emergency stores",
+      "Reserve wheat gives residents one extra day. The council and merchants request an escort for the next shipment.",
     );
   }
   if (grainDays <= 0 && state.community.grainDays > 0) {
     report(
       "alderfall-shortage",
-      "Alderfall mulai kekurangan pangan",
-      "Persediaan di lumbung habis. Whitehaven melaporkan risiko kurang gizi. Sebagian warga berhenti bekerja untuk mencari makanan.",
+      "Alderfall faces a food shortage",
+      "The granary is empty. Whitehaven warns of malnutrition. Some residents have stopped working to search for food.",
       ["food", "health"],
     );
   }
   if (grainDays > 0 && state.community.grainDays === 0) {
     report(
       "alderfall-food-restored",
-      "Persediaan pangan kembali tersedia",
-      "Lumbung kembali membagikan pangan. Whitehaven mencatat tekanan akibat kekurangan pangan mulai berkurang.",
+      "Food supplies are available again",
+      "The granary is distributing food again. Whitehaven reports easing pressure from the shortage.",
       ["food", "health"],
     );
   }
   if (completed.has("herbs"))
     report(
       "whitehaven-herbs",
-      "Herba tiba di Whitehaven",
-      "Penyembuh menerima ikatan moonleaf dari ekspedisi guild dan mulai menyiapkan ramuan.",
+      "Herbs reach Whitehaven",
+      "Healers received moonleaf bundles from the guild expedition and began preparing remedies.",
       ["health"],
     );
   if (completed.has(bridge.id))
     report(
       "willowmere-bridge",
-      "Lintasan Willowmere dibuka",
-      "Tukang desa dan guild memasang lintasan sementara. Warga dan pedagang dapat kembali menyeberang.",
+      "Willowmere crossing reopened",
+      "Village builders and guild members installed a temporary crossing. Residents and merchants can cross again.",
       ["safety", "access"],
     );
   if (completed.has("mine"))
     report(
       "emberfall-work",
-      "Pekerja kembali ke Emberfall",
-      "Mandor Garrick membuka pintu tambang setelah guild mengamankannya. Pengiriman bijih dapat dilanjutkan.",
+      "Workers return to Emberfall",
+      "Foreman Garrick reopened the mine after the guild secured it. Ore shipments can resume.",
       ["livelihood"],
     );
   return {

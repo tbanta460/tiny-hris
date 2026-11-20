@@ -18,25 +18,27 @@ export default function GuildAdminContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">MEJA PENGUJIAN VALENWOOD</span>
-          <h1>Admin · Uji Event</h1>
+          <span className="g-eyebrow">VALENWOOD TEST DESK</span>
+          <h1>Admin · Event Testing</h1>
           <p>
-            Uji serangan monster, kebakaran hutan, migrasi, dan wabah air.
-            Jadwal tersimpan tidak berubah ketika halaman dimuat ulang.
+            {" "}
+            Test monster attacks, forest fires, migrations, and water outbreaks.
+            Stored schedules remain unchanged on reload.{" "}
           </p>
         </div>
       </header>
       {!state.adminEnabled ? (
         <div className="g-panel">
-          <h2>Panel debugging tidak diaktifkan</h2>
+          <h2>Debug panel disabled</h2>
           <p>
-            Panel tersedia pada server development atau saat
-            GUILD_DEBUG_ADMIN=true di server.
+            {" "}
+            Available on development servers or when GUILD_DEBUG_ADMIN=true is
+            configured on the server.{" "}
           </p>
         </div>
       ) : !state.eventSystem ? (
         <div className="g-panel">
-          <p>Gunakan Reset Data untuk memulai mode pengujian baru.</p>
+          <p>Use Reset Data to start a fresh test scenario.</p>
         </div>
       ) : (
         <>
@@ -58,8 +60,9 @@ export default function GuildAdminContainer() {
                     {attackTiers[attack.tier].label}
                   </strong>
                   <p>
-                    {attack.forced ? "Dipicu admin" : "Dari jadwal musim"} ·
-                    Tahap {attack.stage + 1} · Berawal hari {attack.startDay}
+                    {attack.forced ? "Admin-triggered" : "From season schedule"}{" "}
+                    · Stage {attack.stage + 1} · Started on day{" "}
+                    {attack.startDay}
                   </p>
                 </div>
                 <Button
@@ -69,7 +72,8 @@ export default function GuildAdminContainer() {
                     state.runCommand(["adminResolveAttack", attack.id])
                   }
                 >
-                  Hentikan serangan tanpa EXP
+                  {" "}
+                  Stop attack without EXP{" "}
                 </Button>
               </div>
             ))}

@@ -30,16 +30,14 @@ function siteIcon(id: string) {
 
 export default function RegionMap({ place }: { place: WorldLocation }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const conditions = useGuildData(
-    (state) => state.eventSystem?.sites,
-  );
+  const conditions = useGuildData((state) => state.eventSystem?.sites);
   const sites = place.sites.length
     ? place.sites
     : [{ id: place.id, name: place.name, purpose: place.role }];
   const active = sites.find((site) => site.id === selected);
   const activeCondition = active && conditions?.[siteKey(place.id, active.id)];
   return (
-    <section className="region-map" aria-label={`Peta ${place.name}`}>
+    <section className="region-map" aria-label={`Map of ${place.name}`}>
       <div className="region-map-scroll">
         <div className="region-map-canvas">
           <MapArtwork place={place} />
@@ -51,9 +49,9 @@ export default function RegionMap({ place }: { place: WorldLocation }) {
                 : [22 + (index % 3) * 28, 24 + Math.floor(index / 3) * 25]);
             const condition = conditions?.[siteKey(place.id, site.id)];
             const status = condition?.occupiedBy
-              ? "Dikuasai monster"
+              ? "Occupied by monsters"
               : condition?.damage
-                ? "Dalam pemulihan"
+                ? "Recovering"
                 : "";
             const Icon = place.sites.length
               ? siteIcon(site.id)
@@ -89,17 +87,16 @@ export default function RegionMap({ place }: { place: WorldLocation }) {
             <p>{active.purpose}</p>
             {activeCondition?.occupiedBy ? (
               <small>
-                Dikuasai monster · Kerusakan {activeCondition.damage}%
+                {" "}
+                Occupied by monsters · Damage {activeCondition.damage}%
               </small>
             ) : activeCondition?.damage ? (
-              <small>
-                Dalam pemulihan · Kerusakan {activeCondition.damage}%
-              </small>
+              <small> Recovering · Damage {activeCondition.damage}%</small>
             ) : null}
           </div>
           <button
             type="button"
-            aria-label="Tutup detail tempat"
+            aria-label="Close site details"
             onClick={() => setSelected(null)}
           >
             <X size={16} />

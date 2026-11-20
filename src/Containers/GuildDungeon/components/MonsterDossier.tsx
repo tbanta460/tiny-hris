@@ -1,4 +1,4 @@
-import { battleLabels } from "@/Data/monsters";
+import { battleLabels, monsterTierLabels } from "@/Data/monsters";
 import type { MonsterDefinition } from "@/Types/monster";
 import { Badge } from "@/Components/GuildUI";
 
@@ -14,20 +14,23 @@ export default function MonsterDossier({
   return (
     <article className={`dungeon-monster ${boss ? "is-boss" : ""}`}>
       <span className="dungeon-eyebrow">
-        {boss ? "Penjaga lantai" : "Penghuni lantai"}
+        {boss ? "Floor guardian" : "Floor inhabitants"}
       </span>
       <h3>
         {monster.name}
         {count > 1 ? ` ×${count}` : ""}
       </h3>
       <div className="dungeon-tags">
+        <Badge tone={monster.tier >= 4 ? "rust" : "gold"}>
+          Tier {monster.tier} · {monsterTierLabels[monster.tier]}
+        </Badge>
         {monster.traits.map((trait) => (
           <Badge
             key={trait}
             tone={
-              trait === "Racun"
+              trait === "Poison"
                 ? "green"
-                : trait === "Terbang"
+                : trait === "Flying"
                   ? "blue"
                   : "neutral"
             }
@@ -38,7 +41,7 @@ export default function MonsterDossier({
       </div>
       <p>{monster.weakness}</p>
       <details className="c-fold">
-        <summary>Stat & kemampuan</summary>
+        <summary>Stats & abilities</summary>
         <dl className="dungeon-stats">
           {Object.entries(monster.stats).map(([key, value]) => (
             <div key={key}>
@@ -55,14 +58,14 @@ export default function MonsterDossier({
         ))}
         <small>
           {monster.combat.movement === "flying"
-            ? `Terbang · Jarak ${monster.combat.distance} m`
+            ? `Flying · Distance ${monster.combat.distance} m`
             : monster.combat.distance
-              ? `Jarak ${monster.combat.distance} m`
-              : "Pertarungan jarak dekat"}{" "}
+              ? `Distance ${monster.combat.distance} m`
+              : "Melee encounter"}{" "}
           ·{" "}
           {monster.remains === "crystal"
-            ? "Meninggalkan kristal"
-            : "Meninggalkan bangkai"}
+            ? "Leaves crystals"
+            : "Leaves a corpse"}
         </small>
       </details>
     </article>

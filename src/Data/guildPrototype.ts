@@ -8,6 +8,7 @@ import type {
   GuildState,
 } from "@/Types/guild";
 import { encounterAdvantage } from "@/Data/monsters";
+import { usesStarterScale } from "./memberBalance";
 
 export const JOB_LABELS = {
   Warrior: "Warrior",
@@ -16,20 +17,20 @@ export const JOB_LABELS = {
   Priest: "Priest",
 };
 export const STATUS_LABELS = {
-  dead: "Gugur",
-  ready: "Siap bertugas",
-  expedition: "Dalam ekspedisi",
-  academy: "Di akademi",
-  treatment: "Dalam perawatan",
-  rest: "Beristirahat",
+  dead: "Fallen",
+  ready: "Ready",
+  expedition: "On expedition",
+  academy: "At academy",
+  treatment: "In treatment",
+  rest: "Resting",
 };
 export const KIND_LABELS = {
-  story: "Cerita utama",
-  hunt: "Perburuan",
-  escort: "Pengawalan",
-  exploration: "Eksplorasi",
-  gathering: "Pengumpulan",
-  support: "Penanganan",
+  story: "Main story",
+  hunt: "Hunt",
+  escort: "Escort",
+  exploration: "Exploration",
+  gathering: "Gathering",
+  support: "Assistance",
 };
 export const ATTRIBUTE_LABELS = {
   strength: "Strength",
@@ -41,8 +42,7 @@ export const ATTRIBUTE_LABELS = {
 };
 export const roman = (rank: number) =>
   ["—", "I", "II", "III", "IV", "V"][rank] ?? String(rank);
-export const formatGold = (amount: number) =>
-  new Intl.NumberFormat("id-ID").format(amount);
+export { formatMoney } from "./currency";
 export const dailyUpkeep = (state: Pick<GuildState, "members">) =>
   state.members.filter((member) => member.status !== "dead").length * 18;
 export const canDeploy = (member: Adventurer) =>
@@ -57,7 +57,7 @@ export function taskProfile(request: GuildRequest): {
 } {
   if (request.forestAction === "suppress")
     return {
-      label: "Pemadaman dan batas api",
+      label: "Fire suppression and firebreaks",
       specialty: "labor",
       weights: {
         vitality: 0.3,
@@ -69,19 +69,19 @@ export function taskProfile(request: GuildRequest): {
     };
   if (request.epidemicAction === "purify")
     return {
-      label: "Pemurnian",
+      label: "Purification",
       specialty: "purification",
       weights: { intelligence: 0.55, willpower: 0.45 },
     };
   if (request.epidemicAction === "care")
     return {
-      label: "Perawatan",
+      label: "Treatment",
       specialty: "healing",
       weights: { intelligence: 0.45, willpower: 0.4, perception: 0.15 },
     };
   if (request.epidemicAction === "investigate")
     return {
-      label: "Penyelidikan",
+      label: "Investigation",
       specialty: "scouting",
       weights: { perception: 0.55, intelligence: 0.45 },
     };
@@ -90,13 +90,13 @@ export function taskProfile(request: GuildRequest): {
     request.epidemicAction === "water"
   )
     return {
-      label: "Kerja lapangan",
+      label: "Fieldwork",
       specialty: "labor",
       weights: { vitality: 0.45, strength: 0.35, willpower: 0.2 },
     };
   if (request.kind === "escort")
     return {
-      label: "Pengawalan",
+      label: "Escort",
       specialty: "escort",
       weights: {
         perception: 0.35,
@@ -107,18 +107,18 @@ export function taskProfile(request: GuildRequest): {
     };
   if (request.kind === "gathering")
     return {
-      label: "Pengumpulan",
+      label: "Gathering",
       specialty: "scouting",
       weights: { perception: 0.5, intelligence: 0.3, agility: 0.2 },
     };
   if (request.kind === "exploration")
     return {
-      label: "Penjelajahan",
+      label: "Exploration",
       specialty: "scouting",
       weights: { perception: 0.5, agility: 0.3, intelligence: 0.2 },
     };
   return {
-    label: "Pertempuran",
+    label: "Combat",
     specialty: "escort",
     weights: { strength: 0.3, agility: 0.2, vitality: 0.3, perception: 0.2 },
   };
@@ -133,10 +133,14 @@ export function teamReadiness(
     members.reduce((total, member) => {
       const task = taskProfile(request);
       const attributes = effectiveAttributes(member, equipment);
-      const core = Object.entries(task.weights).reduce(
+      const rawCore = Object.entries(task.weights).reduce(
         (sum, [key, weight]) => sum + attributes[key as Attribute] * weight,
         0,
       );
+      // Task readiness remains a percentage even though attributes use small numbers.
+      const core = usesStarterScale(member)
+        ? Math.min(100, rawCore * 15)
+        : rawCore;
       return (
         total +
         core * 0.45 +
