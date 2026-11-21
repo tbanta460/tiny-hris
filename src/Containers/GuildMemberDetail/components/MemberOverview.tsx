@@ -3,7 +3,7 @@ import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import MemberSkills from "./MemberSkills";
 import { memberBattleProfile } from "@/Data/mission";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
-import { Meter, Panel } from "@/Components/GuildUI";
+import { Panel } from "@/Components/GuildUI";
 import type { Adventurer, Attribute } from "@/Types/guild";
 import { battleLabels } from "@/Data/monsters";
 
@@ -41,15 +41,9 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
               {profile.attributes[key] !== member.attributes[key] ? (
                 <small>
                   {" "}
-                  Base {member.attributes[key]} · equipment +{" "}
-                  {profile.attributes[key] - member.attributes[key]}
+                  Base {member.attributes[key]} · effective{" "}
+                  {profile.attributes[key]}
                 </small>
-              ) : null}
-              {member.statScale !== 2 ? (
-                <Meter
-                  value={profile.attributes[key]}
-                  label={ATTRIBUTE_LABELS[key]}
-                />
               ) : null}
             </div>
           ))}

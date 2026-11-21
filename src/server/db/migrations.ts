@@ -57,4 +57,5 @@ export const migrations = [
     ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS "phaseWorkDays" JSONB;
   `,
   },
+  { version: 9, sql: "" },
 ];

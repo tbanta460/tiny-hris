@@ -1,4 +1,5 @@
 import type { Adventurer, Attribute, GuildEquipment } from "@/Types/guild";
+import { effectiveAttributeCap, trainingAttributeCap } from "./memberBalance";
 import type { EquipmentCombat } from "@/Types/mission";
 
 export const equipmentTemplates: Record<
@@ -97,7 +98,7 @@ export const equipmentTemplates: Record<
     combat: {
       stats: { magic: 7 },
       attributes: { intelligence: 2 },
-      capabilities: { magicRange: 20 },
+      capabilities: { magicRange: 40 },
     },
   },
   armor: {
@@ -204,7 +205,12 @@ export function effectiveAttributes(
   member: Adventurer,
   equipment: GuildEquipment[] = [],
 ) {
-  const attributes = { ...member.attributes };
+  const attributes = Object.fromEntries(
+    Object.entries(member.attributes).map(([key, value]) => [
+      key,
+      Math.max(1, Math.min(trainingAttributeCap(member), value)),
+    ]),
+  ) as Record<Attribute, number>;
   for (const item of wornEquipment(member, equipment))
     for (const [key, value] of Object.entries(
       equipmentEffects(item).attributes ?? {},
@@ -212,6 +218,11 @@ export function effectiveAttributes(
       attributes[key as Attribute] += Math.round(
         (value * item.condition) / 100,
       );
+  for (const key of Object.keys(attributes) as Attribute[])
+    attributes[key] = Math.max(
+      1,
+      Math.min(effectiveAttributeCap(member), attributes[key]),
+    );
   return attributes;
 }
 export function equipmentSummary(item: GuildEquipment, effective = true) {

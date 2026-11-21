@@ -6,7 +6,7 @@ import type {
   TrainingSelection,
 } from "@/Types/guild";
 import { institutionQuote } from "./institutions";
-import { usesStarterScale } from "./memberBalance";
+import { usesStarterScale, trainingAttributeCap } from "./memberBalance";
 export const trainingAttributes: Attribute[] = [
   "strength",
   "agility",
@@ -59,7 +59,10 @@ export function trainingPreview(
         : current >= 60
           ? Math.max(1, Math.floor(program.gain * 0.7))
           : program.gain;
-    gains[a] = Math.max(0, Math.min(100 - current, gain));
+    gains[a] = Math.max(
+      0,
+      Math.min(trainingAttributeCap(member) - current, gain),
+    );
   }
   if (selection.attributes.some((a) => !gains[a])) return null;
   const rankXp =

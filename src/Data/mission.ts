@@ -1,3 +1,4 @@
+import { limitBattleStats } from "./memberBalance";
 import { evaluateCombat } from "./missionCombat";
 import { missionMembers, missionLoadoutError } from "./tactics";
 import type { MissionOptions } from "@/Types/mission";
@@ -108,6 +109,7 @@ export function memberBattleProfile(
         effects.capabilities![key] ?? 0,
       );
   }
+  Object.assign(stats, limitBattleStats(stats));
   const conditioning =
     Math.max(0.35, 1 - member.fatigue / 180) * (0.7 + member.mood * 0.003);
   stats.attack = Math.round(stats.attack * conditioning);

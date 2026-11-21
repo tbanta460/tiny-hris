@@ -1,4 +1,5 @@
 "use client";
+import { trainingAttributeCap } from "@/Data/memberBalance";
 import SkillStudyForm from "./SkillStudyForm";
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
@@ -83,7 +84,8 @@ export default function TrainingForm({
                 type="checkbox"
                 checked={attributes.includes(attribute)}
                 disabled={
-                  member.attributes[attribute] >= 100 ||
+                  member.attributes[attribute] >=
+                    trainingAttributeCap(member) ||
                   (attributes.length >= 3 && !attributes.includes(attribute))
                 }
                 onChange={(event) =>
@@ -157,7 +159,9 @@ export default function TrainingForm({
           </div>
         </section>
       ) : (
-        <p role="status">Choose 1–3 attributes below 100.</p>
+        <p role="status">
+          Choose 1–3 attributes below {trainingAttributeCap(member)}.
+        </p>
       )}
       <p className="g-section-note">
         {" "}

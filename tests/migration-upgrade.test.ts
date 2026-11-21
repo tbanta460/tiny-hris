@@ -78,12 +78,24 @@ test("relational progress survives close/reopen and migration versions stay stab
     await createGuildSave(first, "persistent");
     const changed = await updateGuildSave(first, "persistent", 0, ["nextDay"]);
     assert.ok(changed?.ok);
+    await first.query(
+      "UPDATE catalog_monsters SET hp=4200 WHERE id='ember-dragon'",
+    );
+    await first.query('DELETE FROM "SchemaMigrations" WHERE version=9');
     await first.close();
     const second = await createDatabase(undefined, location);
     try {
       assert.deepEqual(
         (await getGuildSave(second, "persistent")).state,
         changed.state,
+      );
+      assert.equal(
+        (
+          await second.query<{ hp: number }>(
+            "SELECT hp FROM catalog_monsters WHERE id='ember-dragon'",
+          )
+        )[0].hp,
+        1900,
       );
       assert.deepEqual(
         await second.query('SELECT version FROM "SchemaMigrations"'),
@@ -93,6 +105,7 @@ test("relational progress survives close/reopen and migration versions stay stab
           { version: 6 },
           { version: 7 },
           { version: 8 },
+          { version: 9 },
         ],
       );
     } finally {

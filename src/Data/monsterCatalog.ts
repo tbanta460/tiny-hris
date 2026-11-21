@@ -621,7 +621,7 @@ export const monsters: MonsterDefinition[] = [
     name: "Ember Dragon",
     tier: 5,
     family: "Dragon",
-    stats: stats(4200, 180, 85, 150, 75, 50),
+    stats: stats(1900, 180, 40, 150, 40, 50),
     habitats: ["northwatch"],
     element: "Fire",
     disposition: "Territorial",

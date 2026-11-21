@@ -1,8 +1,9 @@
 # Starter balance
 
 New accounts and guild resets use the small-attribute scale (`statScale: 2`).
-Existing members keep their saved attributes, equipment and previous combat
-formula until an explicit reset. No account progress is reset by migration 5.
+Existing members keep their saved attributes, equipment and legacy combat
+formula, subject to the shared combat ceilings in [Endgame balance](ENDGAME_BALANCE.md).
+No account progress is reset by migration 5 or the catalog refresh in migration 9.
 
 ## Account roll
 
@@ -47,6 +48,10 @@ Short training grants +1 selected attribute; intensive grants +2; combined grant
 still apply. The new certification ability threshold is 3 + current rank;
 fieldwork and certification XP requirements are unchanged. Task readiness is
 still a percentage and converts weighted small attributes to that scale.
+
+Member level now stops at 30. New-scale base attributes stop at 20 and equipment
+can raise effective attributes to 25. Final combat limits also cover passive,
+equipment and active-buff bonuses; see the endgame balance guide for exact caps.
 
 ## Money
 

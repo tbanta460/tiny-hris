@@ -6,6 +6,7 @@ import type {
   MissionStance,
 } from "@/Types/mission";
 import type { MonsterDefinition } from "@/Types/monster";
+import { limitBattleStats } from "./memberBalance";
 import { equippedSkills, skillLoadout, skillValue } from "./memberSkills";
 import { encounterSkillProfile } from "./monsters";
 import { attackPower, selectMemberSkills } from "./tactics";
@@ -60,7 +61,7 @@ export function evaluateCombat(
       choice.support?.effects.stats ?? {},
     ))
       stats[key as keyof BattleStats] += value * choice.supportShare;
-    return { ...profile, ...choice, stats };
+    return { ...profile, ...choice, stats: limitBattleStats(stats) };
   });
   const shares = new Map(units.map((p) => [p.member.id, p.supportShare]));
   const enemy = encounterSkillProfile(

@@ -1,5 +1,5 @@
 import type { Adventurer, GuildRequest } from "@/Types/guild";
-import { usesStarterScale } from "./memberBalance";
+import { usesStarterScale, MEMBER_LEVEL_CAP } from "./memberBalance";
 
 export const rankProgress = (member: Adventurer) => member.rankXp ?? member.xp;
 export const levelRequirement = (level: number) => 100 + (level - 1) * 15;
@@ -57,13 +57,13 @@ export function addLevelExperience(
   member: Adventurer,
   amount: number,
 ): Adventurer {
-  let level = member.level;
-  let levelXp = (member.levelXp ?? 0) + amount;
-  while (levelXp >= levelRequirement(level)) {
+  let level = Math.max(1, Math.min(MEMBER_LEVEL_CAP, member.level));
+  let levelXp = (member.levelXp ?? 0) + Math.max(0, amount);
+  while (level < MEMBER_LEVEL_CAP && levelXp >= levelRequirement(level)) {
     levelXp -= levelRequirement(level);
     level++;
   }
-  return { ...member, level, levelXp };
+  return { ...member, level, levelXp: level >= MEMBER_LEVEL_CAP ? 0 : levelXp };
 }
 export function examReadiness(member: Adventurer) {
   const a = member.attributes;

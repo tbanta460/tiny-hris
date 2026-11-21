@@ -1,3 +1,4 @@
+import * as balanceFixtures from "./fixtures/endgame";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -185,7 +186,7 @@ test("safe stance withdraws before overwhelming encounters without boss rewards 
   assert.equal(state.loot!.length, 0);
 });
 
-test("poison is applied each round and equipped Cleanse mitigates dose in the shared battle engine", () => {
+test("poison is applied per encounter and equipped Cleanse mitigates dose in the shared battle engine", () => {
   const definition = dungeonFloor(3)!;
   const warrior = member("Warrior", 55);
   const priest = {
@@ -242,10 +243,21 @@ test("preview carries fatigue and health between inhabitants and boss", () => {
 });
 
 test("floor ten first-clear bonus occurs once, repeat runs keep permanent progress and generate unique loot", () => {
-  let state = start();
+  const { veteran, gear } = balanceFixtures;
+  const team = [
+    veteran("Archer", "Archer"),
+    veteran("Mage", "Mage"),
+    veteran("Mage", "Mage2"),
+    veteran("Priest", "Priest"),
+  ];
+  let state = start(team);
+  state.equipment = gear(team);
   for (let floor = 1; floor < 10; floor++)
     state.dungeon!.clearedFloors[String(floor)] = 1;
-  assert.equal(enterDungeon(state, 10, ["Archer", "Priest"], "balanced"), null);
+  assert.equal(
+    enterDungeon(state, 10, ["Archer", "Mage", "Mage2", "Priest"], "balanced"),
+    null,
+  );
   state = finish(state);
   assert.equal(highestDungeonFloor(state), 10);
   assert.equal(Object.keys(state.dungeon!.clearedFloors).length, 10);
@@ -255,7 +267,18 @@ test("floor ten first-clear bonus occurs once, repeat runs keep permanent progre
     ).length,
     1,
   );
-  assert.equal(enterDungeon(state, 10, ["Archer", "Priest"], "balanced"), null);
+  state.members = state.members.map((m) => ({
+    ...m,
+    health: 100,
+    fatigue: 0,
+    mood: 100,
+    status: "ready" as const,
+    injury: undefined,
+  }));
+  assert.equal(
+    enterDungeon(state, 10, ["Archer", "Mage", "Mage2", "Priest"], "balanced"),
+    null,
+  );
   state = finish(state);
   assert.equal(state.dungeon!.runs[1].firstClear, false);
   assert.equal(

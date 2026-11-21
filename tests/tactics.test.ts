@@ -207,8 +207,13 @@ test("defensive timing changes work only; strong teams and non-combat work avoid
     },
   };
   assert.equal(
-    missionTiming([veteran], request, [], "balanced", { tactics: "defensive" })
-      .workDays,
+    missionTiming(
+      [veteran],
+      { ...request, encounter: { monsterId: "granary-rat", count: 1 } },
+      [],
+      "balanced",
+      { tactics: "defensive" },
+    ).workDays,
     2,
   );
 });
@@ -277,10 +282,11 @@ test("dispatch stores exact preview timing and carried skills without changing d
     let progressed = tomorrow,
       revision = 2;
     while (progressed.state.day < expedition.returnDay) {
-      progressed = await updateGuildSave(db, "tactics-save", revision++, [
+      const next = await updateGuildSave(db, "tactics-save", revision++, [
         "nextDay",
       ]);
-      assert.ok(progressed?.ok);
+      assert.ok(next?.ok);
+      progressed = next;
     }
     const finished = progressed.state.expeditions.find(
       (e) => e.id === expedition.id,
@@ -419,7 +425,7 @@ test("database cache reopens an older schema exactly once during a code update",
     assert.equal(a, b);
     const db = await a;
     assert.equal(closed, 1);
-    assert.equal(cache.guildDatabaseVersion, 8);
+    assert.equal(cache.guildDatabaseVersion, 9);
     assert.equal(
       (await db.query("SELECT 1 FROM guild_skill_studies")).length,
       0,

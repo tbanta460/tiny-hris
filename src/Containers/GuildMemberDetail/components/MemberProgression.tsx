@@ -1,4 +1,5 @@
 "use client";
+import { MEMBER_LEVEL_CAP, trainingAttributeCap } from "@/Data/memberBalance";
 import { GraduationCap, Award } from "lucide-react";
 import { ATTRIBUTE_LABELS, roman } from "@/Data/guildPrototype";
 import {
@@ -25,14 +26,22 @@ export default function MemberProgression({
       <Panel title={`Level ${member.level}`} eyebrow="MEMBER EXPERIENCE">
         <div className="g-training-progress">
           <div>
-            <span>Progress to next level</span>
+            <span>
+              {member.level >= MEMBER_LEVEL_CAP
+                ? "Maximum level reached"
+                : "Progress to next level"}
+            </span>
             <strong>
-              {member.levelXp ?? 0}/{levelRequirement(member.level)} EXP
+              {member.level >= MEMBER_LEVEL_CAP
+                ? `Level cap: ${MEMBER_LEVEL_CAP}`
+                : `${member.levelXp ?? 0}/${levelRequirement(member.level)} EXP`}
             </strong>
           </div>
           <Meter
             value={
-              ((member.levelXp ?? 0) / levelRequirement(member.level)) * 100
+              member.level >= MEMBER_LEVEL_CAP
+                ? 100
+                : ((member.levelXp ?? 0) / levelRequirement(member.level)) * 100
             }
             label="Level experience"
           />
@@ -98,7 +107,8 @@ export default function MemberProgression({
               <p>
                 {" "}
                 Select up to three base attributes. Review gains, duration, and
-                cost before enrolling.{" "}
+                cost before enrolling. Base attribute limit:{" "}
+                {trainingAttributeCap(member)}.{" "}
               </p>
               <Button
                 disabled={

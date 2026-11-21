@@ -54,6 +54,7 @@ import { locationById } from "@/Data/world";
 import type { StoryId } from "@/Types/guild";
 
 type RulesState = GuildState & { notice: GuildNotice | null };
+import { trainingAttributeCap } from "@/Data/memberBalance";
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
 export function guildRules(
@@ -550,8 +551,12 @@ export function guildRules(
           const gains = training?.gains ?? {};
           const attributes = { ...member.attributes };
           for (const [key, gain] of Object.entries(gains))
-            attributes[key as keyof typeof attributes] = clamp(
-              attributes[key as keyof typeof attributes] + gain,
+            attributes[key as keyof typeof attributes] = Math.max(
+              attributes[key as keyof typeof attributes],
+              Math.min(
+                trainingAttributeCap(member),
+                attributes[key as keyof typeof attributes] + gain,
+              ),
             );
           const trained = addCertification(member, training?.rankXp ?? 0, true);
           additions.push({

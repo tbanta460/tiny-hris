@@ -6,7 +6,13 @@ import {
   counterSkillExamples,
 } from "./monsterSkillEffects";
 import type { MonsterDefinition } from "@/Types/monster";
-import { starterBattleStats, usesStarterScale } from "./memberBalance";
+import {
+  starterBattleStats,
+  usesStarterScale,
+  MEMBER_LEVEL_CAP,
+  effectiveAttributeCap,
+  limitBattleStats,
+} from "./memberBalance";
 
 export type { MonsterDefinition } from "@/Types/monster";
 import { monsters } from "./monsterCatalog";
@@ -26,10 +32,21 @@ export const battleLabels: Record<keyof BattleStats, string> = {
   speed: "Speed",
 };
 export function adventurerBattleStats(member: Adventurer): BattleStats {
-  if (usesStarterScale(member)) return starterBattleStats(member);
+  member = {
+    ...member,
+    level: Math.min(MEMBER_LEVEL_CAP, member.level),
+    attributes: Object.fromEntries(
+      Object.entries(member.attributes).map(([key, value]) => [
+        key,
+        Math.min(effectiveAttributeCap(member), value),
+      ]),
+    ) as Adventurer["attributes"],
+  };
+  if (usesStarterScale(member))
+    return limitBattleStats(starterBattleStats(member));
   const { strength, agility, vitality, intelligence, willpower, perception } =
     member.attributes;
-  return {
+  return limitBattleStats({
     hp: Math.round(60 + vitality * 2 + member.level * 4),
     attack: Math.round(
       (member.job === "Archer" ? agility * 0.7 + perception * 0.3 : strength) +
@@ -50,7 +67,7 @@ export function adventurerBattleStats(member: Adventurer): BattleStats {
       willpower * 0.65 + intelligence * 0.25 + member.level * 0.2,
     ),
     speed: Math.round(agility * 0.8 + perception * 0.2 + member.level * 0.1),
-  };
+  });
 }
 
 export function encounterSkillProfile(

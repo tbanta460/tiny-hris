@@ -25,6 +25,8 @@ Conditional equipped passives remain eligible.
 Arcane Bolt uses `6 + 1.2 × Magic` as magic attack power. It does not grant Magic.
 Target Resistance then reduces that power. Buff descriptions use `Grants +…`;
 their temporary modifiers apply only inside this fresh encounter profile.
+Final member stat ceilings also apply after these temporary buffs; see
+[Endgame balance](ENDGAME_BALANCE.md) for growth limits and Dragon benchmarks.
 
 With an attack and support available, effort shares are:
 

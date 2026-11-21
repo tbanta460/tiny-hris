@@ -5,6 +5,34 @@ import type {
   BattleStats,
 } from "@/Types/guild";
 
+export const MEMBER_LEVEL_CAP = 30;
+export const BASE_ATTRIBUTE_CAP = 20;
+export const EFFECTIVE_ATTRIBUTE_CAP = 25;
+export const MEMBER_STAT_CAPS: BattleStats = {
+  hp: 350,
+  attack: 80,
+  defense: 65,
+  magic: 80,
+  resistance: 65,
+  speed: 75,
+};
+/** Legacy raw progress is retained; all deployed profiles obey the same ceilings. */
+export const trainingAttributeCap = (member: Adventurer) =>
+  member.statScale === 2 ? BASE_ATTRIBUTE_CAP : 100;
+export const effectiveAttributeCap = (member: Adventurer) =>
+  member.statScale === 2 ? EFFECTIVE_ATTRIBUTE_CAP : 100;
+export function limitBattleStats(stats: BattleStats): BattleStats {
+  return Object.fromEntries(
+    Object.entries(stats).map(([key, value]) => [
+      key,
+      Math.max(
+        key === "hp" ? 1 : 0,
+        Math.min(MEMBER_STAT_CAPS[key as keyof BattleStats], value),
+      ),
+    ]),
+  ) as unknown as BattleStats;
+}
+
 export type MemberQuality = "ordinary" | "promising" | "excellent";
 export const qualityLabels: Record<MemberQuality, string> = {
   ordinary: "Ordinary",
@@ -32,8 +60,13 @@ export const jobAttributes: Record<AdventurerJob, [Attribute, Attribute]> = {
 export const usesStarterScale = (member: Adventurer) => member.statScale === 2;
 
 export function starterBattleStats(member: Adventurer): BattleStats {
-  const a = member.attributes;
-  const level = Math.max(0, member.level - 1);
+  const a = Object.fromEntries(
+    attributeKeys.map((key) => [
+      key,
+      Math.max(1, Math.min(EFFECTIVE_ATTRIBUTE_CAP, member.attributes[key])),
+    ]),
+  ) as Record<Attribute, number>;
+  const level = Math.max(0, Math.min(MEMBER_LEVEL_CAP, member.level) - 1);
   const warrior = member.job === "Warrior";
   const caster = member.job === "Mage" || member.job === "Priest";
   return {

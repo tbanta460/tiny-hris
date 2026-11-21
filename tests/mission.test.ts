@@ -177,7 +177,11 @@ test("real stats and stance change injuries and death risk; routine outbreak wor
   const determined = assessMission(weak, dangerous, [], "determined");
   assert.equal(safe.likelySuccess, false);
   assert.ok(determined.risks[0].deathChance > safe.risks[0].deathChance);
-  const strong = assessMission([member("Warrior", 1000)], dangerous);
+  const strong = assessMission([member("Warrior", 20)], job("granary-rat", 1));
+  assert.equal(
+    assessMission([member("Warrior", 1000)], dangerous).likelySuccess,
+    false,
+  );
   assert.equal(strong.likelySuccess, true);
   assert.equal(strong.deathRisk, "none");
   assert.ok(strong.recommendations.every((item) => item.rank === undefined));
@@ -224,13 +228,13 @@ test("healing is a stat-driven capability and gear effects do not stack through 
   healer.attributes.intelligence = 200;
   const withHealer = assessMission(
     [patient, healer],
-    job("ruin-golem", 4),
+    job("thorn-wolf", 3),
     [],
     "determined",
   );
   const withoutHealer = assessMission(
     [patient, { ...healer, combat: { healing: 0 } }],
-    job("ruin-golem", 4),
+    job("thorn-wolf", 3),
     [],
     "determined",
   );

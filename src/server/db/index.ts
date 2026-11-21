@@ -104,7 +104,8 @@ export async function createDatabase(
             await migrateLegacyGuilds(sql);
           }
           if (migration.version === 5) await seedCatalog(sql);
-          if (migration.version === 8) await seedCatalog(sql, true);
+          if (migration.version === 8 || migration.version === 9)
+            await seedCatalog(sql, true);
           if (migration.version === 7) {
             await seedCatalog(sql, true);
             for (const [column, target] of [
