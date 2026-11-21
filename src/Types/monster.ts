@@ -1,4 +1,5 @@
 import type { AdventurerJob, BattleStats, CommunityArea } from "./guild";
+import type { CounterTag } from "./skills";
 
 export type SkillCondition = "always" | "outnumbering";
 export type MonsterTier = 1 | 2 | 3 | 4 | 5;
@@ -21,13 +22,13 @@ export type MonsterCombatEffect =
       stat: "attack" | "magic" | "speed";
       percent: number;
       when: SkillCondition;
-      counter: { job: AdventurerJob; mitigation: number };
+      counter: { job: AdventurerJob; mitigation: number; skill?: CounterTag };
     }
   | {
       kind: "poison";
       percent: number;
       when: SkillCondition;
-      counter: { job: AdventurerJob; mitigation: number };
+      counter: { job: AdventurerJob; mitigation: number; skill?: CounterTag };
     }
   | {
       kind: "stat-percent";
@@ -39,7 +40,7 @@ export type MonsterCombatEffect =
       kind: "pressure";
       points: number;
       when: SkillCondition;
-      counter: { job: AdventurerJob; mitigation: number };
+      counter: { job: AdventurerJob; mitigation: number; skill?: CounterTag };
     };
 
 export interface MonsterSkill {

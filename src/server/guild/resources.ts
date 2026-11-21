@@ -1,3 +1,4 @@
+import { initializeMemberSkills } from "@/Data/memberSkills";
 import type { Sql } from "@/server/db";
 import { entitySpecs, guildFields } from "@/server/db/guildSchema";
 import {
@@ -10,7 +11,7 @@ import type { GuildResource, ResourceResponse, GuildCounts } from "@/Types/api";
 import type { GuildState } from "@/Types/guild";
 
 const tables: Record<Exclude<GuildResource, "summary">, string[]> = {
-  members: ["guild_members", "guild_training"],
+  members: ["guild_members", "guild_training", "guild_skill_studies"],
   requests: ["guild_requests"],
   expeditions: ["guild_expeditions", "guild_expedition_members"],
   world: [
@@ -157,7 +158,7 @@ export async function guildResource(
         where += ` AND name ILIKE $${values.length}`;
       }
     }
-    if (table === "guild_training" && detail) {
+    if (["guild_training", "guild_skill_studies"].includes(table) && detail) {
       values.push(detail);
       where += ' AND "memberId"=$2';
     }
@@ -294,6 +295,13 @@ export async function guildResource(
       );
   }
   const state = inflateGuild(rows);
+  state.members = state.members.map((member) =>
+    initializeMemberSkills(member, state.starterSeed ?? 1),
+  );
+  state.applicants = state.applicants.map((applicant) => ({
+    ...applicant,
+    member: initializeMemberSkills(applicant.member, state.starterSeed ?? 1),
+  }));
   const data: Partial<GuildState> = {};
   for (const field of fields[resource])
     Object.assign(data, { [field]: state[field] });

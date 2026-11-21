@@ -40,7 +40,7 @@ export function initializeMemberSystems(state: GuildState): GuildState {
     rankXp: rankProgress(member),
     levelXp: member.levelXp ?? 0,
     trainingRankXp: member.trainingRankXp ?? 0,
-    ...(member.status === "academy" && !member.training
+    ...(member.status === "academy" && !member.training && !member.skillStudy
       ? {
           training: {
             program: "short" as const,

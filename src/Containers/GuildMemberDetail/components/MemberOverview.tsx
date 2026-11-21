@@ -1,10 +1,9 @@
 "use client";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
-import { memberTechniques } from "@/Data/memberSkills";
+import MemberSkills from "./MemberSkills";
 import { memberBattleProfile } from "@/Data/mission";
-import { Sparkles } from "lucide-react";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
-import { Badge, Meter, Panel } from "@/Components/GuildUI";
+import { Meter, Panel } from "@/Components/GuildUI";
 import type { Adventurer, Attribute } from "@/Types/guild";
 import { battleLabels } from "@/Data/monsters";
 
@@ -25,9 +24,11 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
           </dl>
           <p>
             {" "}
-            Derived from attributes, job, level, techniques, condition, and worn
-            equipment. Physical range {profile.capabilities.physicalRange} m ·
-            magic {profile.capabilities.magicRange} m.
+            Derived from attributes, job, level, equipped skills, condition, and
+            worn equipment. Physical range {
+              profile.capabilities.physicalRange
+            }{" "}
+            m · magic {profile.capabilities.magicRange} m.
           </p>
         </div>
       </Panel>
@@ -54,27 +55,7 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
           ))}
         </div>
       </Panel>
-      <Panel title="Learned techniques">
-        <div className="g-skill-list">
-          {member.skills.map((skill) => (
-            <article className="g-skill" key={skill}>
-              <span>
-                <Sparkles size={17} />
-              </span>
-              <div>
-                <h3>{skill}</h3>
-                <p>
-                  {memberTechniques[skill]?.description ??
-                    "This technique has no additional effect yet."}
-                </p>
-              </div>
-              <Badge tone={memberTechniques[skill] ? "green" : "neutral"}>
-                {memberTechniques[skill] ? "Active" : "Record"}
-              </Badge>
-            </article>
-          ))}
-        </div>
-      </Panel>
+      <MemberSkills key={member.id} member={member} />
     </div>
   );
 }

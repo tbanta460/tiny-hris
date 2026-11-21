@@ -8,6 +8,7 @@ import type {
   Institution,
 } from "@/Types/guild";
 
+import { rollStartingSkills } from "./memberSkills";
 export const graduateQualityLabels = {
   ordinary: "Ordinary",
   promising: "Promising",
@@ -82,12 +83,6 @@ export function generateGraduates(
     Mage: ["agility", "perception"],
     Priest: ["vitality", "perception"],
   };
-  const techniques = {
-    Warrior: ["Sword Guard", "Heavy Strike", "Iron Resolve"],
-    Archer: ["Quick Shot", "Forest Tracking", "Precision Shot"],
-    Mage: ["Arcane Bolt", "Mana Sense", "Rune Reading"],
-    Priest: ["Healing Light", "Purify", "Sanctuary"],
-  };
   const attributes: Attribute[] = [
     "strength",
     "agility",
@@ -160,41 +155,45 @@ export function generateGraduates(
         quality,
         expiresDay: (year - 1) * DAYS_PER_YEAR + 96,
       },
-      member: {
-        ...(smallScale
-          ? { statScale: 2 as const, startingQuality: quality }
-          : {}),
-        id,
-        name: `${names[integer(0, names.length - 1)]} ${families[(integer(0, families.length - 1) + index) % families.length]}`,
-        age: integer(18, 23),
-        job,
-        rank: 1,
-        level: smallScale ? 1 + tier : integer(3 + tier * 3, 5 + tier * 3),
-        origin: institution.name,
-        bio: "",
-        ambition: "",
-        traits: ["Academy graduate"],
-        skills: techniques[job].slice(0, tier + 1),
-        status: "ready",
-        activity: "Ready for assignment",
-        mood: integer(78, 92),
-        fatigue: 0,
-        trust: 60,
-        health: 100,
-        xp: progress,
-        rankXp: progress,
-        trainingRankXp: progress,
-        levelXp: 0,
-        gold: smallScale ? STARTING_MEMBER_SILVER : 120,
-        idleDays: 0,
-        attributes: values,
-        accent: {
-          Warrior: "rust",
-          Archer: "green",
-          Mage: "violet",
-          Priest: "gold",
-        }[job],
-      },
+      member: rollStartingSkills(
+        {
+          ...(smallScale
+            ? { statScale: 2 as const, startingQuality: quality }
+            : {}),
+          id,
+          name: `${names[integer(0, names.length - 1)]} ${families[(integer(0, families.length - 1) + index) % families.length]}`,
+          age: integer(18, 23),
+          job,
+          rank: 1,
+          level: smallScale ? 1 + tier : integer(3 + tier * 3, 5 + tier * 3),
+          origin: institution.name,
+          bio: "",
+          ambition: "",
+          traits: ["Academy graduate"],
+          skills: [],
+          status: "ready",
+          activity: "Ready for assignment",
+          mood: integer(78, 92),
+          fatigue: 0,
+          trust: 60,
+          health: 100,
+          xp: progress,
+          rankXp: progress,
+          trainingRankXp: progress,
+          levelXp: 0,
+          gold: smallScale ? STARTING_MEMBER_SILVER : 120,
+          idleDays: 0,
+          attributes: values,
+          accent: {
+            Warrior: "rust",
+            Archer: "green",
+            Mage: "violet",
+            Priest: "gold",
+          }[job],
+        },
+        seed,
+        quality === "ordinary" ? 1 : 2,
+      ),
     };
   });
 }

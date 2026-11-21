@@ -18,13 +18,15 @@ import {
   recommendDungeonTeam,
 } from "@/Data/dungeon";
 import { riskLabels, stanceLabels } from "@/Data/mission";
-import type { MissionStance } from "@/Types/mission";
+import { assignmentOptions } from "@/Data/tactics";
+import MissionTactics from "@/Components/MemberSkills/MissionTactics";
+import type { MissionStance, MissionOptions } from "@/Types/mission";
 
 const descriptions: Record<MissionStance, string> = {
   safe: "Withdraw before combat if the threat is too great or member condition deteriorates.",
   balanced: "Accept moderate risk; withdraw when survival becomes difficult.",
   determined:
-    "Fight longer to defeat the boss. Injury and death risks increase.",
+    "Accept greater exposure to defeat the boss. Injury and death risks increase.",
 };
 export default function DungeonDispatch({
   floor,
@@ -36,11 +38,16 @@ export default function DungeonDispatch({
   const state = useGuildData();
   const [selected, setSelected] = useState<string[]>([]);
   const [stance, setStance] = useState<MissionStance>("safe");
+  const [draft, setDraft] = useState<MissionOptions>({ tactics: "balanced" });
+  const options = assignmentOptions(
+    state.members.filter((m) => selected.includes(m.id)),
+    draft,
+  );
   const members = state.members.filter((member) =>
     selected.includes(member.id),
   );
   const preview = members.length
-    ? previewDungeon(members, state.equipment, floor, stance)
+    ? previewDungeon(members, state.equipment, floor, stance, options)
     : [];
   const journey = dungeonJourney(state);
   const cost = dungeonCost(floor);
@@ -56,7 +63,14 @@ export default function DungeonDispatch({
         <span>
           {" "}
           Estimate{" "}
-          <strong>{journey ? journey.roundTripDays + 2 : "—"} days</strong>
+          <strong>
+            {journey
+              ? journey.roundTripDays +
+                Math.max(1, preview[0]?.assessment.workDays ?? 1) +
+                Math.max(1, preview[1]?.assessment.workDays ?? 1)
+              : "—"}{" "}
+            days
+          </strong>
         </span>
         <span>
           {" "}
@@ -127,9 +141,15 @@ export default function DungeonDispatch({
             );
           })}
       </div>
+      <MissionTactics
+        members={members}
+        options={options}
+        onChange={setDraft}
+        disabled={state.busy}
+      />
       <label className="dungeon-stance-label" htmlFor="dungeon-stance">
         {" "}
-        Expedition stance{" "}
+        Mission priority{" "}
       </label>
       <select
         id="dungeon-stance"
@@ -227,7 +247,8 @@ export default function DungeonDispatch({
             active
           }
           onClick={async () => {
-            if (await state.enterDungeon(floor, selected, stance)) onClose();
+            if (await state.enterDungeon(floor, selected, stance, options))
+              onClose();
           }}
         >
           {" "}

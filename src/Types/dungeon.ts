@@ -1,11 +1,13 @@
 import type { GuildEquipment } from "./guild";
-import type { MissionStance } from "./mission";
+import type { MissionOptions, MissionStance } from "./mission";
 
 export interface DungeonRun {
   id: string;
   floor: number;
   memberIds: string[];
   stance: MissionStance;
+  options?: MissionOptions;
+  phaseWorkDays?: { inhabitants: number; boss: number };
   departedDay: number;
   nextActionDay: number;
   returnDay: number;

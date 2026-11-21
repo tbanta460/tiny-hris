@@ -1,4 +1,8 @@
 "use client";
+import {
+  monsterSkillCategory,
+  monsterSkillDescription,
+} from "@/Data/monsterSkillEffects";
 import { useCallback, useState } from "react";
 import {
   requestInstitution,
@@ -8,8 +12,11 @@ import {
 import { requiredLeaderRank, teamCertified } from "@/Data/memberProgression";
 import { equipmentTemplates } from "@/Data/equipment";
 import { memberStamina } from "@/Data/memberCondition";
-import type { MissionStance } from "@/Types/mission";
+import type { MissionStance, MissionOptions } from "@/Types/mission";
 import MissionAdvice from "./MissionAdvice";
+import { assignmentOptions } from "@/Data/tactics";
+import MissionTactics from "@/Components/MemberSkills/MissionTactics";
+import { missionTiming } from "@/Data/missionTiming";
 import { Clock3, MapPin, ArrowRight, Info } from "lucide-react";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { priorityLabel, requestPriority } from "@/Data/community";
@@ -48,6 +55,7 @@ export default function DispatchDrawer({
   };
   const [selected, setSelected] = useState<string[]>([]);
   const [stance, setStance] = useState<MissionStance>("safe");
+  const [draft, setDraft] = useState<MissionOptions>({ tactics: "balanced" });
   const close = useCallback(() => onClose(), [onClose]);
   const request = state.requests.find((entry) => entry.id === requestId);
   if (detail.isPending)
@@ -71,6 +79,19 @@ export default function DispatchDrawer({
   const members = state.members.filter((member) =>
     selected.includes(member.id),
   );
+  const options = assignmentOptions(
+    state.members.filter((m) => selected.includes(m.id)),
+    draft,
+  );
+  const timing = missionTiming(
+    members,
+    request,
+    state.equipment,
+    stance,
+    options,
+    Object.keys(state.world.discovered),
+  );
+  const duration = members.length ? timing.durationDays : request.duration;
   const matchup =
     monster && members.length
       ? encounterSkillProfile(monster, request.encounter!.count, members)
@@ -93,7 +114,8 @@ export default function DispatchDrawer({
           {request.location}
         </Badge>
         <Badge>
-          <Clock3 size={10} /> Estimate {request.duration} days{" "}
+          <Clock3 size={10} /> Estimate {duration}{" "}
+          {duration === 1 ? "day" : "days"}{" "}
         </Badge>
         {priority ? (
           <Badge
@@ -149,12 +171,13 @@ export default function DispatchDrawer({
             <ul className="w-matchup-skills">
               {monster.skills.map((skill) => (
                 <li key={skill.id}>
-                  <strong>{skill.name}:</strong> {skill.description}
+                  <strong>{skill.name}:</strong> {monsterSkillCategory(skill)} ·{" "}
+                  {monsterSkillDescription(skill)}
                 </li>
               ))}
             </ul>
-            {matchup?.notes
-              .filter((note) => note.countered)
+            {(timing.assessment.combat?.notes ?? matchup?.notes)
+              ?.filter((note) => note.countered)
               .map((note) => (
                 <p key={note.skillId}>{note.text}</p>
               ))}
@@ -212,12 +235,19 @@ export default function DispatchDrawer({
         </div>
       ) : request.status === "open" ? (
         <>
+          <MissionTactics
+            members={members}
+            options={options}
+            onChange={setDraft}
+            disabled={state.busy}
+          />
           <MissionAdvice
             request={request}
             members={members}
             roster={state.members}
             equipment={state.equipment}
             stance={stance}
+            options={options}
             onStance={setStance}
             onRecommend={setSelected}
           />
@@ -281,7 +311,7 @@ export default function DispatchDrawer({
             <span>Expedition preparation cost</span>
             <strong>−{formatMoney(request.cost)}</strong>
             <span>Estimated return</span>
-            <strong>Day {state.day + request.duration}</strong>
+            <strong>Day {state.day + duration}</strong>
           </div>
           <div className="g-drawer-actions">
             <Button variant="secondary" onClick={close}>
@@ -296,7 +326,8 @@ export default function DispatchDrawer({
                 state.gold < request.cost
               }
               onClick={async () => {
-                if (await state.dispatch(request.id, selected, stance)) close();
+                if (await state.dispatch(request.id, selected, stance, options))
+                  close();
               }}
             >
               {" "}

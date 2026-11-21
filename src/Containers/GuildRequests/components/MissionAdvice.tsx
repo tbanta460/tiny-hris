@@ -1,6 +1,7 @@
 "use client";
+import { skillById, equippedSkills } from "@/Data/memberSkills";
 import type { Adventurer, GuildEquipment, GuildRequest } from "@/Types/guild";
-import type { MissionStance } from "@/Types/mission";
+import type { MissionStance, MissionOptions } from "@/Types/mission";
 import {
   assessMission,
   recommendTeam,
@@ -20,6 +21,7 @@ export default function MissionAdvice({
   roster,
   equipment,
   stance,
+  options,
   onStance,
   onRecommend,
 }: {
@@ -28,10 +30,18 @@ export default function MissionAdvice({
   roster: Adventurer[];
   equipment: GuildEquipment[];
   stance: MissionStance;
+  options?: MissionOptions;
   onStance: (stance: MissionStance) => void;
   onRecommend: (ids: string[]) => void;
 }) {
-  const assessment = assessMission(members, request, equipment, stance);
+  const assessment = assessMission(
+    members,
+    request,
+    equipment,
+    stance,
+    undefined,
+    options,
+  );
   const suggestions = assessment.recommendations;
   return (
     <section
@@ -76,7 +86,9 @@ export default function MissionAdvice({
         type="button"
         className="g-button g-button-secondary"
         onClick={() =>
-          onRecommend(recommendTeam(roster, request, equipment, stance))
+          onRecommend(
+            recommendTeam(roster, request, equipment, stance, options),
+          )
         }
       >
         {" "}
@@ -87,7 +99,7 @@ export default function MissionAdvice({
         htmlFor={`mission-stance-${request.id}`}
       >
         {" "}
-        Mission stance{" "}
+        Mission priority{" "}
       </label>
       <select
         id={`mission-stance-${request.id}`}
@@ -133,6 +145,24 @@ export default function MissionAdvice({
               {!assessment.healerCount ? " The team has no healer." : ""}
             </p>
           ) : null}
+          <details className="c-fold">
+            <summary>Equipped team skills</summary>
+            <ul>
+              {members.map((member) => (
+                <li key={member.id}>
+                  <strong>{member.name}:</strong>{" "}
+                  {(
+                    assessment.skillUses
+                      ?.find((use) => use.memberId === member.id)
+                      ?.active.map((id) => skillById(id)!)
+                      .filter(Boolean) ?? equippedSkills(member)
+                  )
+                    .map((s) => s.name)
+                    .join(", ") || "Innate abilities only"}
+                </li>
+              ))}
+            </ul>
+          </details>
           <details className="c-fold">
             <summary>Individual conditions</summary>
             <ul>

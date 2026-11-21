@@ -1,3 +1,4 @@
+import { monsterSkillDescription } from "@/Data/monsterSkillEffects";
 import type { Sql } from "./db";
 import type {
   MonsterDefinition,
@@ -56,7 +57,10 @@ export async function readMonsters(
     },
     skills: skills
       .filter((skill) => skill.monster_id === monster.id)
-      .map(({ monster_id: _id, ...skill }) => skill),
+      .map(({ monster_id: _id, ...skill }) => ({
+        ...skill,
+        description: monsterSkillDescription(skill),
+      })),
     habitats: habitats
       .filter((habitat) => habitat.monster_id === monster.id)
       .map((habitat) => habitat.location_id),

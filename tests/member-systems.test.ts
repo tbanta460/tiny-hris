@@ -139,7 +139,7 @@ test("gear applies effective attributes then direct stats once, and inventory it
   assert.deepEqual(member, before);
 });
 
-test("job techniques have actual, non-stacking effects", () => {
+test("attack techniques preserve base stats and task passives have non-stacking effects", () => {
   const member = hero();
   const before = memberBattleProfile(member).stats.attack;
   assert.equal(
@@ -147,7 +147,7 @@ test("job techniques have actual, non-stacking effects", () => {
       ...member,
       skills: ["Precision Shot", "Precision Shot"],
     }).stats.attack,
-    before + 3,
+    before,
   );
   const scout = { ...member, skills: ["Forest Tracking"] };
   assert.ok(

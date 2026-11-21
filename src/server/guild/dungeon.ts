@@ -1,9 +1,10 @@
 import { formatMoney } from "@/Data/currency";
 import type { Expedition, GuildEquipment, GuildState } from "@/Types/guild";
 import type { DungeonRun } from "@/Types/dungeon";
-import type { MissionStance } from "@/Types/mission";
+import type { MissionStance, MissionOptions } from "@/Types/mission";
 import {
   assessDungeonEncounter,
+  previewDungeon,
   dungeonCost,
   dungeonDropChances,
   dungeonFloor,
@@ -15,6 +16,7 @@ import { makeEquipment } from "@/Data/equipment";
 import { canDeploy } from "@/Data/guildPrototype";
 import { addCertification, addLevelExperience } from "@/Data/memberProgression";
 import { seedFromString, seededRandom } from "@/Data/monsterAttack";
+import { missionLoadoutError } from "@/Data/tactics";
 import { missionPlan } from "@/Data/mission";
 import { resolveMissionOutcome } from "./mission";
 import { settleMemberRewards } from "./memberEquipment";
@@ -37,6 +39,7 @@ export function enterDungeon(
   floor: number,
   ids: string[],
   stance: MissionStance,
+  options?: MissionOptions,
 ): string | null {
   if (!Number.isInteger(floor) || !dungeonFloor(floor))
     return "Dungeon floor not found.";
@@ -53,19 +56,41 @@ export function enterDungeon(
   );
   if (members.some((member) => !member || !canDeploy(member)))
     return "Some members are not ready for assignment.";
+  const skillError = missionLoadoutError(
+    members as NonNullable<(typeof members)[number]>[],
+    options,
+  );
+  if (skillError) return skillError;
   const journey = dungeonJourney(state);
   if (!journey) return "The route to Silverdeep is not open.";
   const cost = dungeonCost(floor);
   if (state.gold < cost) return "Insufficient guild funds for preparation.";
   state.dungeon ??= { version: 1, serial: 0, clearedFloors: {}, runs: [] };
-  const returnDay = state.day + journey.roundTripDays + 2;
+  const preview = previewDungeon(
+    members as NonNullable<(typeof members)[number]>[],
+    state.equipment,
+    floor,
+    stance,
+    options,
+  );
+  const phaseWorkDays = {
+    inhabitants: Math.max(1, preview[0]?.assessment.workDays ?? 1),
+    boss: Math.max(1, preview[1]?.assessment.workDays ?? 1),
+  };
+  const returnDay =
+    state.day +
+    journey.roundTripDays +
+    phaseWorkDays.inhabitants +
+    phaseWorkDays.boss;
   const run: DungeonRun = {
     id: `silverdeep-run-${++state.dungeon.serial}`,
     floor,
     memberIds: ids,
     stance,
+    options: structuredClone(options ?? { tactics: "balanced" }),
+    phaseWorkDays,
     departedDay: state.day,
-    nextActionDay: state.day + journey.oneWayDays + 1,
+    nextActionDay: state.day + journey.oneWayDays + phaseWorkDays.inhabitants,
     returnDay,
     returnTravelDays: journey.oneWayDays,
     phase: "inhabitants",
@@ -275,6 +300,7 @@ export function advanceDungeonDay(
       run.floor,
       stage,
       run.stance,
+      run.options,
     );
     const expedition: Expedition = {
       id: `${run.id}-${stage}`,
@@ -358,7 +384,7 @@ export function advanceDungeonDay(
         text: "The inhabitants were defeated. The team prepares for the boss.",
       });
       run.phase = "boss";
-      run.nextActionDay = day + 1;
+      run.nextActionDay = day + (run.phaseWorkDays?.boss ?? 1);
       report(
         state,
         run,

@@ -1,3 +1,4 @@
+import { monsterSkillDescription } from "./monsterSkillEffects";
 import { classifyMonster } from "./monsterClassification";
 import type {
   Adventurer,
@@ -6,7 +7,11 @@ import type {
   GuildState,
 } from "@/Types/guild";
 import type { MonsterDefinition } from "@/Types/monster";
-import type { MissionAssessment, MissionStance } from "@/Types/mission";
+import type {
+  MissionAssessment,
+  MissionStance,
+  MissionOptions,
+} from "@/Types/mission";
 import { assessMission } from "./mission";
 import { planJourney, GUILD_ORIGIN } from "./travel";
 import { canDeploy } from "./guildPrototype";
@@ -151,7 +156,14 @@ function creature(
       speed: Math.round((14 + floor * (flying ? 6 : 3)) * (boss ? 1.2 : 1)),
     },
   };
-  return { ...definition, tier: classifyMonster(definition) };
+  return {
+    ...definition,
+    skills: definition.skills.map((skill) => ({
+      ...skill,
+      description: monsterSkillDescription(skill),
+    })),
+    tier: classifyMonster(definition),
+  };
 }
 const definitions = [
   ["Ruined Threshold", "Crystal Rat", "Threshold Guardian", "physical"],
@@ -247,6 +259,7 @@ export function assessDungeonEncounter(
   floor: number,
   stage: DungeonEncounter,
   stance: MissionStance,
+  options?: MissionOptions,
 ): MissionAssessment {
   const definition = dungeonFloor(floor)!;
   const result = assessMission(
@@ -255,6 +268,7 @@ export function assessDungeonEncounter(
     equipment,
     stance,
     stage === "boss" ? definition.boss : definition.inhabitants,
+    options,
   );
   const mustWithdraw =
     !result.canComplete ||
@@ -291,6 +305,7 @@ export function previewDungeon(
   equipment: GuildEquipment[],
   floor: number,
   stance: MissionStance,
+  options?: MissionOptions,
 ) {
   const team = structuredClone(members);
   const encounters: {
@@ -304,6 +319,7 @@ export function previewDungeon(
       floor,
       stage,
       stance,
+      options,
     );
     encounters.push({ stage, assessment });
     for (const risk of assessment.risks) {
@@ -324,13 +340,22 @@ export function recommendDungeonTeam(
   equipment: GuildEquipment[],
   floor: number,
   stance: MissionStance,
+  options?: MissionOptions,
 ) {
   const available = roster.filter(canDeploy);
   let best: string[] = [];
   let bestScore = -Infinity;
   function visit(start: number, team: Adventurer[]) {
     if (team.length) {
-      const preview = previewDungeon(team, equipment, floor, stance);
+      const preview = previewDungeon(team, equipment, floor, stance, {
+        ...options,
+        tactics: options?.tactics ?? "balanced",
+        activeSkills: Object.fromEntries(
+          Object.entries(options?.activeSkills ?? {}).filter(([id]) =>
+            team.some((m) => m.id === id),
+          ),
+        ),
+      });
       const wins = preview.filter(
         (entry) => entry.assessment.likelySuccess,
       ).length;

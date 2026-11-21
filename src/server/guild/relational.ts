@@ -71,6 +71,11 @@ export function flattenGuild(state: GuildState): GuildRows {
   };
   for (const member of state.members) {
     add("guild_members", member.id, { ...member, memberGroup: "member" });
+    if (member.skillStudy)
+      add("guild_skill_studies", member.id, {
+        ...member.skillStudy,
+        memberId: member.id,
+      });
     if (member.training)
       add("guild_training", member.id, {
         ...member.training,
@@ -270,6 +275,14 @@ export function inflateGuild(tables: GuildRows): GuildState {
     .filter((member) => member.memberGroup !== "archived")
     .map(({ memberGroup: _group, ...member }) => member);
   state.institutions = typed("guild_institutions");
+  for (const study of rows("guild_skill_studies")) {
+    const member = state.members.find((m) => m.id === study.memberId);
+    const { id: _id, memberId: _memberId, ...record } = study;
+    if (member)
+      member.skillStudy = record as unknown as NonNullable<
+        typeof member.skillStudy
+      >;
+  }
   for (const training of rows("guild_training")) {
     const member = state.members.find((item) => item.id === training.memberId);
     if (member) {

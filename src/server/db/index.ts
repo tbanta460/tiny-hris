@@ -104,6 +104,24 @@ export async function createDatabase(
             await migrateLegacyGuilds(sql);
           }
           if (migration.version === 5) await seedCatalog(sql);
+          if (migration.version === 8) await seedCatalog(sql, true);
+          if (migration.version === 7) {
+            await seedCatalog(sql, true);
+            for (const [column, target] of [
+              ["memberId", "guild_members"],
+              ["institutionId", "guild_institutions"],
+            ]) {
+              const name = `guild_skill_studies_${column}_fk`.toLowerCase();
+              const existing = await sql.query(
+                "SELECT 1 FROM pg_constraint WHERE conname=$1 AND conrelid='guild_skill_studies'::regclass",
+                [name],
+              );
+              if (!existing.length)
+                await sql.query(
+                  `ALTER TABLE guild_skill_studies ADD CONSTRAINT ${name} FOREIGN KEY(guild_id,"${column}") REFERENCES ${target}(guild_id,id) DEFERRABLE INITIALLY DEFERRED`,
+                );
+            }
+          }
           if (migration.version === 6) {
             await seedCatalog(sql, true);
             await migrateEnglishText(sql);
@@ -123,9 +141,13 @@ export async function createDatabase(
 }
 const cache = globalThis as typeof globalThis & {
   guildDatabase?: Promise<Database>;
+  guildDatabaseVersion?: number;
 };
 export function getDatabase() {
-  if (!cache.guildDatabase) {
+  const version = migrations.at(-1)!.version;
+  const previous =
+    cache.guildDatabaseVersion !== version ? cache.guildDatabase : undefined;
+  if (!cache.guildDatabase || previous) {
     if (
       process.env.NODE_ENV === "production" &&
       !process.env.DATABASE_URL &&
@@ -133,12 +155,17 @@ export function getDatabase() {
     ) {
       throw new Error("Set DATABASE_URL to PostgreSQL for production.");
     }
-    cache.guildDatabase = createDatabase(
-      process.env.DATABASE_URL,
-      process.env.PGLITE_DATA_DIR,
-    );
-    cache.guildDatabase.catch(() => {
-      cache.guildDatabase = undefined;
+    cache.guildDatabaseVersion = version;
+    const opening = (async () => {
+      if (previous) await (await previous.catch(() => undefined))?.close();
+      return createDatabase(
+        process.env.DATABASE_URL,
+        process.env.PGLITE_DATA_DIR,
+      );
+    })();
+    cache.guildDatabase = opening;
+    opening.catch(() => {
+      if (cache.guildDatabase === opening) cache.guildDatabase = undefined;
     });
   }
   return cache.guildDatabase;

@@ -185,10 +185,14 @@ test("safe stance withdraws before overwhelming encounters without boss rewards 
   assert.equal(state.loot!.length, 0);
 });
 
-test("poison is applied each round and Priest mitigates dose in the shared battle engine", () => {
+test("poison is applied each round and equipped Cleanse mitigates dose in the shared battle engine", () => {
   const definition = dungeonFloor(3)!;
   const warrior = member("Warrior", 55);
-  const priest = member("Priest", 55);
+  const priest = {
+    ...member("Priest", 55),
+    skills: ["cleanse"],
+    equippedSkills: { active: ["cleanse"], passive: [] },
+  };
   assert.ok(
     encounterSkillProfile(definition.boss, 1, [warrior]).poisonPercent >
       encounterSkillProfile(definition.boss, 1, [warrior, priest])

@@ -1,3 +1,7 @@
+import {
+  monsterSkillCategory,
+  monsterSkillDescription,
+} from "@/Data/monsterSkillEffects";
 import { battleLabels, monsterTierLabels } from "@/Data/monsters";
 import type { MonsterDefinition } from "@/Types/monster";
 import { Badge } from "@/Components/GuildUI";
@@ -53,7 +57,9 @@ export default function MonsterDossier({
         {monster.skills.map((skill) => (
           <div className="dungeon-skill" key={skill.id}>
             <strong>{skill.name}</strong>
-            <p>{skill.description}</p>
+            <p>
+              {monsterSkillCategory(skill)} · {monsterSkillDescription(skill)}
+            </p>
           </div>
         ))}
         <small>

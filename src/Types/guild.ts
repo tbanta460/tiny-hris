@@ -7,6 +7,7 @@ import type { EpidemicSystem, EpidemicAction } from "./epidemic";
 import type { GuildEventSystem, AttackTier } from "./monsterAttack";
 import type { DungeonState } from "./dungeon";
 import type { ForestSystem } from "./forest";
+import type { SkillLoadout, SkillStudy } from "./skills";
 
 export type AdventurerJob = "Warrior" | "Archer" | "Mage" | "Priest";
 export type AdventurerStatus =
@@ -38,6 +39,9 @@ export interface Adventurer {
   ambition: string;
   traits: string[];
   skills: string[];
+  skillSystemVersion?: 1;
+  equippedSkills?: SkillLoadout;
+  skillStudy?: SkillStudy;
   status: AdventurerStatus;
   activity: string;
   availableDay?: number;

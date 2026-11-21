@@ -3,6 +3,7 @@ import {
   registerBattleRemains,
   adminResolveEpidemic,
 } from "./epidemic";
+import { equipMemberSkills, enrollSkillStudy } from "./skills";
 import { locationById } from "@/Data/world";
 import { monsterById } from "@/Data/monsters";
 import type { Database } from "@/server/db";
@@ -175,7 +176,7 @@ export async function updateGuildSave(
         break;
       }
       case "enterDungeon":
-        actions.enterDungeon(command[1], command[2], command[3]);
+        actions.enterDungeon(command[1], command[2], command[3], command[4]);
         break;
       case "adminSetCalendar": {
         const next = setDebugCalendar(state, command[1], command[2]);
@@ -301,8 +302,29 @@ export async function updateGuildSave(
         };
         break;
       }
+      case "equipSkills": {
+        const error = equipMemberSkills(state, command[1], command[2]);
+        state.notice = {
+          tone: error ? "error" : "success",
+          text: error ?? "Skill loadout saved.",
+        };
+        break;
+      }
+      case "studySkill": {
+        const error = enrollSkillStudy(
+          state,
+          command[1],
+          command[2],
+          command[3],
+        );
+        state.notice = {
+          tone: error ? "error" : "success",
+          text: error ?? "Skill study scheduled.",
+        };
+        break;
+      }
       case "dispatch":
-        actions.dispatch(command[1], command[2], command[3]);
+        actions.dispatch(command[1], command[2], command[3], command[4]);
         break;
       case "schedule":
         actions.schedule(command[1], command[2], command[3]);

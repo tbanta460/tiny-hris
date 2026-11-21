@@ -159,7 +159,11 @@ test("Basilisk gaze modifies encounter speed, support halves it and repeated ass
     ...state.members[0],
     attributes: { ...state.members[0].attributes, agility: 12 },
   };
-  const priest = state.members[3];
+  const priest = {
+    ...state.members.find((m) => m.job === "Priest")!,
+    skills: ["Sanctuary"],
+    equippedSkills: { active: ["sanctuary"], passive: [] },
+  };
   const basilisk = monsterById("basilisk")!;
   const original = structuredClone(basilisk);
   assert.equal(

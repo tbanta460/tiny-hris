@@ -17,6 +17,7 @@ import { parseGuildMutation } from "./guild/commands";
 import { commandEndpoint } from "@/Types/apiRoutes";
 import type { GuildResource } from "@/Types/api";
 
+import { memberSkills } from "@/Data/memberSkills";
 import { readMonsters } from "./catalogApi";
 
 function json(value: unknown, init?: ResponseInit) {
@@ -149,6 +150,8 @@ export async function handleGuildApi(
     ) {
       return json({ data: await readMonsters(db, segments[1]) }, { headers });
     }
+    if (request.method === "GET" && route === "skills")
+      return json({ data: memberSkills }, { headers });
     if (request.method === "GET") {
       const parameters = new URLSearchParams(request.nextUrl.searchParams);
       let resource = segments[0];

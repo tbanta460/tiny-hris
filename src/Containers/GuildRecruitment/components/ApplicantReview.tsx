@@ -7,7 +7,8 @@ import {
   graduateQualityLabels,
   graduationPeriod,
 } from "@/Data/academyGraduation";
-import { memberTechniques } from "@/Data/memberSkills";
+import { learnedSkills, jobAbilities } from "@/Data/memberSkills";
+import SkillCard from "@/Components/MemberSkills/SkillCard";
 import { equipmentSummary, makeEquipment } from "@/Data/equipment";
 import { ATTRIBUTE_LABELS } from "@/Data/guildPrototype";
 import {
@@ -73,15 +74,17 @@ export default function ApplicantReview({
           ),
         )}
       </div>
-      <h3 className="g-section-label">STARTING TECHNIQUES & EQUIPMENT</h3>
-      <ul className="graduate-techniques">
-        {applicant.member.skills.map((skill) => (
-          <li key={skill}>
-            <strong>{skill}</strong> ·{" "}
-            {memberTechniques[skill]?.description ?? "Technique notes"}
-          </li>
+      <h3 className="g-section-label">STARTING SKILLS & EQUIPMENT</h3>
+      <div className="skill-innate">
+        <strong>{jobAbilities[applicant.member.job].name}</strong>
+        <small>Innate</small>
+        <p>{jobAbilities[applicant.member.job].description}</p>
+      </div>
+      <div className="skill-study-options">
+        {learnedSkills(applicant.member).map((skill) => (
+          <SkillCard key={skill.id} skill={skill} />
         ))}
-      </ul>
+      </div>
       <p className="g-body-copy">
         {equipmentSummary(
           makeEquipment(

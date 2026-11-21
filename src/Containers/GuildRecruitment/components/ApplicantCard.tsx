@@ -2,6 +2,7 @@ import { GraduationCap, Mail, ArrowUpRight } from "lucide-react";
 import { Badge, Button, Money, JobLabel, Portrait } from "@/Components/GuildUI";
 import { graduateQualityLabels } from "@/Data/academyGraduation";
 import type { Applicant } from "@/Types/guild";
+import { learnedSkills } from "@/Data/memberSkills";
 
 export default function ApplicantCard({
   applicant,
@@ -42,6 +43,11 @@ export default function ApplicantCard({
         </div>
       </div>
       <p className="g-application-quote">“{applicant.motivation}”</p>
+      <p className="g-section-note">
+        {learnedSkills(applicant.member)
+          .map((skill) => `${skill.name} (${skill.kind}, Tier ${skill.tier})`)
+          .join(" · ")}
+      </p>
       <div className="g-application-details">
         <span>
           {" "}

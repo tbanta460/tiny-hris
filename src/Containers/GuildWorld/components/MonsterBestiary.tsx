@@ -1,4 +1,8 @@
 "use client";
+import {
+  monsterSkillCategory,
+  monsterSkillDescription,
+} from "@/Data/monsterSkillEffects";
 import { useState } from "react";
 import { battleLabels, monsterById, monsterTierLabels } from "@/Data/monsters";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
@@ -160,7 +164,10 @@ export default function MonsterBestiary() {
                 {monster.skills.map((skill) => (
                   <li key={skill.id}>
                     <strong>{skill.name}</strong>
-                    <p>{skill.description}</p>
+                    <p>
+                      {monsterSkillCategory(skill)} ·{" "}
+                      {monsterSkillDescription(skill)}
+                    </p>
                   </li>
                 ))}
               </ul>

@@ -1,4 +1,4 @@
-import type { MissionStance } from "@/Types/mission";
+import type { MissionOptions, MissionStance } from "@/Types/mission";
 import type { TrainingSelection, StoryId } from "@/Types/guild";
 import type { GuildCommand } from "@/server/guild/commands";
 type Action = Promise<boolean>;
@@ -7,12 +7,14 @@ export type GuildActions = {
     floor: number,
     members: string[],
     stance: MissionStance,
+    options?: MissionOptions,
   ) => Action;
   runCommand: (command: GuildCommand) => Action;
   dispatch: (
     requestId: string,
     memberIds: string[],
     stance?: MissionStance,
+    options?: MissionOptions,
   ) => Action;
   recruit: (id: string) => Action;
   schedule: (

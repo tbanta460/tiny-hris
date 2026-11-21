@@ -1,15 +1,20 @@
+import { validSkillLoadout, isSkillFocus } from "@/Data/skillTraining";
+import type { SkillLoadout, SkillFocus } from "@/Types/skills";
 import { validTraining } from "@/Data/education";
 import type { TrainingSelection } from "@/Types/guild";
-import type { MissionStance } from "@/Types/mission";
+import type { MissionOptions, MissionStance } from "@/Types/mission";
 import type { ForestZoneId } from "@/Types/forest";
 import { isForestZoneId } from "@/Data/forests";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
+import { validMissionOptions } from "@/Data/tactics";
 export type GuildCommand =
+  | ["equipSkills", string, SkillLoadout]
+  | ["studySkill", string, string, SkillFocus]
   | ["adminForestFire", ForestZoneId, AttackTier]
   | ["adminForestMigration" | "adminExtinguishForest", string]
   | ["adminForestDryness", ForestZoneId, number]
-  | ["enterDungeon", number, string[], MissionStance]
+  | ["enterDungeon", number, string[], MissionStance, MissionOptions?]
   | ["adminOutbreak", AttackRegion, AttackTier]
   | ["adminRemains", AttackRegion, string, string]
   | ["adminResolveEpidemic", string]
@@ -19,7 +24,7 @@ export type GuildCommand =
   | ["adminSetSchedule", boolean]
   | ["adminSetCalendar", number, number]
   | ["requestRelief", AttackRegion]
-  | ["dispatch", string, string[], MissionStance?]
+  | ["dispatch", string, string[], MissionStance?, MissionOptions?]
   | ["schedule", string, string, TrainingSelection?]
   | ["buyEquipment", string, string]
   | ["purchaseStock", string, number]
@@ -68,7 +73,8 @@ function isCommand(input: unknown): input is GuildCommand {
       );
     case "enterDungeon":
       return (
-        input.length === 4 &&
+        (input.length === 4 ||
+          (input.length === 5 && validMissionOptions(input[4]))) &&
         Number.isSafeInteger(first) &&
         first >= 1 &&
         first <= 10 &&
@@ -130,13 +136,23 @@ function isCommand(input: unknown): input is GuildCommand {
     case "dispatch":
       return (
         (input.length === 3 ||
-          (input.length === 4 &&
+          ((input.length === 4 ||
+            (input.length === 5 && validMissionOptions(input[4]))) &&
             ["safe", "balanced", "determined"].includes(input[3] as string))) &&
         isId(first) &&
         Array.isArray(second) &&
         second.length >= 1 &&
         second.length <= 4 &&
         second.every(isId)
+      );
+    case "equipSkills":
+      return input.length === 3 && isId(first) && validSkillLoadout(second);
+    case "studySkill":
+      return (
+        input.length === 4 &&
+        isId(first) &&
+        isId(second) &&
+        isSkillFocus(input[3])
       );
     case "schedule":
       return (

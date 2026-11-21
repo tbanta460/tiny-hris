@@ -9,7 +9,13 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_members",
     fields:
-      "statScale:n startingQuality:s name:s age:n job:s rank:n level:n origin:s bio:s ambition:s traits:j skills:j status:s activity:s availableDay:n mood:n fatigue:n trust:n health:n xp:n rankXp:n trainingRankXp:n levelXp:n gold:n idleDays:n injury:s death:j combat:j attributes.strength:n attributes.agility:n attributes.vitality:n attributes.intelligence:n attributes.willpower:n attributes.perception:n accent:s memberGroup:s",
+      "statScale:n startingQuality:s name:s age:n job:s rank:n level:n origin:s bio:s ambition:s traits:j skills:j skillSystemVersion:n equippedSkills.active:j equippedSkills.passive:j status:s activity:s availableDay:n mood:n fatigue:n trust:n health:n xp:n rankXp:n trainingRankXp:n levelXp:n gold:n idleDays:n injury:s death:j combat:j attributes.strength:n attributes.agility:n attributes.vitality:n attributes.intelligence:n attributes.willpower:n attributes.perception:n accent:s memberGroup:s",
+  },
+  {
+    table: "guild_skill_studies",
+    fields:
+      "memberId:s institutionId:s focus:s pool:j seed:n startedDay:n endDay:n cost:n",
+    refs: { memberId: "guild_members", institutionId: "guild_institutions" },
   },
   {
     table: "guild_institutions",
@@ -53,7 +59,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_expeditions",
     fields:
-      "requestId:s departedDay:n returnDay:n readiness:n mission.version:n mission.stance:s mission.canComplete:b mission.likelySuccess:b mission.retreated:b mission.reason:s missionResolvedDay:n resolutionReason:s objectiveDay:n objectiveResolvedDay:n outcome:s status:s casualtiesRecorded:b",
+      "requestId:s departedDay:n returnDay:n readiness:n mission.version:n mission.stance:s mission.tactics:s mission.skillUses:j mission.workDays:n mission.canComplete:b mission.likelySuccess:b mission.retreated:b mission.reason:s missionResolvedDay:n resolutionReason:s objectiveDay:n objectiveResolvedDay:n outcome:s status:s casualtiesRecorded:b",
     refs: { requestId: "guild_requests" },
   },
   {
@@ -166,7 +172,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_dungeon_runs",
     fields:
-      "floor:n stance:s departedDay:n nextActionDay:n returnDay:n returnTravelDays:n phase:s outcome:s coins:n encountersWon:n firstClear:b settledDay:n",
+      "floor:n stance:s options:j phaseWorkDays:j departedDay:n nextActionDay:n returnDay:n returnTravelDays:n phase:s outcome:s coins:n encountersWon:n firstClear:b settledDay:n",
   },
   {
     table: "guild_dungeon_members",

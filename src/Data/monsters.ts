@@ -1,4 +1,10 @@
 import type { Adventurer, BattleStats, GuildRequest } from "@/Types/guild";
+import { equippedSkills } from "./memberSkills";
+import {
+  monsterSkillCategory,
+  effectCounterTag,
+  counterSkillExamples,
+} from "./monsterSkillEffects";
 import type { MonsterDefinition } from "@/Types/monster";
 import { starterBattleStats, usesStarterScale } from "./memberBalance";
 
@@ -51,6 +57,7 @@ export function encounterSkillProfile(
   monster: MonsterDefinition,
   count: number,
   members: Adventurer[],
+  supportShares?: ReadonlyMap<string, number>,
 ) {
   const stats = { ...monster.stats };
   const bonuses: Partial<Record<keyof BattleStats, number>> = {};
@@ -59,7 +66,42 @@ export function encounterSkillProfile(
   let pressure = 0;
   let poisonPercent = 0;
   const notes: { skillId: string; text: string; countered: boolean }[] = [];
-  for (const skill of monster.skills) {
+  const eligible = monster.skills.filter((skill) =>
+    skill.effects.some(
+      (e) => e.when !== "outnumbering" || count > members.length,
+    ),
+  );
+  const score = (skill: (typeof monster.skills)[number]) =>
+    skill.effects.reduce(
+      (n, e) =>
+        n +
+        (e.kind === "stat-percent"
+          ? Math.abs((monster.stats[e.stat] * e.percent) / 100)
+          : e.kind === "poison"
+            ? (e.percent *
+                Math.max(
+                  100,
+                  ...members.map((m) => adventurerBattleStats(m).hp),
+                )) /
+              100
+            : e.kind === "party-stat-percent"
+              ? Math.abs(e.percent) / 10
+              : e.points * 2),
+      0,
+    );
+  const choose = (category: string) =>
+    eligible
+      .filter((s) => monsterSkillCategory(s) === category)
+      .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id))[0];
+  const attackSkill = choose("Attack"),
+    specialSkill = choose("Special");
+  const selectedSkills = [
+    ...eligible.filter((s) => monsterSkillCategory(s) === "Passive"),
+    ...[attackSkill, specialSkill].filter(
+      (s): s is (typeof monster.skills)[number] => !!s,
+    ),
+  ];
+  for (const skill of selectedSkills) {
     for (const effect of skill.effects) {
       if (effect.when === "outnumbering" && count <= members.length) continue;
       if (effect.kind === "stat-percent") {
@@ -70,42 +112,71 @@ export function encounterSkillProfile(
           countered: false,
         });
       } else if (effect.kind === "poison") {
-        const countered = members.some(
-          (member) => member.job === effect.counter.job,
-        );
-        const remaining =
-          effect.percent * (countered ? 1 - effect.counter.mitigation : 1);
+        const strength =
+          Math.max(
+            0,
+            ...members.map((m) =>
+              Math.max(
+                0,
+                ...equippedSkills(m).map(
+                  (s) =>
+                    (s.effects.partyPoisonReduction ?? 0) *
+                    (s.kind === "active" ? (supportShares?.get(m.id) ?? 1) : 1),
+                ),
+              ),
+            ),
+          ) / 100;
+        const countered = strength > 0;
+        const remaining = effect.percent * (1 - strength);
         poisonPercent += remaining;
         notes.push({
           skillId: skill.id,
-          text: `${skill.name}: poison ${remaining.toFixed(1)}% HP per round${countered ? ` · mitigated by ${effect.counter.job}` : ""}.`,
+          text: `${skill.name}: poison ${remaining.toFixed(1)}% HP poison exposure${countered ? ` · reduced by equipped skills` : ""}.`,
           countered,
         });
       } else if (effect.kind === "party-stat-percent") {
-        const countered = members.some(
-          (member) => member.job === effect.counter.job,
-        );
-        const remaining =
-          effect.percent * (countered ? 1 - effect.counter.mitigation : 1);
+        const tag = effectCounterTag(effect);
+        const strength =
+          Math.max(
+            0,
+            ...members.flatMap((m) =>
+              equippedSkills(m).map(
+                (s) =>
+                  (s.effects.counters?.[tag] ?? 0) *
+                  (s.kind === "active" ? (supportShares?.get(m.id) ?? 1) : 1),
+              ),
+            ),
+          ) * effect.counter.mitigation;
+        const countered = strength > 0;
+        const remaining = effect.percent * (1 - strength);
         partyModifiers[effect.stat] =
           (partyModifiers[effect.stat] ?? 0) + remaining;
         notes.push({
           skillId: skill.id,
-          text: `${skill.name}: party ${effect.stat} ${remaining}%${countered ? ` · mitigated by ${effect.counter.job}` : ""}.`,
+          text: `${skill.name}: party ${effect.stat} ${remaining}%${countered ? ` · reduced by equipped skills` : ""}.`,
           countered,
         });
       } else {
-        const countered = members.some(
-          (member) => member.job === effect.counter.job,
-        );
-        const remaining =
-          effect.points * (countered ? 1 - effect.counter.mitigation : 1);
+        const tag = effectCounterTag(effect);
+        const strength =
+          Math.max(
+            0,
+            ...members.flatMap((m) =>
+              equippedSkills(m).map(
+                (s) =>
+                  (s.effects.counters?.[tag] ?? 0) *
+                  (s.kind === "active" ? (supportShares?.get(m.id) ?? 1) : 1),
+              ),
+            ),
+          ) * effect.counter.mitigation;
+        const countered = strength > 0;
+        const remaining = effect.points * (1 - strength);
         pressure += remaining;
         notes.push({
           skillId: skill.id,
           text: countered
-            ? `${skill.name}: countered by ${effect.counter.job}.`
-            : `${skill.name}: pressure ${remaining} points; consider ${effect.counter.job}.`,
+            ? `${skill.name}: pressure reduced to ${remaining} by equipped skills.`
+            : `${skill.name}: pressure ${remaining} points; consider ${counterSkillExamples[tag]}.`,
           countered,
         });
       }
@@ -114,7 +185,29 @@ export function encounterSkillProfile(
   for (const stat of Object.keys(bonuses) as (keyof BattleStats)[]) {
     stats[stat] = Math.round(stats[stat] * (1 + bonuses[stat]! / 100));
   }
-  return { stats, pressure, notes, poisonPercent, partyModifiers };
+  const attackType = attackSkill?.effects.some(
+    (e) => e.kind === "stat-percent" && e.stat === "magic",
+  )
+    ? "magic"
+    : attackSkill?.effects.some(
+          (e) =>
+            e.kind === "poison" ||
+            (e.kind === "stat-percent" && e.stat === "attack"),
+        )
+      ? "physical"
+      : stats.magic > stats.attack
+        ? "magic"
+        : "physical";
+  return {
+    stats,
+    pressure,
+    notes,
+    poisonPercent,
+    partyModifiers,
+    attackType,
+    attackPower: attackType === "magic" ? stats.magic : stats.attack,
+    skillIds: selectedSkills.map((s) => s.id),
+  };
 }
 
 export function encounterAdvantage(

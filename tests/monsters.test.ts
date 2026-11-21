@@ -14,6 +14,12 @@ import type { Adventurer } from "../src/Types/guild";
 const member = (job: Adventurer["job"]): Adventurer => ({
   ...structuredClone(createGuildPrototype().members[0]),
   job,
+  skills:
+    job === "Priest"
+      ? ["cleanse"]
+      : job === "Archer"
+        ? ["forest-tracking"]
+        : [],
   rank: 1,
   level: 1,
   attributes: {
@@ -71,7 +77,7 @@ test("pack advantage activates only when outnumbering; repeated previews never g
   assert.deepEqual(wolf, original);
 });
 
-test("spore support and scouting counter their own threats without duplicate-job stacking", () => {
+test("equipped poison support and scouting counter threats without duplicate-skill stacking", () => {
   const moth = monsterById("spore-moth")!;
   const unsupported = encounterSkillProfile(moth, 3, [member("Warrior")]);
   assert.equal(unsupported.poisonPercent, 2);

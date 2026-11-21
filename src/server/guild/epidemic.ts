@@ -1,4 +1,5 @@
 import type { GuildRequest, GuildState } from "@/Types/guild";
+import { missionSkillRequirement } from "@/Data/mission";
 import type {
   Epidemic,
   EpidemicAction,
@@ -338,6 +339,32 @@ export function resolveEpidemicObjective(
     );
     if (!outbreak || outbreak.status === "resolved")
       return "This outbreak has ended.";
+    if (["purify", "care"].includes(job.epidemicAction ?? "")) {
+      const expedition = state.expeditions.find(
+        (e) => e.requestId === job.id && e.status === "active",
+      );
+      if (expedition) {
+        const team = state.members.filter(
+          (m) => expedition.memberIds.includes(m.id) && m.status !== "dead",
+        );
+        const carried = team.map((m) => {
+          const used = expedition.mission?.skillUses?.find(
+            (s) => s.memberId === m.id,
+          );
+          return used
+            ? {
+                ...m,
+                equippedSkills: { active: used.active, passive: used.passive },
+              }
+            : m;
+        });
+        const missing = missionSkillRequirement(carried, {
+          ...job,
+          eventPriority: outbreak.tier,
+        });
+        if (missing) return missing;
+      }
+    }
     switch (job.epidemicAction) {
       case "investigate":
         outbreak.identified = true;

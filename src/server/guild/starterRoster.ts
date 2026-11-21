@@ -6,6 +6,7 @@ import {
 } from "@/Data/memberBalance";
 import type { Adventurer, AdventurerJob } from "@/Types/guild";
 
+import { rollStartingSkills } from "@/Data/memberSkills";
 export const starterPackageChances = {
   ordinary: 80,
   promising: 18,
@@ -47,12 +48,6 @@ const families = [
   "Aster",
 ];
 const jobs: AdventurerJob[] = ["Warrior", "Archer", "Mage", "Priest"];
-const techniques: Record<AdventurerJob, string[]> = {
-  Warrior: ["Sword Guard"],
-  Archer: ["Quick Shot"],
-  Mage: ["Arcane Bolt"],
-  Priest: ["Healing Light"],
-};
 const accents = {
   Warrior: "rust",
   Archer: "green",
@@ -99,7 +94,7 @@ export function createStarterRoster(seed: number) {
       bio: "",
       ambition: "",
       traits: ["Novice adventurer"],
-      skills: [...techniques[job]],
+      skills: [],
       status: "ready",
       activity: "Ready for assignment",
       health: 100,
@@ -118,5 +113,8 @@ export function createStarterRoster(seed: number) {
       accent: accents[job],
     };
   });
-  return { members, quality };
+  return {
+    members: members.map((member) => rollStartingSkills(member, seed)),
+    quality,
+  };
 }

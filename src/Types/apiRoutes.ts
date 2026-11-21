@@ -10,6 +10,10 @@ export function commandEndpoint(command: GuildCommand): string {
       return `requests/${id(command[1])}/dispatch`;
     case "recruit":
       return `recruitment/${id(command[1])}/recruit`;
+    case "equipSkills":
+      return `members/${id(command[1])}/skills`;
+    case "studySkill":
+      return `members/${id(command[1])}/skill-study`;
     case "schedule":
       return `members/${id(command[1])}/training`;
     case "rest":

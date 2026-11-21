@@ -10,6 +10,7 @@ import {
   Building2,
   ChevronRight,
   CircleHelp,
+  GraduationCap,
   Coins,
   LayoutGrid,
   Menu,
@@ -30,6 +31,7 @@ import { useLogoutMutation } from "@/Stores/api/auth/useLogoutMutation";
 import NextDayPanel from "./components/NextDayPanel";
 import DaySummary from "./components/DaySummary";
 import "./guild.css";
+import "@/Components/MemberSkills/skills.css";
 import "./medieval.css";
 import "@/Components/GuildWorld/world.css";
 import "@/Components/GuildWorld/atlas.css";
@@ -47,6 +49,7 @@ const navigation = [
   { href: "/requests", label: "Request Board", icon: ScrollText },
   { href: "/adventurers", label: "Guild Members", icon: UsersRound },
   { href: "/recruitment", label: "Recruitment", icon: UserRoundPlus },
+  { href: "/jobs", label: "Jobs & Skills", icon: GraduationCap },
   { href: "/monsters", label: "Monster Bestiary", icon: Swords },
   { href: "/imports", label: "Imports & Supplies", icon: Ship },
   { href: "/institutions", label: "Institutions & Relations", icon: Building2 },

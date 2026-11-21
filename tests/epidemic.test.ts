@@ -226,7 +226,7 @@ test("care delivered by a real expedition starts before return and lasts five da
   const care = p
     .state()
     .requests.find((item) => item.epidemicAction === "care")!;
-  p.dispatch(care.id);
+  p.dispatch(care.id, ["theo", "rowan"]);
   assert.equal(p.state().expeditions[0].objectiveDay, 3);
   p.day();
   p.day();

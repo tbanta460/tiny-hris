@@ -590,7 +590,7 @@ export function createGuildStart(seed = 0): GuildState {
         trainingRankXp: 0,
         gold: STARTING_MEMBER_SILVER,
         attributes: initialAttributes(applicant.member.job, "ordinary", random),
-        skills: applicant.member.skills.slice(0, 1),
+        skills: [],
       },
     })),
     requests: [

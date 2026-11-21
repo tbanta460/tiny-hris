@@ -1,3 +1,4 @@
+import { monsterSkillDescription } from "./monsterSkillEffects";
 import type { AdventurerJob, BattleStats } from "@/Types/guild";
 import type {
   MonsterDefinition,
@@ -226,7 +227,10 @@ function define(spec: Spec): MonsterDefinition {
           }
         : {}),
     },
-    skills: spec.skills,
+    skills: spec.skills.map((skill) => ({
+      ...skill,
+      description: monsterSkillDescription(skill),
+    })),
     worldEffects: spec.effects ?? [],
     weakness: spec.weakness,
     stats: spec.stats,
@@ -341,7 +345,8 @@ export const monsters: MonsterDefinition[] = [
     grouping: "Pack",
     distance: 28,
     behavior: "Uses traps and distant shots to raid poorly guarded caravans.",
-    weakness: "Archers can counter traps and reach its firing position.",
+    weakness:
+      "Forest Tracking counters traps; ranged attacks can reach its firing position.",
     skills: [
       pressure("rope-trap", "Rope Trap", "Archer"),
       boost("quick-escape", "Quick Escape", "speed", 10),
@@ -384,7 +389,7 @@ export const monsters: MonsterDefinition[] = [
     behavior:
       "Nests in damp woodland and releases spore clouds from its wings when disturbed.",
     weakness:
-      "Mage attacks reach the colony; a Priest reduces spore poisoning. Corpses require cleanup.",
+      "Mage attacks reach the colony; Cleanse reduces spore poisoning. Corpses require cleanup.",
     skills: [
       poison("spore-cloud", "Mireveil Spores", 2),
       boost("swarm-wings", "Swarm Wings", "magic", 10, "outnumbering"),
@@ -438,8 +443,7 @@ export const monsters: MonsterDefinition[] = [
     hazard: 14,
     behavior:
       "Feeds on abandoned bodies and attacks intruders near its feeding grounds.",
-    weakness:
-      "Physical protection and a Priest reduce claw and disease pressure.",
+    weakness: "Physical protection and Cleanse reduce claw and poison damage.",
     skills: [poison("ghoul-claw", "Septic Claws", 2)],
     effects: [exposure("ghoul-ground", "water-source", 10)],
   }),
@@ -485,7 +489,7 @@ export const monsters: MonsterDefinition[] = [
     behavior:
       "Waits beside wetlands and lashes approaching travelers with its tongue.",
     weakness:
-      "A front-line Warrior counters tongue pressure; its slow movement favors ranged teams.",
+      "Shield Wall counters tongue pressure; its slow movement favors ranged teams.",
     skills: [pressure("mire-tongue", "Grasping Tongue", "Warrior", 2)],
     effects: [disruption("toad-crossing", "trade-route", 15)],
   }),
@@ -502,7 +506,7 @@ export const monsters: MonsterDefinition[] = [
     behavior:
       "Guards rocky passages with venom and a gaze that slows approaching enemies.",
     weakness:
-      "A Priest reduces venom and gaze effects. Its gaze slows the party for the encounter; it does not permanently petrify members.",
+      "Cleanse reduces venom; Sanctuary and Unbroken Faith mitigate gaze effects. Its gaze slows the party for the encounter; it does not permanently petrify members.",
     skills: [
       poison("basilisk-venom", "Basilisk Venom", 3),
       impair("basilisk-gaze", "Petrifying Gaze", "speed", -35),
@@ -521,7 +525,7 @@ export const monsters: MonsterDefinition[] = [
     behavior:
       "Activates when intruders cross the boundary of a sealed chamber.",
     weakness:
-      "Slow, heavily armored, and less resistant to magic. Archers counter exposed-core pressure.",
+      "Slow, heavily armored, and less resistant to magic. Forest Tracking counters exposed-core pressure.",
     skills: [
       boost("stone-slam", "Stone Slam", "attack", 10),
       pressure("arcane-core", "Arcane Core", "Archer", 2),
@@ -605,7 +609,7 @@ export const monsters: MonsterDefinition[] = [
     behavior:
       "An undead knight wielding cursed steel and magic, leading lesser undead into battle.",
     weakness:
-      "A balanced veteran team needs both Defense and Resistance. A Priest mitigates dread but does not instantly destroy undead.",
+      "A balanced veteran team needs both Defense and Resistance. Sanctuary mitigates dread; Undead Bane improves damage against undead.",
     skills: [
       boost("death-blade", "Cursed Blade", "magic", 15),
       impair("death-dread", "Dread Aura", "attack", -20),

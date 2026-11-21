@@ -64,6 +64,10 @@ export function setDebugCalendar(
   }
   for (const member of state.members) {
     if (member.availableDay !== undefined) member.availableDay += delta;
+    if (member.skillStudy) {
+      member.skillStudy.startedDay += delta;
+      member.skillStudy.endDay += delta;
+    }
     if (member.training) {
       member.training.startedDay += delta;
       member.training.endDay += delta;

@@ -1,4 +1,5 @@
 "use client";
+import SkillStudyForm from "./SkillStudyForm";
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
 import ServicePrice from "@/Components/GuildUI/ServicePrice";
@@ -22,6 +23,7 @@ export default function TrainingForm({
   full: boolean;
   onClose: () => void;
 }) {
+  const [mode, setMode] = useState<"attributes" | "skills">("attributes");
   const state = useGuildData();
   const initial: Attribute = {
     Warrior: "strength",
@@ -36,8 +38,39 @@ export default function TrainingForm({
     attributes,
   };
   const preview = trainingPreview(member, selection, institution, state.day);
+  const tabs = (
+    <div className="skills-tabs" role="tablist" aria-label="Academy program">
+      <button
+        role="tab"
+        aria-selected={mode === "attributes"}
+        onClick={() => setMode("attributes")}
+      >
+        Attributes
+      </button>
+      <button
+        role="tab"
+        aria-selected={mode === "skills"}
+        onClick={() => setMode("skills")}
+      >
+        Learn a skill
+      </button>
+    </div>
+  );
+  if (mode === "skills")
+    return (
+      <>
+        {tabs}
+        <SkillStudyForm
+          member={member}
+          institution={institution}
+          full={full}
+          onClose={onClose}
+        />
+      </>
+    );
   return (
     <div className="member-training-form">
+      {tabs}
       <fieldset>
         <legend>
           {" "}

@@ -472,7 +472,17 @@ export function resolveEventObjectives(
       const reason = resolveEpidemicObjective(state, request, day);
       if (reason) {
         expedition.outcome = "cancelled";
+        expedition.resolutionReason = reason;
         request.status = "expired";
+        state.reports.unshift({
+          id: `${expedition.id}-intervention-blocked`,
+          day,
+          title: `${request.title} · intervention unavailable`,
+          body: reason,
+          type: "health",
+          memberIds: expedition.memberIds,
+          unread: true,
+        });
         continue;
       }
     } else if (request.eventAction === "hunt") {

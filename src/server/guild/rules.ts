@@ -7,6 +7,11 @@ import {
   purchaseIronrootStock,
   settleInstitutionRequest,
 } from "./institutions";
+import { missionTiming } from "@/Data/missionTiming";
+import { missionMembers, missionLoadoutError } from "@/Data/tactics";
+import type { MissionOptions } from "@/Types/mission";
+import { missionSkillRequirement } from "@/Data/mission";
+import { finishSkillStudy } from "@/Data/skillTraining";
 import { trainingPreview } from "@/Data/education";
 import {
   addCertification,
@@ -26,7 +31,7 @@ import {
 } from "./memberEquipment";
 import { starterEquipment } from "./memberSystems";
 import type { TrainingSelection } from "@/Types/guild";
-import { assessMission, missionPlan } from "@/Data/mission";
+import { missionPlan } from "@/Data/mission";
 import type { MissionStance } from "@/Types/mission";
 import { advanceEpidemicWorld } from "./epidemic";
 import { canDeploy, dailyUpkeep, teamReadiness } from "@/Data/guildPrototype";
@@ -82,9 +87,10 @@ export function guildRules(
       floor: number,
       ids: string[],
       stance: MissionStance = "safe",
+      options?: MissionOptions,
     ) => {
       const state = structuredClone(get());
-      const error = enterDungeon(state, floor, ids, stance);
+      const error = enterDungeon(state, floor, ids, stance, options);
       if (error) return fail(error);
       set(state);
       success(`The team departs for Silverdeep floor ${floor}.`);
@@ -94,6 +100,7 @@ export function guildRules(
       requestId: string,
       ids: string[],
       stance: MissionStance = "safe",
+      options?: MissionOptions,
     ) => {
       if (!["safe", "balanced", "determined"].includes(stance))
         return fail("Invalid mission stance.");
@@ -135,8 +142,25 @@ export function guildRules(
         return fail(
           `This request needs a team leader of at least rank ${["", "I", "II", "III", "IV", "V"][requiredLeaderRank(request)]}. Lower-ranked members may accompany the leader.`,
         );
+      const selectionError = missionLoadoutError(members, options);
+      if (selectionError) return fail(selectionError);
+      const missingSkill = missionSkillRequirement(
+        missionMembers(members, options),
+        request,
+      );
+      if (missingSkill) return fail(missingSkill);
       if (state.gold < request.cost)
         return fail("Insufficient guild funds for preparation.");
+      const timing = missionTiming(
+        members,
+        request,
+        state.equipment,
+        stance,
+        options,
+        Object.keys(state.world.discovered),
+      );
+      if (state.simulationMode !== "foundation")
+        timing.durationDays = request.duration;
       const travel = state.eventSystem
         ? requestTravel(request, Object.keys(state.world.discovered))
         : null;
@@ -152,13 +176,11 @@ export function guildRules(
             requestId,
             memberIds,
             departedDay: state.day,
-            returnDay: state.day + request.duration,
+            returnDay: state.day + timing.durationDays,
             readiness: teamReadiness(members, request, state.equipment),
             ...(state.simulationMode === "foundation"
               ? {
-                  mission: missionPlan(
-                    assessMission(members, request, state.equipment, stance),
-                  ),
+                  mission: missionPlan(timing.assessment),
                 }
               : {}),
             ...((request.eventAction ||
@@ -166,7 +188,7 @@ export function guildRules(
               state.simulationMode === "foundation") &&
             travel
               ? {
-                  objectiveDay: state.day + travel.oneWayDays + travel.workDays,
+                  objectiveDay: state.day + timing.oneWayDays + timing.workDays,
                 }
               : {}),
             status: "active",
@@ -178,14 +200,14 @@ export function guildRules(
                 ...member,
                 status: "expedition",
                 activity: request.title,
-                availableDay: state.day + request.duration,
+                availableDay: state.day + timing.durationDays,
                 idleDays: 0,
               }
             : member,
         ),
       });
       success(
-        `The team departs for ${request.location}. Estimated return: day ${state.day + request.duration}.`,
+        `The team departs for ${request.location}. Estimated return: day ${state.day + timing.durationDays}.`,
       );
       return true;
     },
@@ -501,6 +523,29 @@ export function guildRules(
           member.status === "academy" &&
           (member.availableDay ?? Infinity) <= day
         ) {
+          if (member.skillStudy) {
+            const completed = finishSkillStudy(member, member.skillStudy);
+            additions.push({
+              id: `skill-study-${member.id}-${day}`,
+              day,
+              title: `${member.name} completed skill study`,
+              body: completed.skill
+                ? `Learned ${completed.skill.name}. Select it in the member's skill loadout before the next assignment.`
+                : "No new skill was available.",
+              type: "academy",
+              memberIds: [member.id],
+              unread: true,
+            });
+            return {
+              ...completed.member,
+              skillStudy: undefined,
+              status: "ready",
+              availableDay: undefined,
+              activity: "Returned from skill study",
+              mood: clamp(member.mood + 5),
+              idleDays: 0,
+            };
+          }
           const training = member.training;
           const gains = training?.gains ?? {};
           const attributes = { ...member.attributes };

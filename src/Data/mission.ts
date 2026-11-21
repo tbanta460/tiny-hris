@@ -1,9 +1,17 @@
+import { evaluateCombat } from "./missionCombat";
+import { missionMembers, missionLoadoutError } from "./tactics";
+import type { MissionOptions } from "@/Types/mission";
 import {
   effectiveAttributes,
   wornEquipment,
   equipmentEffects,
 } from "./equipment";
-import { techniqueStats } from "./memberSkills";
+import {
+  careTier,
+  skillValue,
+  purificationTier,
+  techniqueStats,
+} from "./memberSkills";
 import { teamCertified } from "./memberProgression";
 import type {
   Adventurer,
@@ -20,11 +28,7 @@ import type {
   RiskLevel,
 } from "@/Types/mission";
 import type { MonsterDefinition } from "@/Types/monster";
-import {
-  adventurerBattleStats,
-  encounterSkillProfile,
-  monsterById,
-} from "./monsters";
+import { adventurerBattleStats, monsterById } from "./monsters";
 import { canDeploy, teamReadiness } from "./guildPrototype";
 
 export const stanceLabels: Record<MissionStance, string> = {
@@ -36,7 +40,7 @@ export const stanceDescriptions: Record<MissionStance, string> = {
   safe: "Withdraw earlier when members are injured.",
   balanced: "Continue while the team can still hold its ground.",
   determined:
-    "Fight longer to complete the objective; casualties become more likely.",
+    "Accept greater exposure to complete the objective; casualties become more likely.",
 };
 export const riskLabels: Record<RiskLevel, string> = {
   none: "None detected",
@@ -50,6 +54,35 @@ const kits: Record<AdventurerJob, CombatCapabilities> = {
   Mage: { physicalRange: 2, magicRange: 20, groundingRange: 0, healing: 0 },
   Priest: { physicalRange: 2, magicRange: 12, groundingRange: 0, healing: 1 },
 };
+export function memberHealing(
+  member: Adventurer,
+  magic: number,
+  healing: number,
+) {
+  return Math.max(
+    0,
+    magic * 0.18 * healing +
+      skillValue(member, "healingFlat") +
+      magic * skillValue(member, "healingScale"),
+  );
+}
+export function missionSkillRequirement(
+  members: Adventurer[],
+  request: GuildRequest,
+): string | null {
+  const tier = { low: 1, medium: 2, high: 3 }[request.eventPriority ?? "low"];
+  if (
+    request.epidemicAction === "purify" &&
+    !members.some((m) => purificationTier(m) >= tier)
+  )
+    return `This contamination requires ${["", "a Mage with Basic Purification", "Greater Purification", "Grand Purification"][tier]}. Equip the required skill before departure.`;
+  if (
+    request.epidemicAction === "care" &&
+    !members.some((m) => careTier(m) >= tier)
+  )
+    return `Medical care requires ${["", "a Priest with First Aid", "Greater Heal", "Restoration"][tier]}. Equip the required skill before departure.`;
+  return null;
+}
 export function memberBattleProfile(
   member: Adventurer,
   equipment: GuildEquipment[] = [],
@@ -205,8 +238,9 @@ export function assessMission(
   equipment: GuildEquipment[] = [],
   stance: MissionStance = "safe",
   encounterMonster?: MonsterDefinition,
+  options?: MissionOptions,
 ): MissionAssessment {
-  const available = members.filter(
+  const available = missionMembers(members, options).filter(
     (member) => member.status !== "dead" && member.health > 0,
   );
   const profiles = available.map((member) => ({
@@ -217,7 +251,17 @@ export function assessMission(
   const monster =
     encounterMonster ??
     (request.encounter && monsterById(request.encounter.monsterId));
-  const healers = profiles.filter((entry) => entry.capabilities.healing > 0);
+  const healers = profiles.filter(
+    (entry) =>
+      memberHealing(
+        entry.member,
+        entry.stats.magic,
+        entry.capabilities.healing,
+      ) > 0,
+  );
+  const skillRequirement =
+    missionLoadoutError(members, options) ??
+    missionSkillRequirement(available, request);
   if (!monster) {
     const roleSupport = profiles.reduce(
       (sum, entry) =>
@@ -243,24 +287,45 @@ export function assessMission(
       canReach: true,
       healthLoss: Math.max(
         0,
-        Math.round(burden - entry.stats.resistance * 0.22 - healers.length * 5),
+        Math.round(
+          burden -
+            entry.stats.resistance * 0.22 -
+            Math.min(
+              12,
+              profiles.reduce(
+                (sum, p) =>
+                  sum +
+                  memberHealing(
+                    p.member,
+                    p.stats.magic,
+                    p.capabilities.healing,
+                  ),
+                0,
+              ),
+            ),
+        ),
       ),
       deathChance: 0,
       critical: false,
     }));
     const success =
+      !skillRequirement &&
       available.length >= request.partySize &&
       teamReadiness(available, request, equipment) + roleSupport >=
         request.recommended;
     return {
-      version: 1,
+      version: 2,
       stance,
-      canComplete: available.length >= request.partySize,
+      tactics: options?.tactics ?? "balanced",
+      workDays: Math.max(0, Math.ceil(request.workDays ?? 1)),
+      canComplete: !skillRequirement && available.length >= request.partySize,
       likelySuccess: success,
       retreated: !success,
-      reason: success
-        ? "The team has the skills needed for this assignment."
-        : "The team lacks sufficient ability or members.",
+      reason:
+        skillRequirement ??
+        (success
+          ? "The team has the skills needed for this assignment."
+          : "The team lacks sufficient ability or members."),
       risks,
       injuryRisk: injuryLevel(
         Math.max(0, ...risks.map((risk) => risk.healthLoss)),
@@ -271,205 +336,50 @@ export function assessMission(
       healerCount: healers.length,
     };
   }
-  const enemy = encounterSkillProfile(
-    monster,
-    request.encounter!.count,
-    available,
-  );
-  // Encounter debuffs modify fresh profiles once; neither members nor catalog data mutate.
-  for (const entry of profiles)
-    for (const [key, percent] of Object.entries(enemy.partyModifiers)) {
-      const stat = key as "attack" | "magic" | "speed";
-      entry.stats[stat] = Math.max(
-        0,
-        Math.round(entry.stats[stat] * (1 + Math.max(-90, percent) / 100)),
-      );
-    }
-  const distance = monster.combat.distance;
-  const grounded = profiles.some(
-    (entry) =>
-      entry.capabilities.groundingRange >= distance &&
-      entry.capabilities.groundingRange > 0,
-  );
-  const contactDistance = grounded ? 0 : distance;
-  const reach = profiles.map((entry) => ({
-    physical:
-      entry.capabilities.physicalRange >= contactDistance ||
-      (monster.combat.movement === "ground" &&
-        entry.stats.speed > enemy.stats.speed * 1.2),
-    magical:
-      entry.capabilities.magicRange > 0 &&
-      entry.capabilities.magicRange >= contactDistance,
-  }));
-  const reachCount = reach.filter(
-    (entry) => entry.physical || entry.magical,
-  ).length;
-  const maxHp = profiles.map((entry) => entry.stats.hp);
-  const startHp = profiles.map(
-    (entry, i) => (maxHp[i] * entry.member.health) / 100,
-  );
-  const hp = [...startHp];
-  const critical = profiles.map(() => false);
-  const count = request.encounter!.count;
-  const totalEnemyHp = enemy.stats.hp * count;
-  let enemyHp = totalEnemyHp;
-  const rounds = { safe: 8, balanced: 12, determined: 18 }[stance];
-  let retreated = false;
-  for (let round = 0; round < rounds && enemyHp > 0; round++) {
-    const alive = profiles.map((_, i) => i).filter((i) => hp[i] > 0);
-    if (!alive.length) {
-      retreated = true;
-      break;
-    }
-    let damage = 0;
-    for (const i of alive) {
-      const entry = profiles[i];
-      const physical = reach[i].physical
-        ? Math.max(0, entry.stats.attack - enemy.stats.defense * 0.65)
-        : 0;
-      const magical = reach[i].magical
-        ? Math.max(0, entry.stats.magic - enemy.stats.resistance * 0.65) *
-          (entry.member.job === "Priest" ? 0.45 : 1)
-        : 0;
-      const area =
-        entry.member.job === "Mage" &&
-        reach[i].magical &&
-        monster.grouping === "Pack"
-          ? Math.min(1.8, Math.sqrt(count))
-          : 1;
-      damage += Math.max(physical, magical * area);
-    }
-    enemyHp = Math.max(0, enemyHp - damage);
-    if (enemyHp === 0) break;
-    const enemiesAlive = Math.max(1, (count * enemyHp) / totalEnemyHp);
-    const tank = alive
-      .filter((i) => profiles[i].member.job === "Warrior")
-      .reduce((best, i) => Math.max(best, profiles[i].stats.defense), 0);
-    for (const i of alive) {
-      const entry = profiles[i];
-      const cover =
-        entry.member.job !== "Warrior" ? Math.min(0.35, tank / 500) : 0;
-      const dodge = Math.max(
-        0.35,
-        Math.min(1.2, (enemy.stats.speed + 30) / (entry.stats.speed + 40)),
-      );
-      const incoming =
-        (((Math.max(0, enemy.stats.attack - entry.stats.defense * 0.65) +
-          Math.max(0, enemy.stats.magic - entry.stats.resistance * 0.65) +
-          enemy.pressure * 2) *
-          enemiesAlive) /
-          alive.length) *
-        dodge *
-        (1 - cover);
-      hp[i] = Math.max(
-        0,
-        hp[i] - incoming - (maxHp[i] * enemy.poisonPercent) / 100,
-      );
-      if (hp[i] <= maxHp[i] * 0.15) critical[i] = true;
-    }
-    const heal = alive
-      .filter((i) => hp[i] > 0 && profiles[i].capabilities.healing > 0)
-      .reduce(
-        (sum, i) =>
-          sum +
-          profiles[i].stats.magic * 0.18 * profiles[i].capabilities.healing,
-        0,
-      );
-    if (heal > 0) {
-      const wounded = alive
-        .filter((i) => hp[i] < startHp[i])
-        .sort((a, b) => hp[a] / maxHp[a] - hp[b] / maxHp[b]);
-      let remaining = heal;
-      for (const i of wounded) {
-        const amount = Math.min(remaining, startHp[i] - hp[i]);
-        hp[i] += amount;
-        remaining -= amount;
-        if (remaining <= 0) break;
-      }
-    }
-    const threshold = { safe: 0.55, balanced: 0.28, determined: 0.08 }[stance];
-    if (
-      !reachCount ||
-      damage === 0 ||
-      alive.some((i) => hp[i] <= maxHp[i] * threshold)
-    ) {
-      retreated = true;
-      break;
-    }
-  }
-  const livingHealer = profiles.some(
-    (entry, i) => entry.capabilities.healing > 0 && hp[i] > 0,
-  );
-  const risks = profiles.map((entry, i) => {
-    const loss = Math.min(
-      entry.member.health,
-      Math.max(0, Math.ceil(((startHp[i] - hp[i]) / maxHp[i]) * 100 - 1e-9)),
-    );
-    const lethal = hp[i] <= maxHp[i] * 0.15;
-    const deathChance = lethal
-      ? Math.min(
-          0.85,
-          ({ safe: 0.12, balanced: 0.32, determined: 0.6 }[stance] +
-            (hp[i] === 0 ? 0.2 : 0)) *
-            (livingHealer ? 0.2 : 1),
-        )
-      : 0;
-    return {
-      memberId: entry.member.id,
-      canReach: reach[i].physical || reach[i].magical,
-      healthLoss: loss,
-      deathChance,
-      critical: critical[i] || lethal,
-    };
-  });
-  const canComplete = reachCount > 0 && profiles.length >= request.partySize;
-  const success = canComplete && enemyHp === 0;
-  const reason = !reachCount
-    ? "No member can reach the target. Extermination cannot be completed."
-    : success
-      ? "The team can reach and confront the target."
-      : retreated
-        ? "The team is expected to withdraw before completing the objective."
-        : "The team lacks the damage needed to finish the battle.";
+  const result = evaluateCombat(profiles, request, monster, stance, options);
+  const canComplete =
+    !skillRequirement &&
+    result.reachCount > 0 &&
+    profiles.length >= request.partySize;
+  const success = canComplete && result.likelySuccess;
+  const reason =
+    skillRequirement ??
+    (!result.reachCount
+      ? "No member can reach the target. Extermination cannot be completed."
+      : success
+        ? "The selected skills and tactics can complete this encounter."
+        : result.retreated
+          ? "The team is expected to withdraw before completing the objective."
+          : "The team lacks the attack power needed to finish the encounter.");
   return {
-    version: 1,
+    version: 2,
     stance,
+    ...result,
     canComplete,
     likelySuccess: success,
-    retreated: retreated || !success,
+    retreated: result.retreated || !success,
     reason,
-    risks,
     injuryRisk: injuryLevel(
-      Math.max(0, ...risks.map((risk) => risk.healthLoss)),
+      Math.max(0, ...result.risks.map((r) => r.healthLoss)),
     ),
     deathRisk: deathLevel(
-      Math.max(0, ...risks.map((risk) => risk.deathChance)),
+      Math.max(0, ...result.risks.map((r) => r.deathChance)),
     ),
     recommendations: recs,
-    reachCount,
-    healerCount: healers.length,
   };
 }
 
 export function missionPlan(assessment: MissionAssessment): MissionPlan {
   const {
-    version,
-    stance,
-    canComplete,
-    likelySuccess,
-    retreated,
-    reason,
-    risks,
+    combat: _combat,
+    injuryRisk: _injuryRisk,
+    deathRisk: _deathRisk,
+    recommendations: _recommendations,
+    reachCount: _reachCount,
+    healerCount: _healerCount,
+    ...plan
   } = assessment;
-  return {
-    version,
-    stance,
-    canComplete,
-    likelySuccess,
-    retreated,
-    reason,
-    risks,
-  };
+  return plan;
 }
 
 export function recommendTeam(
@@ -477,13 +387,22 @@ export function recommendTeam(
   request: GuildRequest,
   equipment: GuildEquipment[] = [],
   stance: MissionStance = "safe",
+  options?: MissionOptions,
 ) {
   const available = members.filter(canDeploy);
   let best: string[] = [];
   let bestScore = -Infinity;
   const evaluate = (team: Adventurer[]) => {
     if (!teamCertified(team, request)) return;
-    const result = assessMission(team, request, equipment, stance);
+    const result = assessMission(team, request, equipment, stance, undefined, {
+      ...options,
+      tactics: options?.tactics ?? "balanced",
+      activeSkills: Object.fromEntries(
+        Object.entries(options?.activeSkills ?? {}).filter(([id]) =>
+          team.some((m) => m.id === id),
+        ),
+      ),
+    });
     const score =
       (result.canComplete ? 1000 : 0) +
       (result.likelySuccess ? 1000 : 0) -
