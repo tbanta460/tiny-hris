@@ -1,4 +1,11 @@
 "use client";
+import {
+  assignmentBenefits,
+  assignmentFatigue,
+  assignmentTrust,
+  assignmentRankXp,
+} from "@/Data/questBalance";
+import { missionTiming } from "@/Data/missionTiming";
 import { skillById, equippedSkills } from "@/Data/memberSkills";
 import type { Adventurer, GuildEquipment, GuildRequest } from "@/Types/guild";
 import type { MissionStance, MissionOptions } from "@/Types/mission";
@@ -43,12 +50,41 @@ export default function MissionAdvice({
     options,
   );
   const suggestions = assessment.recommendations;
+  const timing = missionTiming(members, request, equipment, stance, options);
+  const effort = assignmentFatigue(
+    request,
+    timing.durationDays,
+    timing.workDays,
+  );
+  const benefits = assignmentBenefits(request);
   return (
     <section
       className="mission-advice"
       aria-label="Assignment recommendations and risks"
     >
       <h3>Recommended team</h3>
+      {request.suggestedTeamSize ? (
+        <p className="mission-stance-note">
+          Suggested size: {request.suggestedTeamSize}. A stronger or
+          better-suited team may need fewer members.
+        </p>
+      ) : null}
+      {request.balanceVersion === 1 ? (
+        <dl className="assignment-effort">
+          <div>
+            <dt>Stamina used</dt>
+            <dd>{effort}</dd>
+          </div>
+          <div>
+            <dt>Member EXP on success</dt>
+            <dd>+{benefits.levelXp}</dd>
+          </div>
+          <div>
+            <dt>Guild EXP</dt>
+            <dd>+{benefits.guildXp}</dd>
+          </div>
+        </dl>
+      ) : null}
       {requiredLeaderRank(request) > 0 ? (
         <p className="mission-stance-note">
           {" "}
@@ -175,6 +211,9 @@ export default function MissionAdvice({
                     }
                     :
                   </strong>{" "}
+                  {request.balanceVersion === 1
+                    ? `Health −${risk.healthLoss} · stamina −${effort} · certification +${assignmentRankXp(members.find((m) => m.id === risk.memberId)!, request)} · trust ${assignmentTrust(members.find((m) => m.id === risk.memberId)!, request, true) >= 0 ? "+" : ""}${assignmentTrust(members.find((m) => m.id === risk.memberId)!, request, true)} on success · `
+                    : ""}
                   {risk.canReach ? "Can contribute" : "Cannot reach target"} ·
                   Injury{" "}
                   {risk.healthLoss < 15

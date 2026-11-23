@@ -209,6 +209,26 @@ export function highestDungeonFloor(state: Pick<GuildState, "dungeon">) {
   return highest;
 }
 export const dungeonCost = (floor: number) => 20 + floor * 8;
+export const dungeonEncounterFatigue = (floor: number, boss = false) =>
+  Math.min(18, 6 + floor + (boss ? 2 : 0));
+/** Monetary baseline covers a suggested party's journey, work, preparation and care.
+ * Actual smaller parties benefit from their efficiency; extra loot remains separate. */
+export function dungeonEncounterCoins(floor: number, boss: boolean) {
+  const team = Math.min(4, 1 + Math.ceil(floor / 3));
+  const journey = planJourney(GUILD_ORIGIN, DUNGEON_LOCATION);
+  const days = (journey?.roundTripDays ?? 4) + 2;
+  const memberDays = team * days;
+  const gross =
+    Math.ceil(
+      (memberDays * (18 + 20 + floor * 2) +
+        dungeonCost(floor) +
+        team * (10 + floor * 3)) /
+        0.7 /
+        10,
+    ) * 10;
+  const inhabitants = Math.floor(gross * 0.3);
+  return boss ? gross - inhabitants : inhabitants;
+}
 export function dungeonJourney(state: Pick<GuildState, "world">) {
   return planJourney(GUILD_ORIGIN, DUNGEON_LOCATION, {
     knownLocationIds: Object.keys(state.world.discovered),
@@ -327,7 +347,10 @@ export function previewDungeon(
       member.health = Math.max(1, member.health - risk.healthLoss);
       if (risk.critical || member.health < 70)
         member.injury = "Assignment injury";
-      member.fatigue = Math.min(100, member.fatigue + 6);
+      member.fatigue = Math.min(
+        100,
+        member.fatigue + dungeonEncounterFatigue(floor, stage === "boss"),
+      );
       member.mood = Math.max(0, member.mood - 2);
     }
     if (!assessment.likelySuccess) break;

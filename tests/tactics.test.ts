@@ -425,7 +425,7 @@ test("database cache reopens an older schema exactly once during a code update",
     assert.equal(a, b);
     const db = await a;
     assert.equal(closed, 1);
-    assert.equal(cache.guildDatabaseVersion, 9);
+    assert.equal(cache.guildDatabaseVersion, 11);
     assert.equal(
       (await db.query("SELECT 1 FROM guild_skill_studies")).length,
       0,

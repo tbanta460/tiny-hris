@@ -145,12 +145,12 @@ test("only the boss unlocks next floor; loot is unavailable until return and set
   assert.equal(highestDungeonFloor(state), 1);
   assert.equal(state.loot!.length, 0);
   const healthAfterFirst = state.members[0].health;
-  assert.equal(state.members[0].fatigue, 6);
+  assert.equal(state.members[0].fatigue, 7);
   state = tick(state);
   assert.equal(highestDungeonFloor(state), 2);
   assert.equal(state.dungeon!.runs[0].phase, "returning");
   assert.ok(state.members[0].health <= healthAfterFirst);
-  assert.equal(state.members[0].fatigue, 12);
+  assert.equal(state.members[0].fatigue, 16);
   assert.equal(state.loot!.length, 0);
   state = finish(state);
   assert.equal(state.loot!.length, 1);

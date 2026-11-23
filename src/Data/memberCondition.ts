@@ -1,5 +1,7 @@
 import type { Adventurer } from "@/Types/guild";
 
+export const MIN_DEPLOY_STAMINA = 20;
+
 // Keep existing saves and fatigue-based simulation compatible. Player-facing
 // stamina runs in the same positive direction as health, mood and trust.
 export const memberStamina = (

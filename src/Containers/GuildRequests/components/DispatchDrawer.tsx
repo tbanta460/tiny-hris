@@ -283,7 +283,15 @@ export default function DispatchDrawer({
                       </span>
                     </>
                   ) : (
-                    <MemberStatus member={member} />
+                    <>
+                      <MemberStatus member={member} />
+                      {member.status === "ready" &&
+                      memberStamina(member) < 20 ? (
+                        <small className="g-section-note">
+                          Rest needed · minimum 20 stamina
+                        </small>
+                      ) : null}
+                    </>
                   )}
                 </div>
                 <input

@@ -153,12 +153,14 @@ export function flattenGuild(state: GuildState): GuildRows {
     ...Object.keys(state.world.prosperity),
     ...Object.keys(state.eventSystem?.supplies ?? {}),
     ...state.world.serviceAreas,
+    ...Object.keys(state.world.distress ?? {}),
   ]);
   for (const id of regions)
     add("guild_regions", id, {
       discoveredDay: state.world.discovered[id],
       serviceArea: state.world.serviceAreas.includes(id),
       prosperity: state.world.prosperity[id],
+      distressPressure: state.world.distress?.[id],
       ...state.eventSystem?.supplies[
         id as keyof NonNullable<GuildState["eventSystem"]>["supplies"]
       ],
@@ -383,6 +385,8 @@ export function inflateGuild(tables: GuildRows): GuildState {
       state.world.discovered[id] = region.discoveredDay as number;
     if (region.prosperity !== undefined)
       state.world.prosperity[id] = region.prosperity as number;
+    if (region.distressPressure !== undefined)
+      (state.world.distress ??= {})[id] = region.distressPressure as number;
     if (region.serviceArea) state.world.serviceAreas.push(id);
   }
   state.world.incidents = typed("guild_incidents");

@@ -211,9 +211,9 @@ test("successful work stops the attack before return travel and awards each XP s
     "ready",
   );
   assert.equal(returned.eventSystem!.sites["alderfall/west-fields"].damage, 0);
-  assert.equal(returned.eventSystem!.guildXp, 75);
+  assert.equal(returned.eventSystem!.guildXp, 55);
   p.day();
-  assert.equal(p.state().eventSystem!.guildXp, 75);
+  assert.equal(p.state().eventSystem!.guildXp, 55);
 });
 
 test("failed handling leaves the occupation active; admin bypass can end it without XP", () => {
@@ -413,7 +413,9 @@ test("admin authorization, validation, persistence, migration and reset are enfo
     assert.equal(
       migrated.requests.some(
         (request) =>
-          request.status === "open" && !request.id.startsWith("institution-"),
+          request.status === "open" &&
+          !request.id.startsWith("institution-") &&
+          !request.boardTemplateId,
       ),
       false,
     );

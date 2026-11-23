@@ -58,4 +58,21 @@ export const migrations = [
   `,
   },
   { version: 9, sql: "" },
+  { version: 10, sql: "" },
+  {
+    version: 11,
+    sql: `
+    ALTER TABLE guild_requests ADD COLUMN IF NOT EXISTS "balanceVersion" DOUBLE PRECISION;
+    ALTER TABLE guild_requests ADD COLUMN IF NOT EXISTS "boardTemplateId" TEXT;
+    ALTER TABLE guild_requests ADD COLUMN IF NOT EXISTS "suggestedTeamSize" DOUBLE PRECISION;
+    ALTER TABLE guild_regions ADD COLUMN IF NOT EXISTS "distressPressure" DOUBLE PRECISION;
+    ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS "balanceVersion" DOUBLE PRECISION;
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_phase" TEXT;
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_criticalDays" DOUBLE PRECISION;
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_lastDay" DOUBLE PRECISION;
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_warningDay" DOUBLE PRECISION;
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_takeoverDay" DOUBLE PRECISION;
+    ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_closedDay" DOUBLE PRECISION;
+  `,
+  },
 ];

@@ -1,3 +1,6 @@
+import { balanceOpenRequest } from "@/Data/questBalance";
+import { refreshTierRequests } from "@/Data/boardTiers";
+import { initialGovernment, governmentLocked } from "@/Data/government";
 import { initializeAcademyGraduation } from "./academyGraduation";
 import { initializeSkills } from "./skills";
 import { initializeDungeon } from "./dungeon";
@@ -65,8 +68,10 @@ export function normalizeWorld(state: GuildState, seed = 1): GuildState {
   );
   state = initializeEpidemics(state, seed);
   state = initializeForests(state, seed);
-  state = initializeInstitutionRelations(state);
-  state = initializeAcademyGraduation(state, seed);
+  if (!governmentLocked(state.government)) {
+    state = initializeInstitutionRelations(state);
+    state = initializeAcademyGraduation(state, seed);
+  }
   state = initializeSkills(state, seed);
   const world = state.world ?? initialWorld(state.day);
   const discovered = {
@@ -84,6 +89,7 @@ export function normalizeWorld(state: GuildState, seed = 1): GuildState {
   }
   return {
     ...state,
+    government: state.government ?? initialGovernment(state.day),
     world: {
       ...world,
       discovered,
@@ -108,13 +114,23 @@ export function normalizeWorld(state: GuildState, seed = 1): GuildState {
             },
           }
         : {}),
-    requests: state.requests.map((entry) => {
+    requests: (state.simulationMode === "foundation" &&
+    !governmentLocked(state.government)
+      ? refreshTierRequests({ ...state, world: { ...world, discovered } })
+      : state.requests
+    ).map((entry) => {
       const request = locateRequest(entry);
       const travel =
         state.simulationMode === "foundation" && request.status === "open"
           ? requestTravel(request, Object.keys(discovered))
           : null;
-      return travel ? { ...request, duration: travel.durationDays } : request;
+      const located = travel
+        ? { ...request, duration: travel.durationDays }
+        : request;
+      return state.simulationMode === "foundation" &&
+        !governmentLocked(state.government)
+        ? balanceOpenRequest(located)
+        : located;
     }),
   };
 }

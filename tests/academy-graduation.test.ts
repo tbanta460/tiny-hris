@@ -226,7 +226,14 @@ test("advance notice appears once, and legacy academic applicants become ordinar
 test("admin calendar keeps remaining journey and education times without ticking costs, conditions or rewards", () => {
   const p = player();
   p.get().gold = 10000;
-  assert.equal(p.rules.dispatch("visit-willowmere", ["elara"]), true);
+  p.get().requests.push({
+    ...p.get().requests.find((r) => r.id === "local-herbs-1")!,
+    id: "calendar-journey",
+    location: "Willowmere",
+    locationId: "willowmere",
+    duration: 3,
+  });
+  assert.equal(p.rules.dispatch("calendar-journey", ["elara"]), true);
   assert.equal(
     p.rules.schedule("rowan", "solmere", {
       program: "intensive",

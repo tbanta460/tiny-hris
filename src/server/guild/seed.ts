@@ -1,3 +1,4 @@
+import { refreshLocalRequests } from "@/Data/localRequests";
 import { createStarterRoster } from "./starterRoster";
 import {
   STARTING_GUILD_SILVER,
@@ -594,53 +595,7 @@ export function createGuildStart(seed = 0): GuildState {
       },
     })),
     requests: [
-      {
-        id: "visit-alderfall",
-        title: "Deliver a letter to Alderfall",
-        kind: "escort",
-        rank: "I",
-        location: "Alderfall",
-        locationId: "alderfall",
-        issuer: "Silverbranch Secretariat",
-        description:
-          "Deliver the guild’s introductory letter to the village hall.",
-        briefing:
-          "Meet the village clerk, deliver the letter, and return to Aurelia. The route is clear.",
-        reward: 180,
-        duration: 3,
-        workDays: 1,
-        cost: 10,
-        recommended: 0,
-        partySize: 1,
-        traits: ["Support"],
-        postedDay: 1,
-        status: "open",
-        threatReduction: 0,
-      },
-      {
-        id: "visit-willowmere",
-        title: "Survey the route to Willowmere",
-        equipmentRewards: [{ templateId: "armor" }],
-        kind: "exploration",
-        rank: "I",
-        location: "Willowmere",
-        locationId: "willowmere",
-        issuer: "Silverbranch Secretariat",
-        description:
-          "Record the journey across the bridge and report route conditions.",
-        briefing:
-          "Follow Aurelia–Willowmere Bridge–Willowmere. Record journey conditions before returning. The secretariat offers Scout Leather Armor to the team completing the survey.",
-        reward: 180,
-        duration: 3,
-        workDays: 1,
-        cost: 10,
-        recommended: 0,
-        partySize: 1,
-        traits: ["Observation"],
-        postedDay: 1,
-        status: "open",
-        threatReduction: 0,
-      },
+      ...refreshLocalRequests([], 1),
       {
         id: "granary-rats",
         title: "Clear rats from Aurelia’s granary",
@@ -671,7 +626,7 @@ export function createGuildStart(seed = 0): GuildState {
         id: "foundation-welcome",
         day: 1,
         title: "Spring begins in Valenwood",
-        body: "Silverbranch’s travel records are open. Review the map and journey estimates, then undertake introductory assignments. Routes and settlements are in normal condition.",
+        body: "Local requests are available in Aurelia. Help residents, gather supplies, and return to the guild by the next day. Routes and settlements are in normal condition.",
         type: "guild",
         unread: true,
       },

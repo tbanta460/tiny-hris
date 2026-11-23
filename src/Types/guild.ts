@@ -71,6 +71,9 @@ export type RequestKind =
   | "gathering"
   | "support";
 export interface GuildRequest {
+  balanceVersion?: 1;
+  boardTemplateId?: string;
+  suggestedTeamSize?: number;
   forestFireId?: string;
   forestMigrationId?: string;
   forestZoneId?: string;
@@ -224,6 +227,7 @@ export interface WesternArc {
 }
 
 export interface GuildState {
+  government?: import("./government").GovernmentState;
   /** Immutable roll seed; resets regenerate the original starting roster. */
   starterSeed?: number;
   starterPackage?: "ordinary" | "promising" | "excellent";
@@ -323,6 +327,7 @@ export interface MonsterRemains {
   waterRiskDay?: number;
 }
 export interface WorldState {
+  distress?: Record<string, number>;
   version: 1;
   discovered: Record<string, number>;
   serviceAreas: string[];

@@ -1,3 +1,5 @@
+import { normalizeWorld } from "../src/server/guild/world";
+import { seedFromString } from "../src/Data/monsterAttack";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calendarAt } from "../src/Data/calendar";
@@ -104,7 +106,16 @@ test("journeys use actual route sums, support settlement origins and keep unknow
 test("fresh starts, route-based returns, season changes and session-scoped reset persist", async () => {
   const db = await createDatabase(undefined, "memory://");
   try {
-    const initial = await createGuildSave(db, "calendar");
+    const { createGuildStart } = await import("../src/server/guild/seed");
+    const seed = createGuildStart();
+    seed.requests.push({
+      ...seed.requests[0],
+      id: "visit-route-test-alderfall",
+      locationId: "alderfall",
+      location: "Alderfall",
+      duration: 3,
+    });
+    const initial = await createGuildSave(db, "calendar", seed);
     const other = await createGuildSave(db, "other");
     assert.equal(initial.state.day, 1);
     assert.equal(initial.state.simulationMode, "foundation");
@@ -125,7 +136,11 @@ test("fresh starts, route-based returns, season changes and session-scoped reset
       return result.state;
     };
     await act(["adminSetSchedule", false]);
-    const sent = await act(["dispatch", "visit-alderfall", ["elara"]]);
+    const sent = await act([
+      "dispatch",
+      "visit-route-test-alderfall",
+      ["elara"],
+    ]);
     assert.equal(sent.expeditions[0].returnDay, 4);
     assert.equal((await act(["nextDay"])).expeditions[0].status, "active");
     assert.equal((await act(["nextDay"])).expeditions[0].status, "active");
@@ -152,8 +167,12 @@ test("fresh starts, route-based returns, season changes and session-scoped reset
     const beforeReset = revision;
     const reset = await act(["reset"]);
     assert.equal(revision, beforeReset + 1);
-    assert.deepEqual(reset, initial.state);
-    assert.deepEqual((await getGuildSave(db, "calendar")).state, initial.state);
+    const expectedReset = normalizeWorld(
+      createGuildStart(),
+      seedFromString("calendar"),
+    );
+    assert.deepEqual(reset, expectedReset);
+    assert.deepEqual((await getGuildSave(db, "calendar")).state, expectedReset);
     assert.deepEqual((await getGuildSave(db, "other")).state, other.state);
     const stale = await updateGuildSave(db, "calendar", beforeReset, [
       "nextDay",

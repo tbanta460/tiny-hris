@@ -1,4 +1,5 @@
 import { resolveMissionOutcome } from "./mission";
+import { isLocalRequest } from "@/Data/localRequests";
 import {
   closeForestRequests,
   forestObjectiveAvailable,
@@ -59,6 +60,7 @@ export function initializeMonsterEvents(state: GuildState, seed: number) {
   // Archive old demo work instead of silently deleting a player's save.
   next.requests = next.requests.map((request) =>
     !request.id.startsWith("visit-") &&
+    !isLocalRequest(request) &&
     request.id !== "granary-rats" &&
     request.status === "open"
       ? { ...request, status: "expired" }

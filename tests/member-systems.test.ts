@@ -383,7 +383,9 @@ test("buying transfers actual money and ownership; duplicate purchases and borro
 test("rewards split conservatively at return, loot is allocated once and completion cannot pay twice", () => {
   const p = player();
   const member = p.get().members.find((m) => m.id === "elara")!;
-  const work = p.get().requests.find((r) => r.id === "visit-willowmere")!;
+  const work = p.get().requests.find((r) => r.id === "local-herbs-1")!;
+  work.reward = 180;
+  work.equipmentRewards = [{ templateId: "armor" }];
   const wallet = member.gold!;
   assert.equal(p.rules.dispatch(work.id, [member.id]), true);
   assert.equal(p.get().loot?.length, 0);

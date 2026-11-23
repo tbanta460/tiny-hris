@@ -1,4 +1,5 @@
 "use client";
+import GovernmentControls from "./components/GovernmentControls";
 import CalendarControls from "./components/CalendarControls";
 import ForestControls from "./components/ForestControls";
 import EpidemicControls from "./components/EpidemicControls";
@@ -42,6 +43,7 @@ export default function GuildAdminContainer() {
         </div>
       ) : (
         <>
+          <GovernmentControls />
           <CalendarControls key={state.resetGeneration} />
           <ForestControls key={`forests-${state.resetGeneration}`} />
           <GuildEventOverview />

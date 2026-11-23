@@ -98,7 +98,9 @@ test("relational progress survives close/reopen and migration versions stay stab
         1900,
       );
       assert.deepEqual(
-        await second.query('SELECT version FROM "SchemaMigrations"'),
+        await second.query(
+          'SELECT version FROM "SchemaMigrations" ORDER BY version',
+        ),
         [
           { version: 4 },
           { version: 5 },
@@ -106,6 +108,8 @@ test("relational progress survives close/reopen and migration versions stay stab
           { version: 7 },
           { version: 8 },
           { version: 9 },
+          { version: 10 },
+          { version: 11 },
         ],
       );
     } finally {

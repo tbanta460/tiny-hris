@@ -1,0 +1,154 @@
+.government-notice {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #ad7651;
+  background: #3a2921;
+  color: #efe2c6;
+  margin-bottom: 24px;
+}
+.government-notice > svg {
+  flex-shrink: 0;
+  color: #e7b86a;
+}
+.government-notice h2 {
+  font:
+    20px Georgia,
+    serif;
+  margin: 0 0 8px;
+}
+.government-notice p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+}
+.government-notice a,
+.government-actions a {
+  color: #e8c688;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.government-caption {
+  font-size: 12px !important;
+  color: #c9b99b !important;
+  line-height: 1.6;
+}
+.government-ending {
+  max-width: 940px;
+  margin: 10px auto 32px;
+  padding: 36px;
+  border: 1px solid #987b4b;
+  background: linear-gradient(150deg, #33271d, #231e18);
+  color: #eee0c1;
+  box-shadow: inset 0 0 0 5px #2c241b;
+}
+.government-ending h1 {
+  font:
+    clamp(28px, 4vw, 42px) Georgia,
+    serif;
+  margin: 14px 0 18px;
+}
+.government-ending > p {
+  max-width: 720px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.government-seal {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b4965c;
+  color: #d1ac65;
+  margin-bottom: 22px;
+}
+.government-ending.is-closed {
+  border-color: #ad7152;
+}
+.government-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  padding: 0;
+  margin: 32px 0;
+  gap: 12px;
+}
+.government-steps li {
+  border-top: 2px solid #514638;
+  padding-top: 13px;
+  color: #9d9079;
+  font-size: 12px;
+}
+.government-steps li.is-reached {
+  border-color: #c4a167;
+  color: #f3dfb5;
+}
+.government-steps span {
+  display: block;
+  font:
+    22px Georgia,
+    serif;
+  margin-bottom: 6px;
+}
+.government-summary {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  border-top: 1px solid #594932;
+  padding-top: 18px;
+}
+.government-summary dt {
+  font-size: 12px;
+  color: #c0ae8d;
+}
+.government-summary dd {
+  font:
+    22px Georgia,
+    serif;
+  margin: 6px 0 0;
+}
+.government-actions {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 26px 0 16px;
+}
+.government-test-fields {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.government-test-fields label {
+  display: grid;
+  gap: 6px;
+}
+.assignment-effort {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.assignment-effort dt {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.assignment-effort dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+@media (max-width: 620px) {
+  .government-ending {
+    padding: 24px 20px;
+  }
+  .government-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .government-summary {
+    gap: 20px;
+  }
+  .government-notice {
+    padding: 16px;
+  }
+}

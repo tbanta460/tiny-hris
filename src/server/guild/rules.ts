@@ -1,3 +1,20 @@
+import {
+  assignmentBenefits,
+  assignmentFatigue,
+  assignmentRankXp,
+  assignmentTrust,
+  balanceOpenRequest,
+  isRoutineRequest,
+  DAILY_ROUTINE_TRUST_CAP,
+  DAILY_ASSIGNMENT_TRUST_CAP,
+} from "@/Data/questBalance";
+import { governmentLocked } from "@/Data/government";
+import {
+  advanceRegionalDistress,
+  assessGovernmentCollapse,
+  advanceGovernmentDay,
+} from "./government";
+import { refreshLocalRequests } from "@/Data/localRequests";
 import { formatMoney } from "@/Data/currency";
 import { recommendationAvailable } from "./academyGraduation";
 import { enterDungeon, advanceDungeonDay } from "./dungeon";
@@ -50,7 +67,7 @@ import { advanceWesternArc } from "./westernArc";
 import { advanceStory } from "./story";
 import { advanceNarrative } from "./narratives";
 import { handleWorldDay } from "./world";
-import { locationById } from "@/Data/world";
+import { locationById, regionalScores } from "@/Data/world";
 import type { StoryId } from "@/Types/guild";
 
 type RulesState = GuildState & { notice: GuildNotice | null };
@@ -83,7 +100,7 @@ export function guildRules(
     );
     return true;
   };
-  return {
+  const rules = {
     enterDungeon: (
       floor: number,
       ids: string[],
@@ -106,7 +123,11 @@ export function guildRules(
       if (!["safe", "balanced", "determined"].includes(stance))
         return fail("Invalid mission stance.");
       const state = get();
-      const request = state.requests.find((entry) => entry.id === requestId);
+      const source = state.requests.find((entry) => entry.id === requestId);
+      const request =
+        source && state.simulationMode === "foundation"
+          ? balanceOpenRequest(source)
+          : source;
       const memberIds = [...new Set(ids)];
       const members = state.members.filter((member) =>
         memberIds.includes(member.id),
@@ -133,7 +154,9 @@ export function guildRules(
           `Choose ${request.partySize}–4 members for this expedition.`,
         );
       if (members.some((member) => !canDeploy(member)))
-        return fail("Some members are unavailable.");
+        return fail(
+          "Members need at least 70 health, 20 stamina, and no untreated injury before departure.",
+        );
       if (
         state.simulationMode === "foundation" &&
         !requestTravel(request, Object.keys(state.world.discovered))
@@ -168,7 +191,7 @@ export function guildRules(
       set({
         gold: state.gold - request.cost,
         requests: state.requests.map((entry) =>
-          entry.id === requestId ? { ...entry, status: "active" } : entry,
+          entry.id === requestId ? { ...request!, status: "active" } : entry,
         ),
         expeditions: [
           ...state.expeditions,
@@ -495,6 +518,14 @@ export function guildRules(
     },
     nextDay: () => {
       let state = get();
+      if (state.government?.phase === "closed")
+        return fail(
+          "This guild has been dissolved. Start a new game to continue.",
+        );
+      if (governmentLocked(state.government)) {
+        set({ ...advanceGovernmentDay(state), notice: null });
+        return true;
+      }
       const day = state.day + 1;
       const openingGold = state.gold;
       const dungeonDay = advanceDungeonDay(state, day);
@@ -514,6 +545,8 @@ export function guildRules(
       const additions: GuildReport[] = [];
       let income = dungeonIncome;
       let trust = state.publicTrust;
+      let routineTrust = 0,
+        assignmentTrustGain = 0;
       let threat = foundation
         ? state.regionalThreat
         : Math.min(100, state.regionalThreat + (day % 2 === 0 ? 3 : 0));
@@ -614,7 +647,7 @@ export function guildRules(
             status: "ready",
             activity: "Finished resting",
             availableDay: undefined,
-            fatigue: Math.max(0, member.fatigue - 30),
+            fatigue: Math.max(0, member.fatigue - 40),
             mood: clamp(member.mood + 4),
             idleDays: 0,
           };
@@ -627,7 +660,7 @@ export function guildRules(
         if (member.status === "ready")
           return {
             ...member,
-            fatigue: Math.max(0, member.fatigue - 8),
+            fatigue: Math.max(0, member.fatigue - 12),
             idleDays: member.idleDays + 1,
             mood: clamp(member.mood - (member.idleDays >= 3 ? 3 : 0)),
           };
@@ -673,7 +706,16 @@ export function guildRules(
         );
         if (relationReport) additions.push(relationReport);
         income += settlement.guildIncome;
-        trust = clamp(trust + (cancelled ? 0 : good ? 2 : -3));
+        if (request.balanceVersion === 1) {
+          if (!cancelled && good) {
+            if (isRoutineRequest(request)) {
+              if (Object.values(regionalScores(state)).every((n) => n > 25))
+                routineTrust += assignmentBenefits(request).publicTrust;
+            } else
+              assignmentTrustGain += assignmentBenefits(request).publicTrust;
+          } else if (!cancelled)
+            trust = clamp(trust - (isRoutineRequest(request) ? 1 : 3));
+        } else trust = clamp(trust + (cancelled ? 0 : good ? 2 : -3));
         if (good) {
           threat = Math.max(0, threat - request.threatReduction);
           completedRequests.add(request.id);
@@ -686,21 +728,57 @@ export function guildRules(
                   ...addLevelExperience(
                     addCertification(
                       member,
-                      good ? certificationReward(member, request) : 0,
+                      good
+                        ? request.balanceVersion === 1
+                          ? assignmentRankXp(member, request)
+                          : certificationReward(member, request)
+                        : 0,
                     ),
                     cancelled
                       ? 0
                       : good
-                        ? 35 + Math.min(3, requiredLeaderRank(request)) * 5
-                        : 10,
+                        ? request.balanceVersion === 1
+                          ? assignmentBenefits(request).levelXp
+                          : 35 + Math.min(3, requiredLeaderRank(request)) * 5
+                        : request.balanceVersion === 1
+                          ? 2
+                          : 10,
                   ),
                   status: member.injury ? "rest" : "ready",
                   activity: member.injury
                     ? "Returned · treatment needed"
                     : "Returned from expedition",
                   availableDay: undefined,
-                  fatigue: clamp(member.fatigue + 24),
-                  mood: clamp(member.mood + (cancelled ? 0 : good ? 5 : -7)),
+                  fatigue: clamp(
+                    member.fatigue +
+                      (request.balanceVersion === 1
+                        ? assignmentFatigue(
+                            request,
+                            expedition.returnDay - expedition.departedDay,
+                            expedition.mission?.workDays,
+                          )
+                        : 24),
+                  ),
+                  mood: clamp(
+                    member.mood +
+                      (request.balanceVersion === 1
+                        ? cancelled
+                          ? 0
+                          : good
+                            ? assignmentBenefits(request).moodSuccess
+                            : assignmentBenefits(request).moodFailure
+                        : cancelled
+                          ? 0
+                          : good
+                            ? 5
+                            : -7),
+                  ),
+                  trust: clamp(
+                    member.trust +
+                      (request.balanceVersion === 1 && !cancelled
+                        ? assignmentTrust(member, request, good)
+                        : 0),
+                  ),
                   idleDays: 0,
                   health:
                     expedition.mission || good || cancelled
@@ -741,6 +819,14 @@ export function guildRules(
         });
         return { ...expedition, status: "completed" as const };
       });
+      trust = clamp(
+        trust +
+          Math.min(
+            DAILY_ASSIGNMENT_TRUST_CAP,
+            assignmentTrustGain +
+              Math.min(DAILY_ROUTINE_TRUST_CAP, routineTrust),
+          ),
+      );
       const story = advanceStory(state, day, completedRequests);
       const treatmentId =
         state.westernArc.outbreakDay === 19
@@ -858,6 +944,10 @@ export function guildRules(
           status: "open",
           threatReduction: 5,
         });
+      if (foundation)
+        requests.push(
+          ...refreshLocalRequests(requests, day).slice(requests.length),
+        );
       if (threat >= 75 && state.regionalThreat < 75)
         additions.push({
           id: `world-${day}`,
@@ -921,15 +1011,24 @@ export function guildRules(
         reports: [...additions, ...state.reports],
         lastSummaryDay: day,
       };
-      set({
-        ...(state.eventSystem
-          ? advanceMonsterWorld(
-              advanceForestWorld(advanceEpidemicWorld(next, completedRequests)),
-              completedRequests,
-            )
-          : next),
-        notice: null,
-      });
+      const advanced = state.eventSystem
+        ? advanceMonsterWorld(
+            advanceForestWorld(advanceEpidemicWorld(next, completedRequests)),
+            completedRequests,
+          )
+        : next;
+      if (state.eventSystem) {
+        advanceRegionalDistress(advanced);
+        const troubled = Object.values(regionalScores(advanced)).filter(
+          (n) => n <= 25,
+        ).length;
+        if (troubled)
+          advanced.publicTrust = clamp(
+            advanced.publicTrust - Math.min(4, Math.ceil(troubled / 2)),
+          );
+        assessGovernmentCollapse(advanced);
+      }
+      set({ ...advanced, notice: null });
     },
     reset: () =>
       set({
@@ -940,10 +1039,26 @@ export function guildRules(
         academyGraduation: undefined,
         dungeon: undefined,
         forests: undefined,
+        government: undefined,
         notice: {
           text: "Guild progress reset to Spring 1, Year 1.",
           tone: "success",
         },
       }),
   };
+  return Object.fromEntries(
+    Object.entries(rules).map(([name, action]) => [
+      name,
+      (...args: never[]) => {
+        if (
+          !["nextDay", "reset", "readReports"].includes(name) &&
+          governmentLocked(get().government)
+        )
+          return fail(
+            "Guild operations are suspended during government takeover.",
+          );
+        return (action as (...values: never[]) => unknown)(...args);
+      },
+    ]),
+  ) as typeof rules;
 }

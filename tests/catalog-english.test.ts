@@ -320,7 +320,7 @@ test("SQL catalog matches battle definitions and text migration preserves progre
       [guild.id],
     );
     await db.query(
-      "UPDATE guild_requests SET title='Antarkan surat ke Alderfall' WHERE guild_id=$1 AND id='visit-alderfall'",
+      "UPDATE guild_requests SET title='Antarkan surat ke Alderfall' WHERE guild_id=$1 AND id='local-herbs-1'",
       [guild.id],
     );
     const ownership = await db.query(
@@ -362,7 +362,7 @@ test("SQL catalog matches battle definitions and text migration preserves progre
     assert.equal(
       (
         await db.query<{ title: string }>(
-          "SELECT title FROM guild_requests WHERE guild_id=$1 AND id='visit-alderfall'",
+          "SELECT title FROM guild_requests WHERE guild_id=$1 AND id='local-herbs-1'",
           [guild.id],
         )
       )[0].title,

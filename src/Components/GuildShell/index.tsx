@@ -1,4 +1,7 @@
 "use client";
+import GovernmentStatus from "./components/GovernmentStatus";
+import { governmentLocked } from "@/Data/government";
+import "./government.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -73,6 +76,8 @@ export default function GuildShell({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => dismissNotice(), 6500);
     return () => window.clearTimeout(timer);
   }, [notice, dismissNotice]);
+  const locked = governmentLocked(state.government);
+  const closed = state.government?.phase === "closed";
   const unread = state.counts.unread;
   const level = state.eventSystem ? guildLevel(state.eventSystem.guildXp) : 1;
   const xp = state.eventSystem
@@ -235,17 +240,24 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="shell-next"
-              disabled={state.busy || state.revision === null}
+              disabled={state.busy || state.revision === null || closed}
               onClick={() => setPanel("next")}
             >
               {" "}
-              Next Day <ArrowRight size={15} />
+              {closed ? "Game Over" : locked ? "Continue" : "Next Day"}{" "}
+              <ArrowRight size={15} />
             </button>
           </div>
         </header>
         <main className="g-content" key={state.resetGeneration}>
           {state.revision !== null ? (
-            children
+            <>
+              <GovernmentStatus onRestart={() => setPanel("reset")} />
+              {!locked ||
+              ["/reports", "/admin", "/dashboard", "/"].includes(path)
+                ? children
+                : null}
+            </>
           ) : (
             <div className="g-panel g-save-loading" role="status">
               <h2>{state.loadError ?? "Opening guild records…"}</h2>

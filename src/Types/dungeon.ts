@@ -2,6 +2,7 @@ import type { GuildEquipment } from "./guild";
 import type { MissionOptions, MissionStance } from "./mission";
 
 export interface DungeonRun {
+  balanceVersion?: 1;
   id: string;
   floor: number;
   memberIds: string[];

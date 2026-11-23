@@ -1,4 +1,5 @@
 "use client";
+import { governmentLocked } from "@/Data/government";
 import { calendarLabel } from "@/Data/calendar";
 import { useCallback } from "react";
 import {
@@ -29,6 +30,32 @@ export default function NextDayPanel({
   const due = preview.data?.due ?? [];
   const coming = { length: preview.data?.returningExpeditions ?? 0 };
   const dungeonComing = preview.data?.returningDungeon ?? 0;
+  if (governmentLocked(state.government))
+    return (
+      <Drawer title="Relief operations" onClose={close}>
+        <p className="g-body-copy">
+          Guild operations are suspended. Advance the day to follow government
+          relief efforts and the guild&apos;s fate.
+        </p>
+        <div className="g-drawer-actions">
+          <Button variant="secondary" onClick={close}>
+            Review records
+          </Button>
+          <Button
+            disabled={state.busy || state.government?.phase === "closed"}
+            onClick={async () => {
+              try {
+                await nextDay.mutateAsync();
+                onAdvanced();
+              } catch {}
+            }}
+          >
+            Continue to day {state.day + 1}
+            <ArrowRight size={16} />
+          </Button>
+        </div>
+      </Drawer>
+    );
   return (
     <Drawer
       title="End the day"

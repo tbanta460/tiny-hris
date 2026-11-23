@@ -369,7 +369,11 @@ const complete = (state: GuildState, id: string) =>
     (request) => request.id === id && request.status === "completed",
   );
 
-export function localScores(state: GuildState, id: string): Scores | null {
+export function localScores(
+  state: GuildState,
+  id: string,
+  ignoreDistress = false,
+): Scores | null {
   const place = locationById(id);
   if (!place?.baseline) return null;
   const scores = { ...place.baseline };
@@ -453,6 +457,14 @@ export function localScores(state: GuildState, id: string): Scores | null {
       scores.health -= incident.severity;
       if (incident.kind === "poison") scores.food -= incident.severity * 0.6;
     }
+  }
+  if (!ignoreDistress) {
+    const pressure = state.world.distress?.[id] ?? 0;
+    scores.food -= pressure * 0.4;
+    scores.health -= pressure * 0.5;
+    scores.safety -= pressure;
+    scores.access -= pressure * 0.9;
+    scores.livelihood -= pressure;
   }
   return Object.fromEntries(
     needKeys.map((key) => [key, Math.round(clamp(scores[key]) * 10) / 10]),

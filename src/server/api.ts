@@ -121,10 +121,12 @@ export async function handleGuildApi(
       throw new AuthError(404, "Guild unavailable. Please sign in again.");
     const admin = account.role === "admin" && guildDebugEnabled();
     if (request.method === "GET" && route === "guild/day-preview") {
-      const [{ day }] = await db.query<{ day: number }>(
-        "SELECT day FROM guilds WHERE id=$1",
-        [guild.id],
-      );
+      const [{ day, phase }] = await db.query<{
+        day: number;
+        phase: string | null;
+      }>('SELECT day,"government_phase" AS phase FROM guilds WHERE id=$1', [
+        guild.id,
+      ]);
       const due = await db.query(
         'SELECT id,name,status FROM guild_members WHERE guild_id=$1 AND "memberGroup"=\'member\' AND "availableDay"=$2',
         [guild.id, day + 1],
@@ -138,8 +140,25 @@ export async function handleGuildApi(
         `SELECT (SELECT count(*)::int FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND status!='dead') AS living,(SELECT count(*)::int FROM guild_expeditions WHERE guild_id=$1 AND status='active' AND "returnDay"=$2) AS "returningExpeditions",(SELECT count(*)::int FROM guild_dungeon_runs WHERE guild_id=$1 AND phase='returning' AND "returnDay"=$2) AS "returningDungeon",EXISTS(SELECT 1 FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND injury IS NOT NULL AND status!='treatment') AS untreated`,
         [guild.id, day + 1],
       );
+      const frozen = ["takeover", "stabilizing", "secured", "closed"].includes(
+        phase ?? "",
+      );
       return json(
-        { ...preview, due, upkeep: preview.living * 18 },
+        {
+          ...preview,
+          returningExpeditions: frozen ? 0 : preview.returningExpeditions,
+          returningDungeon: frozen ? 0 : preview.returningDungeon,
+          due: ["takeover", "stabilizing", "secured", "closed"].includes(
+            phase ?? "",
+          )
+            ? []
+            : due,
+          upkeep: ["takeover", "stabilizing", "secured", "closed"].includes(
+            phase ?? "",
+          )
+            ? 0
+            : preview.living * 18,
+        },
         { headers },
       );
     }

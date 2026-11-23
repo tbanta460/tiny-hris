@@ -9,6 +9,8 @@ import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
 import { validMissionOptions } from "@/Data/tactics";
 export type GuildCommand =
+  | ["adminGovernmentScenario", "collapse" | "recover"]
+  | ["adminMemberRank", string, number]
   | ["equipSkills", string, SkillLoadout]
   | ["studySkill", string, string, SkillFocus]
   | ["adminForestFire", ForestZoneId, AttackTier]
@@ -54,6 +56,18 @@ function isCommand(input: unknown): input is GuildCommand {
   if (!Array.isArray(input)) return false;
   const [action, first, second] = input;
   switch (action) {
+    case "adminGovernmentScenario":
+      return (
+        input.length === 2 && ["collapse", "recover"].includes(first as string)
+      );
+    case "adminMemberRank":
+      return (
+        input.length === 3 &&
+        isId(first) &&
+        Number.isSafeInteger(second) &&
+        second >= 1 &&
+        second <= 5
+      );
     case "adminForestFire":
       return (
         input.length === 3 &&

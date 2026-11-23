@@ -26,6 +26,11 @@ export function setDebugCalendar(
   const shift = (value: number | undefined | null) =>
     typeof value === "number" ? value + delta : value;
   state.day = target;
+  if (state.government) {
+    state.government.lastDay += delta;
+    for (const key of ["warningDay", "takeoverDay", "closedDay"] as const)
+      if (state.government[key] !== undefined) state.government[key] += delta;
+  }
   state.lastSummaryDay = null;
   if (state.forests) {
     const forests = state.forests;

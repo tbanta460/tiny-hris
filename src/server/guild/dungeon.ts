@@ -3,6 +3,8 @@ import type { Expedition, GuildEquipment, GuildState } from "@/Types/guild";
 import type { DungeonRun } from "@/Types/dungeon";
 import type { MissionStance, MissionOptions } from "@/Types/mission";
 import {
+  dungeonEncounterFatigue,
+  dungeonEncounterCoins,
   assessDungeonEncounter,
   previewDungeon,
   dungeonCost,
@@ -84,6 +86,7 @@ export function enterDungeon(
     phaseWorkDays.boss;
   const run: DungeonRun = {
     id: `silverdeep-run-${++state.dungeon.serial}`,
+    balanceVersion: 1,
     floor,
     memberIds: ids,
     stance,
@@ -251,6 +254,10 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
     );
     return {
       ...experienced,
+      fatigue: clamp(
+        member.fatigue +
+          (run.balanceVersion === 1 ? run.returnTravelDays * 2 * 3 : 0),
+      ),
       status: member.injury ? "rest" : "ready",
       availableDay: undefined,
       activity: member.injury
@@ -319,7 +326,12 @@ export function advanceDungeonDay(
     if (fought)
       for (const member of members) {
         if (member.status === "dead") continue;
-        member.fatigue = clamp(member.fatigue + 6);
+        member.fatigue = clamp(
+          member.fatigue +
+            (run.balanceVersion === 1
+              ? dungeonEncounterFatigue(run.floor, stage === "boss")
+              : 6),
+        );
         member.mood = clamp(member.mood - 2);
       }
     if (!won) {
@@ -340,7 +352,12 @@ export function advanceDungeonDay(
     }
     run.encountersWon++;
     const boss = stage === "boss";
-    run.coins += boss ? 40 + run.floor * 18 : 15 + run.floor * 4;
+    run.coins +=
+      run.balanceVersion === 1
+        ? dungeonEncounterCoins(run.floor, boss)
+        : boss
+          ? 40 + run.floor * 18
+          : 15 + run.floor * 4;
     const rng = seededRandom(
       (state.eventSystem?.seed ?? 1) ^
         seedFromString(`${run.id}-ordinary-drop`),

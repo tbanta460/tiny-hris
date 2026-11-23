@@ -4,6 +4,8 @@ import {
   adminResolveEpidemic,
 } from "./epidemic";
 import { equipMemberSkills, enrollSkillStudy } from "./skills";
+import { governmentTestScenario } from "./government";
+import { governmentLocked } from "@/Data/government";
 import { locationById } from "@/Data/world";
 import { monsterById } from "@/Data/monsters";
 import type { Database } from "@/server/db";
@@ -111,6 +113,18 @@ export async function updateGuildSave(
           text: "Admin debugging is disabled on this server.",
         },
       } as const;
+    if (
+      governmentLocked(save.state.government) &&
+      !["nextDay", "reset", "readReports"].includes(command[0])
+    )
+      return {
+        ...save,
+        ok: false,
+        notice: {
+          tone: "error" as const,
+          text: "Guild operations are suspended during government takeover.",
+        },
+      };
     const originalFields = Object.fromEntries(
       Object.entries(save.state).map(([key, value]) => [
         key,
@@ -125,6 +139,29 @@ export async function updateGuildSave(
       },
     );
     switch (command[0]) {
+      case "adminGovernmentScenario": {
+        const error = governmentTestScenario(state, command[1]);
+        state.notice = {
+          tone: error ? "error" : "success",
+          text:
+            error ??
+            "Government test scenario applied. Advance the day to follow the outcome.",
+        };
+        break;
+      }
+      case "adminMemberRank": {
+        const member = state.members.find(
+          (m) => m.id === command[1] && m.status !== "dead",
+        );
+        if (member) {
+          member.rank = command[2];
+          state.notice = {
+            tone: "success",
+            text: "Test certification rank changed. Combat stats are unchanged.",
+          };
+        } else state.notice = { tone: "error", text: "Member not found." };
+        break;
+      }
       case "adminForestFire": {
         const error = triggerForestFire(state, command[1], command[2], true);
         state.notice = {

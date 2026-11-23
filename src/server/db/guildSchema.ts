@@ -47,7 +47,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_requests",
     fields:
-      "title:s kind:s rank:s location:s issuer:s institutionId:s description:s briefing:s reward:n duration:n workDays:n workHours:n cost:n recommended:n partySize:n traits:j postedDay:n deadline:n status:s threatReduction:n locationId:s encounter.monsterId:s encounter.count:n resolveIncidentIds:j remainsId:s siteId:s eventId:s eventAction:s epidemicId:s epidemicAction:s eventPriority:s guildXpReward:n equipmentRewards:j forestFireId:s forestMigrationId:s forestZoneId:s forestAction:s",
+      "balanceVersion:n boardTemplateId:s suggestedTeamSize:n title:s kind:s rank:s location:s issuer:s institutionId:s description:s briefing:s reward:n duration:n workDays:n workHours:n cost:n recommended:n partySize:n traits:j postedDay:n deadline:n status:s threatReduction:n locationId:s encounter.monsterId:s encounter.count:n resolveIncidentIds:j remainsId:s siteId:s eventId:s eventAction:s epidemicId:s epidemicAction:s eventPriority:s guildXpReward:n equipmentRewards:j forestFireId:s forestMigrationId:s forestZoneId:s forestAction:s",
     refs: {
       institutionId: "guild_institutions",
       eventId: "guild_attacks",
@@ -102,7 +102,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_regions",
     fields:
-      "discoveredDay:n serviceArea:b prosperity:n stock:n shortageDays:n foodScore:n",
+      "discoveredDay:n serviceArea:b prosperity:n stock:n shortageDays:n foodScore:n distressPressure:n",
   },
   { table: "guild_sites", fields: "damage:n occupiedBy:s clearedDay:n" },
   {
@@ -172,7 +172,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_dungeon_runs",
     fields:
-      "floor:n stance:s options:j phaseWorkDays:j departedDay:n nextActionDay:n returnDay:n returnTravelDays:n phase:s outcome:s coins:n encountersWon:n firstClear:b settledDay:n",
+      "balanceVersion:n floor:n stance:s options:j phaseWorkDays:j departedDay:n nextActionDay:n returnDay:n returnTravelDays:n phase:s outcome:s coins:n encountersWon:n firstClear:b settledDay:n",
   },
   {
     table: "guild_dungeon_members",
@@ -209,7 +209,7 @@ for (const name of ["guild_attacks", "guild_outbreaks", "guild_fires"]) {
 }
 
 export const guildFields =
-  "starterSeed:n starterPackage:s guildName:s day:n gold:n publicTrust:n regionalThreat:n capacity:n lastSummaryDay:n simulationMode:s legacyScenario:b memberSystemVersion:n community.grainDays:n community.reserveOpened:b westernArc.phase:s westernArc.riverDay:n westernArc.outbreakDay:n westernArc.outbreakLinked:b world.version:n eventSystem.version:n eventSystem.seed:n eventSystem.serial:n eventSystem.schedulingEnabled:b eventSystem.guildXp:n epidemics.version:n epidemics.seed:n epidemics.serial:n epidemics.lastDay:n forests.version:n forests.seed:n forests.serial:n forests.lastDay:n forests.dryDays:n forests.weather:s dungeon.version:n dungeon.serial:n academyGraduation.version:n institutionRelations.version:n institutionRelations.purchaseSerial:n";
+  "starterSeed:n starterPackage:s guildName:s day:n gold:n publicTrust:n regionalThreat:n capacity:n lastSummaryDay:n simulationMode:s legacyScenario:b memberSystemVersion:n community.grainDays:n community.reserveOpened:b westernArc.phase:s westernArc.riverDay:n westernArc.outbreakDay:n westernArc.outbreakLinked:b world.version:n eventSystem.version:n eventSystem.seed:n eventSystem.serial:n eventSystem.schedulingEnabled:b eventSystem.guildXp:n epidemics.version:n epidemics.seed:n epidemics.serial:n epidemics.lastDay:n forests.version:n forests.seed:n forests.serial:n forests.lastDay:n forests.dryDays:n forests.weather:s dungeon.version:n dungeon.serial:n academyGraduation.version:n institutionRelations.version:n institutionRelations.purchaseSerial:n government.phase:s government.criticalDays:n government.lastDay:n government.warningDay:n government.takeoverDay:n government.closedDay:n";
 export function columns(fields: string) {
   return fields.split(" ").map((field) => {
     const [path, kind] = field.split(":");

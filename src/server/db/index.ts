@@ -1,3 +1,4 @@
+import { migrateQuestBalance } from "./questBalanceUpgrade";
 import { Pool, type QueryResultRow } from "pg";
 import { PGlite } from "@electric-sql/pglite";
 import path from "node:path";
@@ -7,6 +8,7 @@ import { migrations } from "./migrations";
 import { postgresPoolConfig } from "./config";
 import { migrateLegacyGuilds } from "./upgrade";
 import { seedCatalog } from "./catalog";
+import { migrateLocalBoard } from "./localBoardUpgrade";
 import { migrateEnglishText } from "./englishUpgrade";
 
 export interface Sql {
@@ -99,6 +101,8 @@ export async function createDatabase(
             .filter(Boolean)) {
             await sql.query(statement);
           }
+          if (migration.version === 11) await migrateQuestBalance(sql);
+          if (migration.version === 10) await migrateLocalBoard(sql);
           if (migration.version === 4) {
             await seedCatalog(sql);
             await migrateLegacyGuilds(sql);

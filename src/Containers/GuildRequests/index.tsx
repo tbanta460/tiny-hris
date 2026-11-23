@@ -26,8 +26,18 @@ export default function GuildRequestsContainer() {
   const selected = params.get("request");
   const eventId = params.get("event");
   const institutionId = params.get("institution");
+  const rank = ["I", "II", "III", "IV", "V"].includes(params.get("rank") ?? "")
+    ? params.get("rank")!
+    : "all";
+  const selectRank = (value: string) => {
+    const next = new URLSearchParams(params.toString());
+    next.delete("request");
+    if (value === "all") next.delete("rank");
+    else next.set("rank", value);
+    router.push(`/requests?${next.toString()}`, { scroll: false });
+  };
   const institution = institutions.find((entry) => entry.id === institutionId);
-  const eventQuery = `${eventId ? `&event=${encodeURIComponent(eventId)}` : ""}${institutionId ? `&institution=${encodeURIComponent(institutionId)}` : ""}`;
+  const eventQuery = `${rank !== "all" ? `&rank=${rank}` : ""}${eventId ? `&event=${encodeURIComponent(eventId)}` : ""}${institutionId ? `&institution=${encodeURIComponent(institutionId)}` : ""}`;
   const setFilter = (value: string) =>
     router.push(`/requests?status=${value}${eventQuery}`, { scroll: false });
   const setSelected = (id: string) =>
@@ -45,6 +55,7 @@ export default function GuildRequestsContainer() {
   const listQuery = useRequestsListQuery(account.id, true, {
     status: filter,
     search,
+    rank: rank === "all" ? undefined : rank,
     event: eventId ?? undefined,
     institution: institutionId ?? undefined,
   });
@@ -119,6 +130,20 @@ export default function GuildRequestsContainer() {
             </button>
           ))}
         </div>
+        <label className="g-search">
+          <span>Rank</span>
+          <select
+            aria-label="Request rank"
+            value={rank}
+            onChange={(e) => selectRank(e.target.value)}
+          >
+            {["all", "I", "II", "III", "IV", "V"].map((value) => (
+              <option value={value} key={value}>
+                {value === "all" ? "All ranks" : `Rank ${value}`}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="g-search">
           <Search size={14} />
           <input

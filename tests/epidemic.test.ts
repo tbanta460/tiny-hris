@@ -119,7 +119,7 @@ test("cleanup on the deadline resolves at destination and prevents an outbreak",
   p.day();
   p.day();
   assert.equal(p.state().epidemics!.outbreaks.length, 0);
-  assert.equal(p.state().eventSystem!.guildXp, 10);
+  assert.equal(p.state().eventSystem!.guildXp, 12);
 });
 
 test("failed cleanup leaves a source; concurrent corpses merge into one outbreak with distinct sources", () => {

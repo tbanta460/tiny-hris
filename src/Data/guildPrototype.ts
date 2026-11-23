@@ -45,9 +45,11 @@ export const roman = (rank: number) =>
 export { formatMoney } from "./currency";
 export const dailyUpkeep = (state: Pick<GuildState, "members">) =>
   state.members.filter((member) => member.status !== "dead").length * 18;
+import { MIN_DEPLOY_STAMINA } from "./memberCondition";
 export const canDeploy = (member: Adventurer) =>
   member.status === "ready" &&
   member.health >= 70 &&
+  100 - member.fatigue >= MIN_DEPLOY_STAMINA &&
   !member.injury &&
   !member.death;
 export function taskProfile(request: GuildRequest): {

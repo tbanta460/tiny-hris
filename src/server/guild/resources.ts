@@ -87,7 +87,7 @@ export async function guildSummary(
   const [counts] = await sql.query<GuildCounts>(
     `SELECT
     (SELECT count(*)::int FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member') AS members,
-    (SELECT count(*)::int FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND status='ready' AND health>=70 AND injury IS NULL AND death IS NULL) AS ready,
+    (SELECT count(*)::int FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND status='ready' AND health>=70 AND fatigue<=80 AND injury IS NULL AND death IS NULL) AS ready,
     (SELECT count(*)::int FROM guild_members WHERE guild_id=$1 AND "memberGroup"='member' AND status!='dead' AND (injury IS NOT NULL OR health<70)) AS injured,
     (SELECT count(*)::int FROM guild_requests WHERE guild_id=$1 AND status='open' AND kind!='story') AS requests,
     (SELECT count(*)::int FROM guild_applicants WHERE guild_id=$1 AND offered) AS applicants,
@@ -179,6 +179,7 @@ export async function guildResource(
       for (const [parameter, column] of [
         ["event", "eventId"],
         ["institution", "institutionId"],
+        ["rank", "rank"],
       ]) {
         const value = params.get(parameter);
         if (value) {
@@ -320,6 +321,7 @@ export async function guildResource(
     for (const [parameter, column] of [
       ["event", "eventId"],
       ["institution", "institutionId"],
+      ["rank", "rank"],
     ]) {
       const value = params.get(parameter);
       if (value) {
