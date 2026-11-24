@@ -30,3 +30,38 @@ continue to use the existing journey rules.
 `tests/local-requests.test.ts` verifies the one-day preview/server loop, five
 simultaneous returning teams, reusable members, scoped Request Board responses,
 single payment, bounded/idempotent refills, and request-only upgrade preservation.
+
+## Assignment UX and recommendations (2026-11-24)
+
+Ordinary noncombat work no longer has a default Archer recommendation. Cat searches
+use Agility/Perception; local repair-material gathering and market/forge handling
+use Strength/Vitality. Herbs retain Perception/Intelligence/Agility. The existing
+task profile drives both displayed priorities and actual readiness; any job can
+perform ordinary work subject to the existing leader certification requirement.
+Combat, escorts and specialist event recommendations retain their role hints.
+
+Suggested teams still prioritize completion and member safety, then smaller teams.
+Ties now consider actual readiness (including carried task skills), condition and
+the existing trust penalty for repeated work below rank. Larger parties are skipped
+when their best possible score cannot beat the current safe smaller party.
+
+The shared dispatch drawer loads its own members and equipment only on mounting,
+using the same TanStack Query hooks, keys and 30-second cache as the Request Board.
+Region pages do not preload those resources. Active-assignment records and
+institution data are requested only when relevant. Closing/reopening a request
+reuses fresh cached resources; mutation invalidation retains its existing behavior.
+Additional member pages are loaded on demand. No combined full-save API was added.
+
+The profile now shows only “Member is on assignment.” while the member is away,
+beside the disabled treatment action. Treatment eligibility and costs are unchanged.
+The decorative Our Promise card was removed from /guild; the previously removed
+upkeep explanation remains absent. No database migration or save reset is needed.
+
+# Task-specific dispatch panels (2026-11-24)
+
+- Routine non-combat work omits tactical presets, combat reach, and injury/death panels. Attributes, stamina, rewards, certification, and the actual team assessment remain visible.
+- Outbreak and fire requests retain exposure risks and relevant task/healing skill selection. Fire suppression retains the priority setting because it changes exposure; ordinary work and outbreak work omit it because it does not change their assessment.
+- Combat requests and dungeon expeditions retain tactical presets, full skill selection, priority, target reach, and casualty previews.
+- The request panel no longer displays a fixed `suggestedTeamSize` or a row of job badges as a required party. It shows the selected count and the assessment of those members. Combat role hints are optional encounter tips.
+- Automatic recommendations remain button-triggered and use the same draft/preset/manual skill resolution as the resulting preview and dispatch. They do not compute every possible party on opening a panel or trigger extra API calls. An unsuccessful assessment is visibly marked as such.
+- This changes presentation and recommendation consistency, without changing request rewards, monster stats, progression, database schema, or the server's task resolution.

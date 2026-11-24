@@ -39,6 +39,8 @@ import {
 } from "@/Components/GuildUI";
 
 import { useRequestDetailQuery } from "@/Stores/api/requests/useRequestDetailQuery";
+import { useMembersListQuery } from "@/Stores/api/members/useMembersListQuery";
+import { useResourceQuery } from "@/Stores/api/guild/useResourceQuery";
 
 export default function DispatchDrawer({
   requestId,
@@ -49,25 +51,65 @@ export default function DispatchDrawer({
 }) {
   const context = useGuildData();
   const detail = useRequestDetailQuery(context.account.id, requestId);
+  const knownRequest = (detail.data?.data.requests ?? context.requests).find(
+    (entry) => entry.id === requestId,
+  );
+  const needsTeam = !knownRequest || knownRequest.status === "open";
+  // Mounted only when a request is opened; these keys share the board's existing cache.
+  const roster = useMembersListQuery(context.account.id, needsTeam);
+  const equipment = useResourceQuery(
+    context.account.id,
+    "equipment",
+    {},
+    needsTeam,
+  );
+  const active = useResourceQuery(
+    context.account.id,
+    "expeditions",
+    {},
+    knownRequest?.status === "active",
+  );
+  const institutions = useResourceQuery(
+    context.account.id,
+    "institutions",
+    {},
+    !!knownRequest?.institutionId,
+  );
   const state = {
     ...context,
     requests: detail.data?.data.requests ?? context.requests,
+    members:
+      roster.data?.pages.flatMap((page) => page.data.members ?? []) ??
+      context.members,
+    equipment: equipment.data?.data.equipment ?? context.equipment,
+    expeditions: active.data?.data.expeditions ?? context.expeditions,
+    institutions: institutions.data?.data.institutions ?? context.institutions,
   };
   const [selected, setSelected] = useState<string[]>([]);
   const [stance, setStance] = useState<MissionStance>("safe");
   const [draft, setDraft] = useState<MissionOptions>({ tactics: "balanced" });
   const close = useCallback(() => onClose(), [onClose]);
   const request = state.requests.find((entry) => entry.id === requestId);
-  if (detail.isPending)
+  const loadError =
+    detail.error ??
+    (needsTeam ? (roster.error ?? equipment.error) : null) ??
+    (knownRequest?.status === "active" ? active.error : null) ??
+    (knownRequest?.institutionId ? institutions.error : null);
+  if (loadError)
+    return (
+      <Drawer title="Request unavailable" onClose={close}>
+        <p role="alert">{loadError.message}</p>
+      </Drawer>
+    );
+  if (
+    detail.isPending ||
+    (needsTeam && (roster.isPending || equipment.isPending)) ||
+    (knownRequest?.status === "active" && active.isPending) ||
+    (knownRequest?.institutionId && institutions.isPending)
+  )
     return (
       <Drawer title="Opening request…" onClose={close}>
         <p role="status">Loading the letter and team requirements.</p>
-      </Drawer>
-    );
-  if (detail.error)
-    return (
-      <Drawer title="Request unavailable" onClose={close}>
-        <p role="alert">{detail.error.message}</p>
       </Drawer>
     );
   if (!request) return null;
@@ -240,6 +282,7 @@ export default function DispatchDrawer({
             options={options}
             onChange={setDraft}
             disabled={state.busy}
+            request={request}
           />
           <MissionAdvice
             request={request}
@@ -248,6 +291,7 @@ export default function DispatchDrawer({
             equipment={state.equipment}
             stance={stance}
             options={options}
+            recommendationOptions={draft}
             onStance={setStance}
             onRecommend={setSelected}
           />
@@ -257,7 +301,9 @@ export default function DispatchDrawer({
           </h3>
           <p className="g-section-note" style={{ marginBottom: 13 }}>
             {" "}
-            Consider attributes, condition, and job variety.{" "}
+            {request.encounter
+              ? "Consider combat stats, skills, and member condition."
+              : "Choose members suited to the work."}
           </p>
           {state.members.map((member) => {
             const available = canDeploy(member);
@@ -313,6 +359,15 @@ export default function DispatchDrawer({
               </label>
             );
           })}
+          {roster.hasNextPage ? (
+            <Button
+              variant="secondary"
+              disabled={roster.isFetchingNextPage}
+              onClick={() => void roster.fetchNextPage()}
+            >
+              Load more members
+            </Button>
+          ) : null}
           <div className="g-invoice">
             <span>Guild funds</span>
             <Money amount={formatMoney(state.gold)} />
@@ -330,6 +385,7 @@ export default function DispatchDrawer({
               disabled={
                 state.busy ||
                 selected.length < request.partySize ||
+                !members.every(canDeploy) ||
                 !teamCertified(members, request) ||
                 state.gold < request.cost
               }

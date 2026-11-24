@@ -108,6 +108,22 @@ export function taskProfile(request: GuildRequest): {
         agility: 0.15,
       },
     };
+  if (request.id.startsWith("local-lost-cat-"))
+    return {
+      label: "Search and capture",
+      specialty: "scouting",
+      weights: { agility: 0.6, perception: 0.4 },
+    };
+  if (
+    request.id.startsWith("local-materials-") ||
+    request.id.startsWith("local-market-help-") ||
+    request.institutionId === "ironroot"
+  )
+    return {
+      label: "Material handling",
+      specialty: "labor",
+      weights: { strength: 0.55, vitality: 0.45 },
+    };
   if (request.kind === "gathering")
     return {
       label: "Gathering",
@@ -119,6 +135,12 @@ export function taskProfile(request: GuildRequest): {
       label: "Exploration",
       specialty: "scouting",
       weights: { perception: 0.5, agility: 0.3, intelligence: 0.2 },
+    };
+  if (request.kind === "support")
+    return {
+      label: "Practical assistance",
+      specialty: "labor",
+      weights: { strength: 0.4, vitality: 0.4, perception: 0.2 },
     };
   return {
     label: "Combat",

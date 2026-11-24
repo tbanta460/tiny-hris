@@ -101,6 +101,9 @@ export default function MemberIdentity({
       >
         <GraduationCap size={14} /> Send to academy{" "}
       </Button>
+      {member.status === "expedition" ? (
+        <p className="g-section-note">Member is on assignment.</p>
+      ) : null}
       <Button
         disabled={!available}
         variant={member.injury ? "danger" : "secondary"}

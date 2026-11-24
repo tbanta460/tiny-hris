@@ -105,22 +105,8 @@ export default function GuildProfileContainer() {
                 </span>
                 <strong>{formatMoney(dailyUpkeep(state))} / day</strong>
               </div>
-              <p style={{ marginTop: 15 }}>
-                {" "}
-                Costs are processed when the day advances. Education, treatment,
-                and expedition preparation are charged separately.{" "}
-              </p>
             </div>
           </Panel>
-          <div className="g-world-card">
-            <span className="g-eyebrow">OUR PROMISE</span>
-            <h3>Return together.</h3>
-            <p>
-              {" "}
-              A good guild develops its members while keeping them healthy,
-              supported, and hopeful about their future.{" "}
-            </p>
-          </div>
         </div>
       </div>
     </>

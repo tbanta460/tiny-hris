@@ -1,7 +1,12 @@
 import { limitBattleStats } from "./memberBalance";
+import { assignmentTrust } from "./questBalance";
 import { moodPerformance } from "./memberCondition";
 import { evaluateCombat } from "./missionCombat";
-import { missionMembers, missionLoadoutError } from "./tactics";
+import {
+  assignmentOptions,
+  missionMembers,
+  missionLoadoutError,
+} from "./tactics";
 import type { MissionOptions } from "@/Types/mission";
 import {
   effectiveAttributes,
@@ -171,25 +176,15 @@ function recommendations(
           reason: "Observation and field gathering",
         },
       ];
-    return [
-      {
-        job: request.kind === "escort" ? "Warrior" : "Archer",
-
-        reason:
-          request.kind === "escort"
-            ? "Protect the party"
-            : "Observation and navigation",
-      },
-      ...(request.kind === "escort"
-        ? [
-            {
-              job: "Archer" as const,
-
-              reason: "Watch the travel route",
-            },
-          ]
-        : []),
-    ];
+    return request.kind === "escort"
+      ? [
+          {
+            job: "Warrior",
+            reason: "Protect the party",
+          },
+          { job: "Archer", reason: "Watch the travel route" },
+        ]
+      : [];
   }
   const target = monster.combat;
   const result: MissionRecommendation[] = [];
@@ -396,17 +391,21 @@ export function recommendTeam(
   const available = members.filter(canDeploy);
   let best: string[] = [];
   let bestScore = -Infinity;
+  let bestFitness = -Infinity;
   const evaluate = (team: Adventurer[]) => {
     if (!teamCertified(team, request)) return;
-    const result = assessMission(team, request, equipment, stance, undefined, {
+    const candidateOptions = assignmentOptions(team, {
       ...options,
       tactics: options?.tactics ?? "balanced",
-      activeSkills: Object.fromEntries(
-        Object.entries(options?.activeSkills ?? {}).filter(([id]) =>
-          team.some((m) => m.id === id),
-        ),
-      ),
     });
+    const result = assessMission(
+      team,
+      request,
+      equipment,
+      stance,
+      undefined,
+      candidateOptions,
+    );
     const score =
       (result.canComplete ? 1000 : 0) +
       (result.likelySuccess ? 1000 : 0) -
@@ -415,14 +414,34 @@ export function recommendTeam(
         0,
       ) -
       team.length * 0.75;
-    if (score > bestScore) {
+    // Break equally safe/successful teams by actual aptitude and condition, not roster order.
+    const fitness =
+      (!request.encounter
+        ? teamReadiness(
+            missionMembers(team, candidateOptions),
+            request,
+            equipment,
+          )
+        : 0) +
+      team.reduce(
+        (sum, member) =>
+          sum +
+          (member.health + 100 - member.fatigue) * 0.025 +
+          Math.min(0, assignmentTrust(member, request, true)) * 5,
+        0,
+      ) /
+        team.length;
+    if (score > bestScore || (score === bestScore && fitness > bestFitness)) {
       bestScore = score;
+      bestFitness = fitness;
       best = team.map((member) => member.id);
     }
   };
   const visit = (start: number, team: Adventurer[]) => {
     if (team.length >= request.partySize) evaluate(team);
-    if (team.length === 4) return;
+    // A larger team cannot beat an already safe, successful smaller team.
+    if (team.length === 4 || bestScore > 2000 - (team.length + 1) * 0.75)
+      return;
     for (let i = start; i < available.length; i++)
       visit(i + 1, [...team, available[i]]);
   };
