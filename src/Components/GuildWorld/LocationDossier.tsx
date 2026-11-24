@@ -132,12 +132,6 @@ export default function LocationDossier({
               <dd>{place.production.join(", ")}</dd>
             </div>
           ) : null}
-          {place.dependencies.length ? (
-            <div>
-              <dt>Depends on</dt>
-              <dd>{place.dependencies.join(", ")}</dd>
-            </div>
-          ) : null}
         </dl>
       </details>
       {showOverview && !hasAttackStatus && place.sites.length ? (

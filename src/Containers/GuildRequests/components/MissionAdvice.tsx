@@ -4,7 +4,9 @@ import {
   assignmentFatigue,
   assignmentTrust,
   assignmentRankXp,
+  assignmentMoodGain,
 } from "@/Data/questBalance";
+import { missionMoodLoss } from "@/Data/memberCondition";
 import { missionTiming } from "@/Data/missionTiming";
 import { skillById, equippedSkills } from "@/Data/memberSkills";
 import type { Adventurer, GuildEquipment, GuildRequest } from "@/Types/guild";
@@ -21,6 +23,28 @@ import { requiredLeaderRank } from "@/Data/memberProgression";
 import { roman } from "@/Data/guildPrototype";
 import type { Attribute } from "@/Types/guild";
 import "./mission.css";
+
+function individualConditionText(
+  member: Adventurer,
+  request: GuildRequest,
+  healthLoss: number,
+  critical: boolean,
+  effort: number,
+) {
+  const clamp = (value: number) => Math.max(0, Math.min(100, value));
+  const trust =
+    clamp(member.trust + assignmentTrust(member, request, true)) - member.trust;
+  const mood =
+    clamp(
+      Math.max(
+        0,
+        member.mood -
+          missionMoodLoss(healthLoss, critical, false, member.fatigue),
+      ) + assignmentMoodGain(member, request),
+    ) - member.mood;
+  const signed = (value: number) => `${value > 0 ? "+" : ""}${value}`;
+  return `Health −${healthLoss} · stamina −${effort} · certification +${assignmentRankXp(member, request)} · mood ${signed(mood)} · trust ${signed(trust)} on success · `;
+}
 
 export default function MissionAdvice({
   request,
@@ -201,6 +225,10 @@ export default function MissionAdvice({
           </details>
           <details className="c-fold">
             <summary>Individual conditions</summary>
+            <p className="mission-stance-note">
+              Mood estimates include severe injury and exhaustion. Fallen
+              teammates can lower mood further, even on success.
+            </p>
             <ul>
               {assessment.risks.map((risk) => (
                 <li key={risk.memberId}>
@@ -212,8 +240,14 @@ export default function MissionAdvice({
                     :
                   </strong>{" "}
                   {request.balanceVersion === 1
-                    ? `Health −${risk.healthLoss} · stamina −${effort} · certification +${assignmentRankXp(members.find((m) => m.id === risk.memberId)!, request)} · trust ${assignmentTrust(members.find((m) => m.id === risk.memberId)!, request, true) >= 0 ? "+" : ""}${assignmentTrust(members.find((m) => m.id === risk.memberId)!, request, true)} on success · `
-                    : ""}
+                    ? individualConditionText(
+                        members.find((m) => m.id === risk.memberId)!,
+                        request,
+                        risk.healthLoss,
+                        risk.critical,
+                        effort,
+                      )
+                    : null}
                   {risk.canReach ? "Can contribute" : "Cannot reach target"} ·
                   Injury{" "}
                   {risk.healthLoss < 15

@@ -1,4 +1,5 @@
 import type { Expedition, GuildRequest, GuildState } from "@/Types/guild";
+import { missionMoodLoss } from "@/Data/memberCondition";
 import { seededRandom, seedFromString } from "@/Data/monsterAttack";
 
 export function resolveMissionOutcome(
@@ -44,6 +45,21 @@ export function resolveMissionOutcome(
     }
   }
   expedition.casualtyIds = dead;
+  for (const memberId of expedition.memberIds) {
+    const member = state.members.find((entry) => entry.id === memberId);
+    if (!member || member.status === "dead") continue;
+    const risk = plan.risks.find((entry) => entry.memberId === memberId);
+    member.mood = Math.max(
+      0,
+      member.mood -
+        missionMoodLoss(
+          risk?.healthLoss ?? 0,
+          risk?.critical ?? false,
+          dead.length > 0,
+          member.fatigue,
+        ),
+    );
+  }
   // Gear on fallen members is unavailable, rather than silently returned to stock.
   for (const item of state.equipment)
     if (item.holderId && dead.includes(item.holderId)) item.lost = true;

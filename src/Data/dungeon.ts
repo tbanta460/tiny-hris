@@ -1,4 +1,5 @@
 import { monsterSkillDescription } from "./monsterSkillEffects";
+import { missionMoodLoss } from "./memberCondition";
 import { classifyMonster } from "./monsterClassification";
 import type {
   Adventurer,
@@ -344,6 +345,16 @@ export function previewDungeon(
     encounters.push({ stage, assessment });
     for (const risk of assessment.risks) {
       const member = team.find((entry) => entry.id === risk.memberId)!;
+      member.mood = Math.max(
+        0,
+        member.mood -
+          missionMoodLoss(
+            risk.healthLoss,
+            risk.critical,
+            false,
+            member.fatigue,
+          ),
+      );
       member.health = Math.max(1, member.health - risk.healthLoss);
       if (risk.critical || member.health < 70)
         member.injury = "Assignment injury";
@@ -351,7 +362,6 @@ export function previewDungeon(
         100,
         member.fatigue + dungeonEncounterFatigue(floor, stage === "boss"),
       );
-      member.mood = Math.max(0, member.mood - 2);
     }
     if (!assessment.likelySuccess) break;
   }

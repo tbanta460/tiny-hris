@@ -153,7 +153,7 @@ export const worldLocations: WorldLocation[] = [
       "A village on the West River’s western bank, south of Aurelia. Merchants follow the riverside road to Willowmere Bridge to reach the capital.",
     population: 1700,
     role: "River trade connection",
-    production: ["Fish", "Timber", "Hauling services"],
+    production: ["Fish", "Hauling services"],
     dependencies: ["Willowmere Bridge", "West River"],
     strategic: "The crossing regulates carts and deliveries between villages.",
     weights: { food: 20, health: 15, safety: 20, access: 30, livelihood: 20 },

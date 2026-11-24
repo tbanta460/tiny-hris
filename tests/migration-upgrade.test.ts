@@ -110,6 +110,7 @@ test("relational progress survives close/reopen and migration versions stay stab
           { version: 9 },
           { version: 10 },
           { version: 11 },
+          { version: 12 },
         ],
       );
     } finally {

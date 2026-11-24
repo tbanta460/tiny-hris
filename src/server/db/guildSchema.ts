@@ -9,7 +9,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_members",
     fields:
-      "statScale:n startingQuality:s name:s age:n job:s rank:n level:n origin:s bio:s ambition:s traits:j skills:j skillSystemVersion:n equippedSkills.active:j equippedSkills.passive:j status:s activity:s availableDay:n mood:n fatigue:n trust:n health:n xp:n rankXp:n trainingRankXp:n levelXp:n gold:n idleDays:n injury:s death:j combat:j attributes.strength:n attributes.agility:n attributes.vitality:n attributes.intelligence:n attributes.willpower:n attributes.perception:n accent:s memberGroup:s",
+      "statScale:n startingQuality:s name:s age:n job:s rank:n level:n origin:s bio:s ambition:s traits:j skills:j skillSystemVersion:n equippedSkills.active:j equippedSkills.passive:j status:s activity:s availableDay:n mood:n fatigue:n trust:n underRankAssignments:n health:n xp:n rankXp:n trainingRankXp:n levelXp:n gold:n idleDays:n injury:s death:j combat:j attributes.strength:n attributes.agility:n attributes.vitality:n attributes.intelligence:n attributes.willpower:n attributes.perception:n accent:s memberGroup:s",
   },
   {
     table: "guild_skill_studies",

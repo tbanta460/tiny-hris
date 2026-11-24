@@ -107,7 +107,7 @@ test("migration11 reopens a real schema10 database without changing accepted wor
             'SELECT max(version)::int AS version FROM "SchemaMigrations"',
           )
         )[0].version,
-        11,
+        12,
       );
       const next = await updateGuildSave(
         second,

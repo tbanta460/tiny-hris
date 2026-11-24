@@ -75,4 +75,11 @@ export const migrations = [
     ALTER TABLE guilds ADD COLUMN IF NOT EXISTS "government_closedDay" DOUBLE PRECISION;
   `,
   },
+  {
+    version: 12,
+    sql: `
+    ALTER TABLE guild_members ADD COLUMN IF NOT EXISTS "underRankAssignments" DOUBLE PRECISION;
+    ALTER TABLE guild_candidate_profiles ADD COLUMN IF NOT EXISTS "underRankAssignments" DOUBLE PRECISION;
+  `,
+  },
 ];

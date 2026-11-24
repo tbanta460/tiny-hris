@@ -20,8 +20,11 @@ or active work is retained. Rank filtering applies in SQL and status counts.
 Routine jobs pay 65-90 silver; 30% is shared among returning members. Their
 member EXP / certification / guild EXP are 10 / 6 / 2. More difficult work grants
 14-90 member EXP, 8-24 certification and 5-25 guild EXP. Overqualified members
-receive less certification and lose 2 personal trust for jobs at least two ranks
-beneath them. Event work is exempt from that overqualification penalty.
+receive less certification. Starting with the third consecutive ordinary job at
+least two ranks beneath them, successful under-rank work costs 2 personal trust.
+The first two successes grant the normal +1 trust. Appropriate ordinary work
+resets the counter; events neither advance it nor incur the penalty. Cancellation
+does not change it. Certification promotion resets it for the new rank.
 
 Combat/event quotes cover suggested member-days at 18 silver/member/day,
 preparation, a severity-scaled treatment reserve and a profit margin, then gross
@@ -38,6 +41,47 @@ workdays and travel raise fatigue, up to 60 per returned assignment. Defensive
 extra work is included in both preview and settlement. Idle ready members recover
 12 stamina/day; scheduled rest restores 40. Injuries still require treatment.
 Member health loss uses the encounter result, not an additional flat task charge.
+
+### Mood and standby (updated 2026-11-24)
+
+The existing `ready` status also means standby: keeping healthy members in reserve
+does not reduce mood or trust. With daily upkeep covered, healthy standby restores
+1 mood/day and scheduled rest restores 3, stopping at 75. A higher existing mood
+is never reduced by a recovery ceiling. Academy, skill study and treatment restore
+3 mood on completion, stopping at 85. Rest still takes one day; stamina recovery
+remains 12 on standby and 40 on scheduled rest. Training/care duration and costs
+are unchanged.
+
+Routine success gives no mood bonus; meaningful nonroutine success gives 2.
+Ordinary work at least two ranks below the member grants no success mood bonus.
+Failure costs 2 on routine work or 5 otherwise. Dungeon return grants 2 for a
+cleared floor, or costs 5 for an incomplete run; combat phases no longer apply an
+automatic 2-mood tax. Winning at least one dungeon encounter resets under-rank
+repetition. Mood never substitutes for stamina or health.
+
+Encounter resolution applies mood loss once: 4 for a critical injury or at least
+35 health lost, 6 if any teammate falls, and 2 for starting that work phase with
+fatigue at least 60. These losses can outweigh a success bonus. Quest previews
+show expected mood and trust; dungeon previews carry injury/exhaustion mood loss
+into the next encounter. Fallen teammates are a risk, not a guaranteed preview
+penalty.
+
+Unattended home members with an injury or health below 70 lose 2 mood and 1 trust
+per day. Members receiving treatment are not considered neglected. Unpaid upkeep
+costs 3 mood and 1 trust for living members and prevents standby/rest mood recovery
+that day. Fallen member records are unchanged. `idleDays` is retained for existing
+records and the untreated-care warning; it no longer penalizes healthy reserves.
+
+Mood 75 gives normal combat output. Mood 100 adds at most 3% to attack/magic
+before the existing combat caps; low mood reduces performance to a floor of 70%.
+The mood component of noncombat readiness also reaches its normal contribution
+at 75, with at most 3% extra above it. No new mood subsystem or availability
+status was introduced: helpers live in `memberCondition.ts`, rewards and rank
+repetition in `questBalance.ts`, and existing day/mission handlers apply them.
+
+Schema migration 12 adds one nullable `underRankAssignments` number to member and
+candidate records. Missing values mean no previous repetition; existing mood,
+trust, money, accepted work and story progress are not reset or backfilled.
 
 Routine success raises public trust by 0.25, capped at 1/day across chores.
 Total assignment gains are capped at 3/day. Chores grant no public-trust gain

@@ -48,6 +48,8 @@ export interface Adventurer {
   mood: number;
   fatigue: number;
   trust: number;
+  /** Consecutive ordinary assignments at least two ranks beneath this member. Events do not advance the count. */
+  underRankAssignments?: number;
   health: number;
   xp: number;
   /** xp is retained as a compatibility alias for certification progress. */

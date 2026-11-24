@@ -263,7 +263,8 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
       activity: member.injury
         ? "Returned · treatment needed"
         : "Returned from Silverdeep",
-      mood: clamp(member.mood + (run.outcome === "cleared" ? 4 : -4)),
+      mood: clamp(member.mood + (run.outcome === "cleared" ? 2 : -5)),
+      underRankAssignments: run.encountersWon ? 0 : member.underRankAssignments,
       idleDays: 0,
     };
   });
@@ -332,7 +333,6 @@ export function advanceDungeonDay(
               ? dungeonEncounterFatigue(run.floor, stage === "boss")
               : 6),
         );
-        member.mood = clamp(member.mood - 2);
       }
     if (!won) {
       const text = assessment.reason;

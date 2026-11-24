@@ -128,7 +128,7 @@ test("three rotating local workers sustain six members over thirty days without 
   assert.equal(p.get().government!.phase, "normal");
 });
 
-test("exhaustion blocks departures and rest restores availability; senior chores lower trust but event work does not", () => {
+test("exhaustion blocks departures and rest restores availability; only repeated senior chores lower trust and event work is exempt", () => {
   const p = player(),
     member = p.get().members[0],
     request = p.get().requests.find(isLocalRequest)!;
@@ -142,7 +142,11 @@ test("exhaustion blocks departures and rest restores availability; senior chores
     true,
   );
   const senior = { ...member, rank: 4 };
-  assert.equal(assignmentTrust(senior, request, true), -2);
+  assert.equal(assignmentTrust(senior, request, true), 1);
+  assert.equal(
+    assignmentTrust({ ...senior, underRankAssignments: 2 }, request, true),
+    -2,
+  );
   assert.equal(
     assignmentTrust(
       senior,

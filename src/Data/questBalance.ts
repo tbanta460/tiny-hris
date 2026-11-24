@@ -24,7 +24,7 @@ export function assignmentBenefits(r: GuildRequest) {
     rankXp: routine ? 6 : [0, 8, 11, 15, 19, 24][rank],
     guildXp: routine ? 2 : [0, 5, 8, 12, 18, 25][rank],
     publicTrust: routine ? 0.25 : [0, 0.5, 1, 1.5, 2, 3][rank],
-    moodSuccess: routine ? 1 : 2,
+    moodSuccess: routine ? 0 : 2,
     moodFailure: routine ? -2 : -5,
   };
 }
@@ -57,8 +57,25 @@ export function assignmentTrust(
   success: boolean,
 ) {
   if (!success) return -3;
-  return !isEventWork(r) && member.rank >= questDifficulty(r) + 2 ? -2 : 1;
+  return !isEventWork(r) && underRankAssignments(member, r) >= 3 ? -2 : 1;
 }
+
+export function underRankAssignments(
+  member: Adventurer,
+  request: GuildRequest,
+) {
+  if (isEventWork(request)) return member.underRankAssignments ?? 0;
+  return member.rank >= questDifficulty(request) + 2
+    ? Math.min(3, (member.underRankAssignments ?? 0) + 1)
+    : 0;
+}
+
+export function assignmentMoodGain(member: Adventurer, request: GuildRequest) {
+  return !isEventWork(request) && member.rank >= questDifficulty(request) + 2
+    ? 0
+    : assignmentBenefits(request).moodSuccess;
+}
+
 export function assignmentRankXp(member: Adventurer, r: GuildRequest) {
   return Math.max(
     2,

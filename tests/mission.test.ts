@@ -199,6 +199,7 @@ test("real stats and stance change injuries and death risk; routine outbreak wor
 
 test("healing is a stat-driven capability and gear effects do not stack through repeated previews", () => {
   const archer = member("Archer", 50);
+  archer.mood = 75;
   const before = structuredClone(archer);
   const equipment: GuildEquipment[] = [
     {

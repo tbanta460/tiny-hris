@@ -155,6 +155,7 @@ export async function updateGuildSave(
         );
         if (member) {
           member.rank = command[2];
+          member.underRankAssignments = 0;
           state.notice = {
             tone: "success",
             text: "Test certification rank changed. Combat stats are unchanged.",

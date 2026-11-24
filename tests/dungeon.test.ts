@@ -11,6 +11,8 @@ import {
   assessDungeonEncounter,
   dungeonRequest,
 } from "../src/Data/dungeon";
+import { missionMoodLoss } from "../src/Data/memberCondition";
+import { dungeonEncounterFatigue } from "../src/Data/dungeon";
 import { assessMission } from "../src/Data/mission";
 import { encounterSkillProfile } from "../src/Data/monsters";
 import { createGuildStart } from "../src/server/guild/seed";
@@ -231,8 +233,13 @@ test("preview carries fatigue and health between inhabitants and boss", () => {
   for (const risk of preview[0].assessment.risks) {
     const member = tired.find((member) => member.id === risk.memberId)!;
     member.health = Math.max(1, member.health - risk.healthLoss);
-    member.fatigue += 6;
-    member.mood -= 2;
+    member.mood -= missionMoodLoss(
+      risk.healthLoss,
+      risk.critical,
+      false,
+      member.fatigue,
+    );
+    member.fatigue += dungeonEncounterFatigue(1, false);
     if (risk.critical || member.health < 70)
       member.injury = "Assignment injury";
   }

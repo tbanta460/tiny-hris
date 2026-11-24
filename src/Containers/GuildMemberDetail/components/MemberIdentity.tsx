@@ -76,6 +76,25 @@ export default function MemberIdentity({
           </div>
         ))}
       </div>
+      <details className="c-fold">
+        <summary>Condition &amp; recovery</summary>
+        <p>
+          Healthy members on standby recover 12 stamina and 1 mood per day.
+          Scheduled rest restores 40 stamina and 3 mood. Mood recovery stops at
+          75 and never lowers a higher mood.
+        </p>
+        <p>
+          Training and treatment restore up to 3 mood, stopping at 85. Routine
+          work does not increase mood. Untreated injuries and unmet daily needs
+          reduce mood and trust.
+        </p>
+        {(member.underRankAssignments ?? 0) >= 2 ? (
+          <p>
+            Repeated assignments well below this member&apos;s rank may reduce
+            trust. Emergency work is exempt.
+          </p>
+        ) : null}
+      </details>
       <Button
         disabled={!available || !!member.injury}
         onClick={() => onService("solmere")}

@@ -34,6 +34,17 @@ export const worldRoutes: WorldRoute[] = [
     ],
   },
   {
+    id: "alderfall-willowmere",
+    from: "alderfall",
+    to: "willowmere",
+    distanceKm: 12,
+    // Both villages are west of the river; this farm road needs no bridge crossing.
+    mapVia: [
+      [31, 65],
+      [35, 76],
+    ],
+  },
+  {
     id: "alderfall-mistwood",
     from: "alderfall",
     to: "mistwood",

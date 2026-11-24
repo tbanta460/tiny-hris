@@ -50,7 +50,7 @@ test("journeys use actual route sums, support settlement origins and keep unknow
   assert.equal(alderfall.oneWayDays, 1);
   assert.equal(alderfall.roundTripDays, 2);
   assert.equal(planJourney("alderfall", "aurelia")!.distanceKm, 20);
-  assert.equal(planJourney("alderfall", "willowmere")!.distanceKm, 28);
+  assert.equal(planJourney("alderfall", "willowmere")!.distanceKm, 12);
   assert.equal(planJourney("aurelia", "willowmere")!.distanceKm, 20);
   assert.equal(planJourney("aurelia", "river")!.distanceKm, 16);
   assert.equal(planJourney("aurelia", "west-road")!.distanceKm, 8);
@@ -91,7 +91,7 @@ test("journeys use actual route sums, support settlement origins and keep unknow
       known,
       "alderfall",
     )!.durationDays,
-    6,
+    4,
   );
   assert.equal(
     requestTravel(

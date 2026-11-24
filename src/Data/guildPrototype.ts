@@ -1,4 +1,5 @@
 import { effectiveAttributes } from "./equipment";
+import { moodReadiness } from "./memberCondition";
 import { techniqueTaskBonus, type TaskSpecialty } from "./memberSkills";
 import type {
   Adventurer,
@@ -148,7 +149,7 @@ export function teamReadiness(
         core * 0.45 +
         techniqueTaskBonus(member, task.specialty) +
         member.health * 0.2 +
-        member.mood * 0.2 +
+        moodReadiness(member.mood) * 0.2 +
         (100 - member.fatigue) * 0.15
       );
     }, 0) / members.length;

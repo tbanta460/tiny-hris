@@ -108,6 +108,7 @@ test("rank never changes combat stats, healing or risk; level still grows combat
 
 test("gear applies effective attributes then direct stats once, and inventory items have no effect", () => {
   const member = hero();
+  member.mood = 75;
   member.job = "Warrior";
   const sword = {
     ...makeEquipment("sword", "test-sword", member.id),

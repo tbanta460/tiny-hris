@@ -3,11 +3,23 @@ import {
   assignmentFatigue,
   assignmentRankXp,
   assignmentTrust,
+  assignmentMoodGain,
+  underRankAssignments,
   balanceOpenRequest,
   isRoutineRequest,
   DAILY_ROUTINE_TRUST_CAP,
   DAILY_ASSIGNMENT_TRUST_CAP,
 } from "@/Data/questBalance";
+import {
+  recoverMood,
+  awaitingCare,
+  MILESTONE_MOOD,
+  STANDBY_MOOD_RECOVERY,
+  REST_MOOD_RECOVERY,
+  NEGLECT_MOOD_LOSS,
+  UNMET_NEEDS_MOOD_LOSS,
+  missionMoodLoss,
+} from "@/Data/memberCondition";
 import { governmentLocked } from "@/Data/government";
 import {
   advanceRegionalDistress,
@@ -373,6 +385,7 @@ export function guildRules(
             ? {
                 ...entry,
                 rank: entry.rank + 1,
+                underRankAssignments: 0,
                 xp: 0,
                 rankXp: 0,
                 trainingRankXp: 0,
@@ -550,6 +563,7 @@ export function guildRules(
       let threat = foundation
         ? state.regionalThreat
         : Math.min(100, state.regionalThreat + (day % 2 === 0 ? 3 : 0));
+      const moodRecovery = new Map<string, number>();
       let members: Adventurer[] = state.members.map((member) => {
         if (member.status === "dead") return member;
         if (dungeonReturned.has(member.id)) return member;
@@ -576,7 +590,7 @@ export function guildRules(
               status: "ready",
               availableDay: undefined,
               activity: "Returned from skill study",
-              mood: clamp(member.mood + 5),
+              mood: recoverMood(member.mood, 3, MILESTONE_MOOD),
               idleDays: 0,
             };
           }
@@ -612,7 +626,7 @@ export function guildRules(
             status: "ready",
             activity: "Returned from the academy",
             availableDay: undefined,
-            mood: clamp(member.mood + 5),
+            mood: recoverMood(member.mood, 3, MILESTONE_MOOD),
             idleDays: 0,
           };
         }
@@ -636,34 +650,40 @@ export function guildRules(
             availableDay: undefined,
             health: 100,
             fatigue: Math.max(0, member.fatigue - 40),
-            mood: clamp(member.mood + 10),
+            mood: recoverMood(member.mood, 3, MILESTONE_MOOD),
             injury: undefined,
             idleDays: 0,
           };
         }
-        if (member.status === "rest" && !member.injury)
+        if (member.status === "rest" && !awaitingCare(member)) {
+          moodRecovery.set(member.id, REST_MOOD_RECOVERY);
           return {
             ...member,
             status: "ready",
             activity: "Finished resting",
             availableDay: undefined,
             fatigue: Math.max(0, member.fatigue - 40),
-            mood: clamp(member.mood + 4),
+            mood: member.mood,
             idleDays: 0,
           };
-        if (member.injury && member.status !== "treatment")
+        }
+        if (awaitingCare(member))
           return {
             ...member,
-            mood: clamp(member.mood - 3),
+            mood: clamp(member.mood - NEGLECT_MOOD_LOSS),
+            trust: clamp(member.trust - 1),
             idleDays: member.idleDays + 1,
           };
-        if (member.status === "ready")
+        if (member.status === "ready") {
+          moodRecovery.set(member.id, STANDBY_MOOD_RECOVERY);
           return {
             ...member,
             fatigue: Math.max(0, member.fatigue - 12),
             idleDays: member.idleDays + 1,
-            mood: clamp(member.mood - (member.idleDays >= 3 ? 3 : 0)),
+            activity: "On standby at the guild",
+            mood: member.mood,
           };
+        }
         return member;
       });
       const equipment = structuredClone(state.equipment);
@@ -761,24 +781,22 @@ export function guildRules(
                   ),
                   mood: clamp(
                     member.mood +
-                      (request.balanceVersion === 1
-                        ? cancelled
-                          ? 0
-                          : good
-                            ? assignmentBenefits(request).moodSuccess
-                            : assignmentBenefits(request).moodFailure
-                        : cancelled
-                          ? 0
-                          : good
-                            ? 5
-                            : -7),
+                      (cancelled
+                        ? 0
+                        : good
+                          ? assignmentMoodGain(member, request)
+                          : assignmentBenefits(request).moodFailure) -
+                      (!expedition.mission && !cancelled
+                        ? missionMoodLoss(0, false, false, member.fatigue)
+                        : 0),
                   ),
                   trust: clamp(
                     member.trust +
-                      (request.balanceVersion === 1 && !cancelled
-                        ? assignmentTrust(member, request, good)
-                        : 0),
+                      (!cancelled ? assignmentTrust(member, request, good) : 0),
                   ),
+                  underRankAssignments: cancelled
+                    ? member.underRankAssignments
+                    : underRankAssignments(member, request),
                   idleDays: 0,
                   health:
                     expedition.mission || good || cancelled
@@ -958,10 +976,7 @@ export function guildRules(
           unread: true,
         });
       if (
-        members.some(
-          (member) =>
-            member.status !== "dead" && member.idleDays >= 4 && member.injury,
-        )
+        members.some((member) => awaitingCare(member) && member.idleDays >= 4)
       )
         trust = clamp(trust - 1);
       const balance = state.gold + income - cost;
@@ -969,8 +984,22 @@ export function guildRules(
         trust = clamp(trust - 4);
         members = members.map((member) => ({
           ...member,
-          mood: member.status === "dead" ? member.mood : clamp(member.mood - 5),
+          mood:
+            member.status === "dead"
+              ? member.mood
+              : clamp(member.mood - UNMET_NEEDS_MOOD_LOSS),
+          trust:
+            member.status === "dead" ? member.trust : clamp(member.trust - 1),
         }));
+      } else {
+        members = members.map((member) =>
+          moodRecovery.has(member.id)
+            ? {
+                ...member,
+                mood: recoverMood(member.mood, moodRecovery.get(member.id)!),
+              }
+            : member,
+        );
       }
       const beforeDate = calendarAt(state.day);
       const nextDate = calendarAt(day);
