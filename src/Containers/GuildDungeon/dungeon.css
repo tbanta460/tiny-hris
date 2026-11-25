@@ -447,3 +447,75 @@
     margin: 0 15px;
   }
 }
+
+.dungeon-floor-description {
+  padding: 18px 22px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.dungeon-plan {
+  border-bottom: 1px solid #bea174;
+  padding-bottom: 18px;
+}
+.dungeon-plan h3 {
+  font-family: var(--g-serif);
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+.dungeon-goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.dungeon-goals button {
+  padding: 11px 13px;
+  border: 1px solid #a98c5f;
+  background: #f1e3bf;
+  color: #49321f;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dungeon-goals button[aria-pressed="true"] {
+  background: #71502e;
+  color: #fff1d4;
+  border-color: #71502e;
+}
+.dungeon-days-label {
+  display: block;
+  font-size: 12px;
+  margin: 14px 0 7px;
+}
+.dungeon-days {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.dungeon-days input {
+  width: 90px;
+  padding: 9px;
+  border: 1px solid #a98c5f;
+  background: #f5e8c8;
+  color: #49321f;
+}
+.dungeon-combat-style {
+  margin-top: 18px;
+}
+.dungeon-combat-style .mission-tactics {
+  margin-top: 10px;
+}
+.dungeon-preview-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 14px;
+  font-size: 11px;
+}
+.dungeon-preview-facts strong {
+  display: block;
+  font-size: 15px;
+  margin-top: 5px;
+}
+.dungeon-drop-chances {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}

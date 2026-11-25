@@ -149,3 +149,53 @@
     padding: 12px;
   }
 }
+
+.equipment-rarity {
+  font-weight: 700;
+  color: #574a3c;
+}
+.equipment-rarity[data-rarity="Uncommon"] {
+  color: #426137;
+}
+.equipment-rarity[data-rarity="Rare"] {
+  color: #285c82;
+}
+.equipment-rarity[data-rarity="Epic"] {
+  color: #75458c;
+}
+.equipment-rarity[data-rarity="Legendary"] {
+  color: #925515;
+}
+.equipment-rarity[data-rarity="Mythic"] {
+  color: #a0363b;
+}
+.equipment-rarity[data-rarity="Ethereal"] {
+  color: #6e3679;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.equipment-rarity {
+  font-weight: 700;
+}
+.equipment-rarity[data-rarity="Common"] {
+  color: #64533c;
+}
+.equipment-rarity[data-rarity="Uncommon"] {
+  color: #3d653b;
+}
+.equipment-rarity[data-rarity="Rare"] {
+  color: #245e89;
+}
+.equipment-rarity[data-rarity="Epic"] {
+  color: #744593;
+}
+.equipment-rarity[data-rarity="Legendary"] {
+  color: #8b4c12;
+}
+.equipment-rarity[data-rarity="Mythic"] {
+  color: #a33030;
+}
+.equipment-rarity[data-rarity="Ethereal"] {
+  color: #91346b;
+}

@@ -145,11 +145,19 @@ export interface Institution {
   services: string[];
   accent: string;
 }
+export type EquipmentRarity =
+  | "Common"
+  | "Uncommon"
+  | "Rare"
+  | "Epic"
+  | "Legendary"
+  | "Mythic"
+  | "Ethereal";
 export interface GuildEquipment {
   id: string;
   name: string;
   type: string;
-  rarity: "Common" | "Superior" | "Rare";
+  rarity: EquipmentRarity;
   condition: number;
   /** Legacy descriptive text. Display and calculations use combat effects. */
   bonus?: string;

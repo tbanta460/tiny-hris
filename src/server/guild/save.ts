@@ -214,7 +214,13 @@ export async function updateGuildSave(
         break;
       }
       case "enterDungeon":
-        actions.enterDungeon(command[1], command[2], command[3], command[4]);
+        actions.enterDungeon(
+          command[1],
+          command[2],
+          command[3],
+          command[4],
+          command[5],
+        );
         break;
       case "adminSetCalendar": {
         const next = setDebugCalendar(state, command[1], command[2]);

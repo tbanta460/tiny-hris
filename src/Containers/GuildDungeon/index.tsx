@@ -138,11 +138,19 @@ export default function GuildDungeonContainer() {
                     : "Not cleared"}
                 </Badge>
               </header>
+              <p className="dungeon-floor-description">{floor.description}</p>
               <div className="dungeon-encounters">
                 <MonsterDossier
                   monster={floor.inhabitants}
                   count={floor.count}
                 />
+                {floor.residents?.map((monster) => (
+                  <MonsterDossier
+                    key={monster.id}
+                    monster={monster}
+                    count={floor.count}
+                  />
+                ))}
                 <MonsterDossier monster={floor.boss} count={1} boss />
               </div>
               <section className="dungeon-rewards">
@@ -150,55 +158,58 @@ export default function GuildDungeonContainer() {
                   <Gem size={16} /> Exploration results{" "}
                 </h3>
                 <p>
-                  {" "}
-                  The boss drops 1 equipment item for the team. Floor
-                  inhabitants have a 35% chance to drop 1 additional item.{" "}
+                  Choose a goal and exploration limit when preparing the team.
+                  Collected equipment can be brought home without defeating the
+                  boss.
                 </p>
-                <div className="dungeon-drop-chances">
-                  {Object.entries(chances).map(([rarity, chance]) => (
-                    <div key={rarity}>
-                      <span>{rarity}</span>
-                      <strong>{chance}%</strong>
-                      <small>Drop bos</small>
-                    </div>
-                  ))}
-                </div>
                 <details className="c-fold">
-                  <summary>Inhabitant drops & reward allocation</summary>
+                  <summary>Rewards and rarity</summary>
                   <p>
-                    {" "}
-                    Equipment quality, conditional on a drop:{" "}
+                    Search for Loot offers more equipment rolls. Train Members
+                    increases member EXP from successful exploration. Defeat the
+                    Boss adds a guaranteed equipment reward of Uncommon quality
+                    or better.
+                  </p>
+                  <p>
+                    Equipment may suit any job. Its rarity determines its power;
+                    deeper floors improve the chance of finding higher rarity.
+                  </p>
+                  <div className="dungeon-drop-chances">
+                    {Object.entries(chances).map(([rarity, chance]) => (
+                      <div key={rarity}>
+                        <span>{rarity}</span>
+                        <strong>{Number(chance.toFixed(3))}%</strong>
+                        <small>Boss reward</small>
+                      </div>
+                    ))}
+                  </div>
+                  <p>
+                    Exploration rarity:{" "}
                     {Object.entries(ordinaryChances)
-                      .map(([rarity, chance]) => `${rarity} ${chance}%`)
+                      .map(
+                        ([rarity, chance]) =>
+                          `${rarity} ${Number(chance.toFixed(3))}%`,
+                      )
                       .join(" · ")}
                     .
                   </p>
                   <p>
-                    {" "}
-                    Collected rewards survive retreat if anyone returns alive.
-                    Allocate equipment to expedition members through Equipment
-                    after their return.{" "}
-                  </p>
-                  <p>
-                    {" "}
-                    Members gain experience from won encounters. Coins are split
-                    70% to the guild and 30% to returning members.{" "}
+                    Rewards are allocated to returning expedition members
+                    through Equipment. Dungeon exploration awards member EXP
+                    only. The existing coin split remains 70% to guild funds and
+                    30% to returning members.
                   </p>
                 </details>
                 {selected === 10 ? (
                   <p className="dungeon-special">
                     {" "}
-                    First clear: Heart of Silverdeep Pendant · Rare.{" "}
+                    First clear: Heart of Silverdeep Pendant · Legendary.{" "}
                   </p>
                 ) : null}
               </section>
               <footer className="dungeon-floor-actions">
                 <div>
-                  <strong>
-                    {" "}
-                    Estimate {journey ? journey.roundTripDays + 2 : "—"}{" "}
-                    days{" "}
-                  </strong>
+                  <strong> Choose an expedition goal and duration </strong>
                   <small>
                     {selected < 10
                       ? `Defeat the boss to unlock floor ${selected + 1}.`

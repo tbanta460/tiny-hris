@@ -29,6 +29,7 @@ import {
 import { refreshLocalRequests } from "@/Data/localRequests";
 import { formatMoney } from "@/Data/currency";
 import { recommendationAvailable } from "./academyGraduation";
+import type { DungeonPlan } from "@/Types/dungeon";
 import { enterDungeon, advanceDungeonDay } from "./dungeon";
 import { advanceForestWorld } from "./forests";
 import { institutionQuote } from "@/Data/institutions";
@@ -118,9 +119,10 @@ export function guildRules(
       ids: string[],
       stance: MissionStance = "safe",
       options?: MissionOptions,
+      plan?: DungeonPlan,
     ) => {
       const state = structuredClone(get());
-      const error = enterDungeon(state, floor, ids, stance, options);
+      const error = enterDungeon(state, floor, ids, stance, options, plan);
       if (error) return fail(error);
       set(state);
       success(`The team departs for Silverdeep floor ${floor}.`);

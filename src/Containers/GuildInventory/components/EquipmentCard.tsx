@@ -4,6 +4,7 @@ import { Sword, Shield, Shirt, WandSparkles } from "lucide-react";
 import { Badge, Button, Meter } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import {
+  equipmentRarity,
   equipmentOwner,
   equipmentPrice,
   equipmentSummary,
@@ -53,7 +54,13 @@ export default function EquipmentCard({
       </div>
       <h3>{equipment.name}</h3>
       <p>
-        {equipment.type} · {equipment.rarity}
+        {equipment.type} ·{" "}
+        <span
+          className="equipment-rarity"
+          data-rarity={equipmentRarity(equipment.rarity)}
+        >
+          {equipmentRarity(equipment.rarity)}
+        </span>
         {equipment.job ? ` · ${equipment.job}` : ""}
       </p>
       <p className="member-item-bonus">{equipmentSummary(equipment)}</p>

@@ -1,7 +1,7 @@
 "use client";
-import { formatMoney } from "@/Data/currency";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { formatMoney } from "@/Data/currency";
 import {
   Drawer,
   Button,
@@ -14,20 +14,23 @@ import { canDeploy } from "@/Data/guildPrototype";
 import {
   dungeonCost,
   dungeonJourney,
-  previewDungeon,
+  previewDungeonPlan,
   recommendDungeonTeam,
+  dungeonGoalLabels,
+  dungeonGoalDescriptions,
+  dungeonDailyXp,
+  dungeonLootAttempts,
+  dungeonLootChance,
+  dungeonXpMultiplier,
+  validDungeonPlan,
+  MAX_DUNGEON_DAYS,
 } from "@/Data/dungeon";
-import { riskLabels, stanceLabels } from "@/Data/mission";
+import { riskLabels } from "@/Data/mission";
 import { assignmentOptions } from "@/Data/tactics";
 import MissionTactics from "@/Components/MemberSkills/MissionTactics";
-import type { MissionStance, MissionOptions } from "@/Types/mission";
+import type { MissionOptions, RiskLevel } from "@/Types/mission";
+import type { DungeonGoal, DungeonPlan } from "@/Types/dungeon";
 
-const descriptions: Record<MissionStance, string> = {
-  safe: "Withdraw before combat if the threat is too great or member condition deteriorates.",
-  balanced: "Accept moderate risk; withdraw when survival becomes difficult.",
-  determined:
-    "Accept greater exposure to defeat the boss. Injury and death risks increase.",
-};
 export default function DungeonDispatch({
   floor,
   onClose,
@@ -37,21 +40,74 @@ export default function DungeonDispatch({
 }) {
   const state = useGuildData();
   const [selected, setSelected] = useState<string[]>([]);
-  const [stance, setStance] = useState<MissionStance>("safe");
+  const [goal, setGoal] = useState<DungeonGoal>("boss");
+  const [days, setDays] = useState(2);
   const [draft, setDraft] = useState<MissionOptions>({ tactics: "balanced" });
-  const options = assignmentOptions(
-    state.members.filter((m) => selected.includes(m.id)),
-    draft,
+  const plan = useMemo<DungeonPlan>(() => ({ goal, days }), [goal, days]);
+  const valid = validDungeonPlan(plan);
+  const members = useMemo(
+    () => state.members.filter((m) => selected.includes(m.id)),
+    [state.members, selected],
   );
-  const members = state.members.filter((member) =>
-    selected.includes(member.id),
+  const options = useMemo(
+    () => assignmentOptions(members, draft),
+    [members, draft],
   );
-  const preview = members.length
-    ? previewDungeon(members, state.equipment, floor, stance, options)
-    : [];
+  const preview = useMemo(
+    () =>
+      members.length && valid
+        ? previewDungeonPlan(members, state.equipment, floor, options, plan)
+        : [],
+    [members, state.equipment, floor, options, plan, valid],
+  );
   const journey = dungeonJourney(state);
   const cost = dungeonCost(floor);
-  const active = state.dungeon?.runs.some((run) => run.phase !== "completed");
+  const spent = preview.reduce((sum, e) => sum + (e.days ?? 1), 0);
+  const successfulDays = preview.reduce(
+    (sum, e) => sum + (e.assessment.likelySuccess ? (e.days ?? 1) : 0),
+    0,
+  );
+  const bossWon = preview.some(
+    (e) => e.stage === "boss" && e.assessment.likelySuccess,
+  );
+  const ordinaryDays = preview.reduce(
+    (sum, entry) =>
+      sum +
+      (entry.stage === "inhabitants" && entry.assessment.likelySuccess
+        ? (entry.days ?? 1)
+        : 0),
+    0,
+  );
+  const expectedFinds =
+    ordinaryDays * dungeonLootAttempts(goal) * dungeonLootChance(goal) +
+    (bossWon ? 1 : 0) +
+    (bossWon && floor === 10 && state.dungeon?.clearedFloors["10"] === undefined
+      ? 1
+      : 0);
+  const findEstimate =
+    Math.floor(expectedFinds) === Math.ceil(expectedFinds)
+      ? String(Math.floor(expectedFinds))
+      : `${Math.floor(expectedFinds)}–${Math.ceil(expectedFinds)}`;
+  const xp =
+    preview.reduce(
+      (sum, e) =>
+        sum +
+        (e.assessment.likelySuccess
+          ? Math.round(
+              dungeonDailyXp(floor) * (e.days ?? 1) * dungeonXpMultiplier(goal),
+            )
+          : 0),
+      0,
+    ) + (bossWon ? dungeonDailyXp(floor) * 2 : 0);
+  const riskOrder: RiskLevel[] = ["none", "low", "medium", "high"];
+  const peak = (kind: "injuryRisk" | "deathRisk") =>
+    riskOrder[
+      Math.max(0, ...preview.map((e) => riskOrder.indexOf(e.assessment[kind])))
+    ];
+  const complete =
+    preview.length > 0 &&
+    preview.every((e) => e.assessment.likelySuccess) &&
+    (goal !== "boss" || bossWon);
   return (
     <Drawer
       wide
@@ -59,58 +115,99 @@ export default function DungeonDispatch({
       eyebrow="SILVERDEEP RIFT"
       onClose={onClose}
     >
+      <section className="dungeon-plan" aria-label="Expedition goal">
+        <h3>Expedition goal</h3>
+        <div className="dungeon-goals">
+          {(Object.entries(dungeonGoalLabels) as [DungeonGoal, string][]).map(
+            ([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={goal === id}
+                disabled={state.busy}
+                onClick={() => {
+                  setGoal(id);
+                  if (id === "boss") setDays((n) => Math.max(2, n));
+                }}
+              >
+                {label}
+              </button>
+            ),
+          )}
+        </div>
+        <p className="dungeon-muted">{dungeonGoalDescriptions[goal]}</p>
+        <label className="dungeon-days-label" htmlFor="dungeon-days">
+          Exploration limit
+        </label>
+        <div className="dungeon-days">
+          <input
+            id="dungeon-days"
+            type="number"
+            min={goal === "boss" ? 2 : 1}
+            max={MAX_DUNGEON_DAYS}
+            step={1}
+            value={days || ""}
+            disabled={state.busy}
+            onChange={(e) => setDays(Number(e.target.value))}
+          />
+          <span>days</span>
+        </div>
+        {!valid ? (
+          <p className="mission-lethal">
+            Choose {goal === "boss" ? 2 : 1}–{MAX_DUNGEON_DAYS} exploration
+            days.
+          </p>
+        ) : null}
+      </section>
       <div className="dungeon-dispatch-facts">
         <span>
-          {" "}
           Estimate{" "}
           <strong>
-            {journey
-              ? journey.roundTripDays +
-                Math.max(1, preview[0]?.assessment.workDays ?? 1) +
-                Math.max(1, preview[1]?.assessment.workDays ?? 1)
+            {journey && valid
+              ? journey.roundTripDays + (members.length ? spent : days)
               : "—"}{" "}
             days
           </strong>
         </span>
         <span>
-          {" "}
           Preparation <strong>{formatMoney(cost)}</strong>
         </span>
         <span>
-          {" "}
-          Team <strong>1–4 members</strong>
+          Team <strong>{members.length}/4 members</strong>
         </span>
       </div>
       <div className="dungeon-team-heading">
         <h3>Assemble team</h3>
         <Button
           variant="secondary"
-          disabled={state.busy}
+          disabled={state.busy || !valid}
           onClick={() =>
             setSelected(
               recommendDungeonTeam(
                 state.members,
                 state.equipment,
                 floor,
-                stance,
+                "balanced",
+                draft,
+                plan,
               ),
             )
           }
         >
-          {" "}
-          Use recommended team{" "}
+          Use suggested team
         </Button>
       </div>
       <div className="dungeon-roster">
         {state.members
-          .filter((member) => member.status !== "dead")
+          .filter((m) => m.status !== "dead")
           .map((member) => {
-            const checked = selected.includes(member.id);
-            const eligible = canDeploy(member);
+            const checked = selected.includes(member.id),
+              eligible = canDeploy(member);
             return (
               <button
                 type="button"
                 key={member.id}
+                aria-label={`Choose ${member.name}`}
                 aria-pressed={checked}
                 disabled={
                   !eligible || (!checked && selected.length >= 4) || state.busy
@@ -129,7 +226,6 @@ export default function DungeonDispatch({
                   <strong>{member.name}</strong>
                   <JobLabel member={member} />
                   <small>
-                    {" "}
                     Health {member.health}% · Stamina {100 - member.fatigue}%
                   </small>
                   {!eligible ? <MemberStatus member={member} /> : null}
@@ -141,117 +237,100 @@ export default function DungeonDispatch({
             );
           })}
       </div>
-      <MissionTactics
-        members={members}
-        options={options}
-        onChange={setDraft}
-        disabled={state.busy}
-      />
-      <label className="dungeon-stance-label" htmlFor="dungeon-stance">
-        {" "}
-        Mission priority{" "}
-      </label>
-      <select
-        id="dungeon-stance"
-        value={stance}
-        onChange={(event) => setStance(event.target.value as MissionStance)}
-      >
-        {Object.entries(stanceLabels).map(([id, label]) => (
-          <option key={id} value={id}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <p className="dungeon-muted">{descriptions[stance]}</p>
-      {preview.length ? (
+      <details className="c-fold dungeon-combat-style">
+        <summary>Combat style</summary>
+        <MissionTactics
+          members={members}
+          options={options}
+          onChange={setDraft}
+          disabled={state.busy}
+        />
+      </details>
+      {members.length && valid ? (
         <section className="dungeon-preview" aria-label="Expedition preview">
-          <h3>Estimated team journey</h3>
-          {preview.map(({ stage, assessment }) => (
-            <article
-              key={stage}
-              className={assessment.likelySuccess ? "is-possible" : "is-risky"}
-            >
-              <strong>
-                {stage === "boss" ? "Facing the boss" : "Facing inhabitants"}
-              </strong>
-              <p>{assessment.reason}</p>
-              <small>
-                {" "}
-                Injury: {riskLabels[assessment.injuryRisk]} · Death:{" "}
-                {riskLabels[assessment.deathRisk]}
-              </small>
-            </article>
-          ))}
+          <h3>Expedition preview</h3>
+          <div className="dungeon-preview-facts">
+            <span>
+              Member EXP on success <strong>{xp}</strong>
+            </span>
+            <span>
+              Estimated finds <strong>~{findEstimate} items</strong>
+            </span>
+            <span>
+              Injury <strong>{riskLabels[peak("injuryRisk")]}</strong>
+            </span>
+            <span>
+              Death <strong>{riskLabels[peak("deathRisk")]}</strong>
+            </span>
+          </div>
+          <p className={complete ? "" : "mission-lethal"}>
+            {!preview.length
+              ? "No complete encounter fits within this exploration limit."
+              : !preview.at(-1)!.assessment.likelySuccess
+                ? preview.at(-1)!.assessment.reason
+                : goal === "boss" && !bossWon
+                  ? "The team cannot reach the guardian within this exploration limit."
+                  : bossWon
+                    ? "The team is expected to defeat the guardian and return."
+                    : `The team is expected to complete ${successfulDays} exploration days.`}
+          </p>
           <details className="c-fold">
             <summary>Member impact</summary>
-            {members.map((member) => {
-              const losses = preview.map((entry) =>
-                entry.assessment.risks.find(
-                  (risk) => risk.memberId === member.id,
-                ),
-              );
-              return (
-                <p key={member.id}>
-                  <strong>{member.name}</strong> · Health −{" "}
-                  {Math.min(
-                    member.health,
-                    losses.reduce(
-                      (sum, risk) => sum + (risk?.healthLoss ?? 0),
-                      0,
-                    ),
-                  )}
-                  % · Stamina −
-                  {preview.filter(
-                    (entry) =>
-                      !entry.assessment.reason.startsWith(
-                        "The team withdraws before combat",
-                      ),
-                  ).length * 6}
-                  % · Mood −
-                  {preview.filter(
-                    (entry) =>
-                      !entry.assessment.reason.startsWith(
-                        "The team withdraws before combat",
-                      ),
-                  ).length * 2}{" "}
-                  % during combat.{" "}
-                </p>
-              );
-            })}
+            {members.map((member) => (
+              <p key={member.id}>
+                <strong>{member.name}</strong> · Health −
+                {Math.min(
+                  member.health,
+                  preview.reduce(
+                    (sum, e) =>
+                      sum +
+                      (e.assessment.risks.find((r) => r.memberId === member.id)
+                        ?.healthLoss ?? 0),
+                    0,
+                  ),
+                )}
+                %
+              </p>
+            ))}
           </details>
-          {preview.some((entry) => entry.assessment.deathRisk !== "none") ? (
+          {peak("deathRisk") !== "none" ? (
             <p className="mission-lethal">
-              {" "}
-              Members may die. Death is permanent.{" "}
+              Members may die. Death is permanent.
             </p>
           ) : null}
         </section>
       ) : (
         <p className="dungeon-muted">
-          {" "}
-          Select members to preview the outcome and risks.{" "}
+          Select members to preview the outcome and risks.
         </p>
       )}
       <div className="g-drawer-actions">
         <Button variant="secondary" onClick={onClose}>
-          {" "}
-          Back{" "}
+          Back
         </Button>
         <Button
           disabled={
             state.busy ||
+            !valid ||
             !members.length ||
-            members.some((member) => !canDeploy(member)) ||
+            members.some((m) => !canDeploy(m)) ||
             state.gold < cost ||
             !journey ||
-            active
+            state.dungeon?.runs.some((r) => r.phase !== "completed")
           }
           onClick={async () => {
-            if (await state.enterDungeon(floor, selected, stance, options))
+            if (
+              await state.enterDungeon(
+                floor,
+                selected,
+                "balanced",
+                options,
+                plan,
+              )
+            )
               onClose();
           }}
         >
-          {" "}
           Depart · {formatMoney(cost)} <ArrowRight size={15} />
         </Button>
       </div>

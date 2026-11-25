@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
-import { equipmentSummary } from "@/Data/equipment";
+import { equipmentRarity, equipmentSummary } from "@/Data/equipment";
 import type { EquipmentLoot, GuildEquipment } from "@/Types/guild";
 
 export default function LootAllocation({
@@ -23,6 +23,15 @@ export default function LootAllocation({
     <article className="g-equipment-card member-item-card">
       <small>REWARD · {batch.title}</small>
       <h3>{item.name}</h3>
+      <p>
+        <span
+          className="equipment-rarity"
+          data-rarity={equipmentRarity(item.rarity)}
+        >
+          {equipmentRarity(item.rarity)}
+        </span>
+        {item.job ? ` · ${item.job}` : ""}
+      </p>
       <p>{equipmentSummary(item)}</p>
       <label className="member-shop-label">
         {" "}

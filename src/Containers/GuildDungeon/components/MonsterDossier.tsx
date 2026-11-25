@@ -43,7 +43,7 @@ export default function MonsterDossier({
           </Badge>
         ))}
       </div>
-      <p>{monster.weakness}</p>
+      <p>{monster.behavior}</p>
       <details className="c-fold">
         <summary>Stats & abilities</summary>
         <dl className="dungeon-stats">

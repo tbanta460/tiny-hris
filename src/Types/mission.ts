@@ -6,6 +6,11 @@ export interface MissionOptions {
   tactics: TacticalPreset;
   activeSkills?: Record<string, string[]>;
 }
+/** Server-authored encounter conditions; never accepted as player options. */
+export interface CombatEnvironment {
+  magicMultiplier?: number;
+  healingMultiplier?: number;
+}
 export interface MissionSkillUse {
   memberId: string;
   active: string[];

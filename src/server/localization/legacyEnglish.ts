@@ -645,7 +645,7 @@ export const legacyText: Record<string, string> = {
   "Busur Pemula": "Novice Bow",
   "Tongkat Pemula": "Novice Staff",
   "Tongkat Doa Pemula": "Novice Prayer Staff",
-  Unggul: "Superior",
+  Unggul: "Uncommon",
   Langka: "Rare",
   "Pedang Latihan": "Training Sword",
   "Bonus tidak aktif": "Bonus inactive",

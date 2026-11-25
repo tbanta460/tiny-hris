@@ -82,4 +82,16 @@ export const migrations = [
     ALTER TABLE guild_candidate_profiles ADD COLUMN IF NOT EXISTS "underRankAssignments" DOUBLE PRECISION;
   `,
   },
+  {
+    version: 13,
+    sql: `
+      ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS goal TEXT;
+      ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS "plannedDays" DOUBLE PRECISION;
+      ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS "explorationDays" DOUBLE PRECISION;
+      ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS "pendingLevelXp" DOUBLE PRECISION;
+      ALTER TABLE guild_dungeon_runs ADD COLUMN IF NOT EXISTS "pendingRankXp" DOUBLE PRECISION;
+      UPDATE guild_equipment SET rarity='Uncommon' WHERE rarity='Superior';
+      UPDATE guild_dungeon_drops SET rarity='Uncommon' WHERE rarity='Superior';
+    `,
+  },
 ];

@@ -24,9 +24,17 @@ export function evaluateCombat(
   monster: MonsterDefinition,
   stance: MissionStance,
   options?: MissionOptions,
+  environment?: import("@/Types/mission").CombatEnvironment,
 ) {
   const tactics = options?.tactics ?? "balanced",
     count = Math.max(1, request.encounter?.count ?? 1);
+  profiles = profiles.map((p) => ({
+    ...p,
+    stats: {
+      ...p.stats,
+      magic: p.stats.magic * (environment?.magicMultiplier ?? 1),
+    },
+  }));
   const initial = encounterSkillProfile(
     monster,
     count,
@@ -174,7 +182,8 @@ export function evaluateCombat(
         ? (p.stats.magic * 0.18 * p.capabilities.healing +
             (p.support?.effects.healingFlat ?? 0) +
             p.stats.magic * (p.support?.effects.healingScale ?? 0)) *
-          p.supportShare
+          p.supportShare *
+          (environment?.healingMultiplier ?? 1)
         : 0),
     0,
   );

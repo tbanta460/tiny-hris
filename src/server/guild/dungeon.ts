@@ -1,6 +1,6 @@
 import { formatMoney } from "@/Data/currency";
 import type { Expedition, GuildEquipment, GuildState } from "@/Types/guild";
-import type { DungeonRun } from "@/Types/dungeon";
+import type { DungeonPlan, DungeonRun } from "@/Types/dungeon";
 import type { MissionStance, MissionOptions } from "@/Types/mission";
 import {
   dungeonEncounterFatigue,
@@ -13,8 +13,19 @@ import {
   dungeonJourney,
   dungeonRequest,
   highestDungeonFloor,
+  validDungeonPlan,
+  dungeonDailyXp,
+  dungeonXpMultiplier,
+  dungeonLootAttempts,
+  dungeonLootChance,
+  dungeonExplorationFatigue,
+  dungeonGoalLabels,
 } from "@/Data/dungeon";
-import { makeEquipment } from "@/Data/equipment";
+import {
+  makeEquipment,
+  makeRarityEquipment,
+  equipmentRarities,
+} from "@/Data/equipment";
 import { canDeploy } from "@/Data/guildPrototype";
 import { addCertification, addLevelExperience } from "@/Data/memberProgression";
 import { seedFromString, seededRandom } from "@/Data/monsterAttack";
@@ -42,7 +53,10 @@ export function enterDungeon(
   ids: string[],
   stance: MissionStance,
   options?: MissionOptions,
+  plan?: DungeonPlan,
 ): string | null {
+  if (plan !== undefined && !validDungeonPlan(plan))
+    return "Choose a valid expedition goal and 1–30 exploration days (at least 2 for the boss).";
   if (!Number.isInteger(floor) || !dungeonFloor(floor))
     return "Dungeon floor not found.";
   if (!["safe", "balanced", "determined"].includes(stance))
@@ -74,6 +88,7 @@ export function enterDungeon(
     floor,
     stance,
     options,
+    plan,
   );
   const phaseWorkDays = {
     inhabitants: Math.max(1, preview[0]?.assessment.workDays ?? 1),
@@ -86,7 +101,16 @@ export function enterDungeon(
     phaseWorkDays.boss;
   const run: DungeonRun = {
     id: `silverdeep-run-${++state.dungeon.serial}`,
-    balanceVersion: 1,
+    balanceVersion: plan ? 2 : 1,
+    ...(plan
+      ? {
+          goal: plan.goal,
+          plannedDays: plan.days,
+          explorationDays: 0,
+          pendingLevelXp: 0,
+          pendingRankXp: 0,
+        }
+      : {}),
     floor,
     memberIds: ids,
     stance,
@@ -94,7 +118,14 @@ export function enterDungeon(
     phaseWorkDays,
     departedDay: state.day,
     nextActionDay: state.day + journey.oneWayDays + phaseWorkDays.inhabitants,
-    returnDay,
+    returnDay: plan
+      ? state.day +
+        journey.roundTripDays +
+        preview.reduce(
+          (total, entry) => total + Math.max(1, entry.assessment.workDays ?? 1),
+          0,
+        )
+      : returnDay,
     returnTravelDays: journey.oneWayDays,
     phase: "inhabitants",
     pendingDrops: [],
@@ -108,9 +139,11 @@ export function enterDungeon(
   for (const member of members) {
     member!.status = "expedition";
     member!.activity = `Silverdeep · Floor ${floor}`;
-    member!.availableDay = returnDay;
+    member!.availableDay = run.returnDay;
+    if (plan) member!.fatigue = clamp(member!.fatigue + journey.oneWayDays * 3);
     member!.idleDays = 0;
   }
+  if (plan) schedulePlannedStep(state, run, state.day + journey.oneWayDays);
   return null;
 }
 
@@ -136,7 +169,7 @@ function report(
   });
 }
 
-function rollDrop(
+function rollLegacyDrop(
   state: GuildState,
   run: DungeonRun,
   boss: boolean,
@@ -145,13 +178,16 @@ function rollDrop(
     (state.eventSystem?.seed ?? 1) ^
       seedFromString(`${run.id}-${boss ? "boss" : "inhabitants"}-loot`),
   );
-  const chances = dungeonDropChances(run.floor, boss);
+  const chances = {
+    Rare: (boss ? 4 : 1) + run.floor * (boss ? 3 : 1),
+    Uncommon: (boss ? 22 : 10) + run.floor * 2,
+  };
   const roll = rng() * 100;
   const rarity =
     roll < chances.Rare
       ? "Rare"
-      : roll < chances.Rare + chances.Superior
-        ? "Superior"
+      : roll < chances.Rare + chances.Uncommon
+        ? "Uncommon"
         : "Common";
   const survivors = state.members.filter(
     (member) => run.memberIds.includes(member.id) && member.status !== "dead",
@@ -166,14 +202,14 @@ function rollDrop(
   const base = rng() < 0.6 ? weapon : rng() < 0.5 ? "armor" : "shield";
   const item = makeEquipment(base, `${run.id}-drop-${run.pendingDrops.length}`);
   const bonus =
-    { Common: 3, Superior: 7, Rare: 13 }[rarity] + Math.floor(run.floor / 2);
+    { Common: 3, Uncommon: 7, Rare: 13 }[rarity] + Math.floor(run.floor / 2);
   const stat =
     base === "shield" || base === "armor"
       ? "defense"
       : recipient.job === "Priest" || recipient.job === "Mage"
         ? "magic"
         : "attack";
-  item.name = `${{ Common: "Relic", Superior: "Engraved Relic", Rare: "Star Relic" }[rarity]} Silverdeep · ${item.name}`;
+  item.name = `${{ Common: "Relic", Uncommon: "Engraved Relic", Rare: "Star Relic" }[rarity]} Silverdeep · ${item.name}`;
   item.rarity = rarity;
   item.price = bonus * 18;
   item.combat = {
@@ -187,7 +223,7 @@ function beginReturn(
   state: GuildState,
   run: DungeonRun,
   day: number,
-  outcome: "cleared" | "retreated",
+  outcome: "cleared" | "explored" | "retreated",
 ) {
   const alive = state.members.filter(
     (member) => run.memberIds.includes(member.id) && member.status !== "dead",
@@ -248,22 +284,35 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
     const experienced = addLevelExperience(
       addCertification(
         member,
-        run.encountersWon ? 6 * run.encountersWon + run.floor : 0,
+        run.balanceVersion === 2
+          ? (run.pendingRankXp ?? 0)
+          : run.encountersWon
+            ? 6 * run.encountersWon + run.floor
+            : 0,
       ),
-      run.encountersWon * (15 + run.floor * 3),
+      run.balanceVersion === 2
+        ? (run.pendingLevelXp ?? 0)
+        : run.encountersWon * (15 + run.floor * 3),
     );
     return {
       ...experienced,
       fatigue: clamp(
         member.fatigue +
-          (run.balanceVersion === 1 ? run.returnTravelDays * 2 * 3 : 0),
+          (run.balanceVersion === 2
+            ? run.returnTravelDays * 3
+            : run.balanceVersion === 1
+              ? run.returnTravelDays * 2 * 3
+              : 0),
       ),
       status: member.injury ? "rest" : "ready",
       availableDay: undefined,
       activity: member.injury
         ? "Returned · treatment needed"
         : "Returned from Silverdeep",
-      mood: clamp(member.mood + (run.outcome === "cleared" ? 2 : -5)),
+      mood: clamp(
+        member.mood +
+          (run.outcome === "cleared" ? 2 : run.outcome === "explored" ? 1 : -5),
+      ),
       underRankAssignments: run.encountersWon ? 0 : member.underRankAssignments,
       idleDays: 0,
     };
@@ -295,6 +344,10 @@ export function advanceDungeonDay(
     if (run.phase === "completed" || run.nextActionDay > day) continue;
     if (run.phase === "returning") {
       settleReturn(state, run, day);
+      continue;
+    }
+    if (run.balanceVersion === 2) {
+      advancePlannedStep(state, run, day);
       continue;
     }
     const stage = run.phase;
@@ -362,9 +415,8 @@ export function advanceDungeonDay(
       (state.eventSystem?.seed ?? 1) ^
         seedFromString(`${run.id}-ordinary-drop`),
     );
-    if (boss || rng() < 0.35) run.pendingDrops.push(rollDrop(state, run, boss));
-    if (state.eventSystem)
-      state.eventSystem.guildXp += boss ? 10 + run.floor * 3 : 3;
+    if (boss || rng() < 0.35)
+      run.pendingDrops.push(rollLegacyDrop(state, run, boss));
     if (boss) {
       run.firstClear =
         state.dungeon!.clearedFloors[String(run.floor)] === undefined;
@@ -413,4 +465,196 @@ export function advanceDungeonDay(
     }
   }
   return state;
+}
+
+/** Rolls source, job/type and rarity independently of the dispatched party. */
+export function rollDungeonDrop(
+  state: GuildState,
+  run: DungeonRun,
+  boss: boolean,
+  index: number,
+) {
+  const rng = seededRandom(
+    (state.eventSystem?.seed ?? 1) ^
+      seedFromString(
+        `${run.id}-${run.explorationDays ?? 0}-${boss ? "boss" : "search"}-${index}`,
+      ),
+  );
+  const chances = dungeonDropChances(run.floor, boss);
+  let roll = rng() * 100;
+  let rarity: GuildEquipment["rarity"] = "Common";
+  for (const candidate of equipmentRarities) {
+    roll -= chances[candidate];
+    if (roll < 0) {
+      rarity = candidate;
+      break;
+    }
+  }
+  const pool = [
+    "sword",
+    "bow",
+    "staff",
+    "prayer",
+    "armor",
+    "shield",
+    "robe",
+    "pendant",
+  ];
+  return makeRarityEquipment(
+    pool[Math.floor(rng() * pool.length)],
+    rarity,
+    `${run.id}-drop-${run.pendingDrops.length}`,
+    rng(),
+  );
+}
+
+function schedulePlannedStep(state: GuildState, run: DungeonRun, day: number) {
+  const remaining = (run.plannedDays ?? 0) - (run.explorationDays ?? 0);
+  if (remaining <= 0) {
+    beginReturn(state, run, day, "explored");
+    return;
+  }
+  const members = state.members.filter(
+    (m) => run.memberIds.includes(m.id) && m.status !== "dead",
+  );
+  const stage =
+    run.goal === "boss" && run.encountersWon > 0 ? "boss" : "inhabitants";
+  const assessment = assessDungeonEncounter(
+    members,
+    state.equipment,
+    run.floor,
+    stage,
+    "balanced",
+    run.options,
+    true,
+    run.encountersWon,
+  );
+  const work = Math.max(1, assessment.workDays ?? 1);
+  if (work > remaining) {
+    run.log.push({
+      day,
+      text: "The remaining exploration time is too short for another encounter. The team returns with its collected rewards.",
+    });
+    beginReturn(state, run, day, "explored");
+    return;
+  }
+  run.phase = stage;
+  run.phaseWorkDays = { inhabitants: work, boss: work };
+  run.nextActionDay = day + work;
+  run.returnDay = Math.max(
+    run.returnDay,
+    run.nextActionDay + run.returnTravelDays,
+  );
+  for (const member of members) member.availableDay = run.returnDay;
+}
+
+function advancePlannedStep(state: GuildState, run: DungeonRun, day: number) {
+  const stage = run.phase as "inhabitants" | "boss";
+  const members = state.members.filter(
+    (m) => run.memberIds.includes(m.id) && m.status !== "dead",
+  );
+  const assessment = assessDungeonEncounter(
+    members,
+    state.equipment,
+    run.floor,
+    stage,
+    "balanced",
+    run.options,
+    true,
+    run.encountersWon,
+  );
+  const beforeCombat = assessment.reason.startsWith(
+    "The team withdraws before combat",
+  );
+  const work = Math.max(1, run.phaseWorkDays?.[stage] ?? 1);
+  const request = dungeonRequest(run.floor, stage, run.encountersWon);
+  const expedition: Expedition = {
+    id: `${run.id}-${run.encountersWon}-${stage}`,
+    requestId: request.id,
+    memberIds: run.memberIds,
+    departedDay: run.departedDay,
+    returnDay: run.returnDay,
+    readiness: 1,
+    mission: missionPlan(assessment),
+    status: "active",
+  };
+  const won = resolveMissionOutcome(state, expedition, request, day);
+  if (!beforeCombat)
+    for (const member of members)
+      if (member.status !== "dead")
+        member.fatigue = clamp(
+          member.fatigue + dungeonExplorationFatigue(run.floor) * work,
+        );
+  if (!won) {
+    run.log.push({ day, text: assessment.reason });
+    beginReturn(state, run, day, "retreated");
+    report(
+      state,
+      run,
+      day,
+      `failed-${run.encountersWon}`,
+      run.outcome === "fallen"
+        ? "Silverdeep team lost"
+        : "Silverdeep team withdrew",
+      assessment.reason,
+    );
+    return;
+  }
+  run.explorationDays = (run.explorationDays ?? 0) + work;
+  run.encountersWon++;
+  run.pendingLevelXp =
+    (run.pendingLevelXp ?? 0) +
+    Math.round(
+      dungeonDailyXp(run.floor) * work * dungeonXpMultiplier(run.goal!),
+    );
+  run.pendingRankXp =
+    (run.pendingRankXp ?? 0) + work * (2 + Math.floor(run.floor / 3));
+  // Preserve the established coin split and one payout per stage, not repeated coin farming.
+  if (run.encountersWon === 1)
+    run.coins += dungeonEncounterCoins(run.floor, false);
+  const rng = seededRandom(
+    (state.eventSystem?.seed ?? 1) ^
+      seedFromString(`${run.id}-${run.encountersWon}-search`),
+  );
+  if (stage !== "boss")
+    for (let index = 0; index < work * dungeonLootAttempts(run.goal!); index++)
+      if (rng() < dungeonLootChance(run.goal!))
+        run.pendingDrops.push(rollDungeonDrop(state, run, false, index));
+  if (stage === "boss") {
+    run.coins += dungeonEncounterCoins(run.floor, true);
+    run.pendingLevelXp += dungeonDailyXp(run.floor) * 2;
+    run.pendingDrops.push(rollDungeonDrop(state, run, true, 0));
+    run.firstClear =
+      state.dungeon!.clearedFloors[String(run.floor)] === undefined;
+    state.dungeon!.clearedFloors[String(run.floor)] ??= day;
+    if (run.floor === 10 && run.firstClear) {
+      const pendant = makeRarityEquipment(
+        "pendant",
+        "Legendary",
+        `${run.id}-heart`,
+        0.5,
+      );
+      pendant.name = "Heart of Silverdeep Pendant";
+      run.pendingDrops.push(pendant);
+    }
+    run.log.push({
+      day,
+      text: `Floor ${run.floor} boss defeated.${run.floor < 10 && run.firstClear ? ` Floor ${run.floor + 1} is now open.` : ""}`,
+    });
+    report(
+      state,
+      run,
+      day,
+      "boss-cleared",
+      `Silverdeep · Floor ${run.floor} cleared`,
+      run.log.at(-1)!.text,
+    );
+    beginReturn(state, run, day, "cleared");
+    return;
+  }
+  run.log.push({
+    day,
+    text: `${dungeonGoalLabels[run.goal!]} · ${run.explorationDays}/${run.plannedDays} exploration days completed. ${run.pendingDrops.length} equipment items secured.`,
+  });
+  schedulePlannedStep(state, run, day);
 }

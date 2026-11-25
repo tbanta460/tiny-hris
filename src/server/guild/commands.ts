@@ -7,6 +7,8 @@ import type { ForestZoneId } from "@/Types/forest";
 import { isForestZoneId } from "@/Data/forests";
 import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 
+import { validDungeonPlan } from "@/Data/dungeon";
+import type { DungeonPlan } from "@/Types/dungeon";
 import { validMissionOptions } from "@/Data/tactics";
 export type GuildCommand =
   | ["adminGovernmentScenario", "collapse" | "recover"]
@@ -16,7 +18,14 @@ export type GuildCommand =
   | ["adminForestFire", ForestZoneId, AttackTier]
   | ["adminForestMigration" | "adminExtinguishForest", string]
   | ["adminForestDryness", ForestZoneId, number]
-  | ["enterDungeon", number, string[], MissionStance, MissionOptions?]
+  | [
+      "enterDungeon",
+      number,
+      string[],
+      MissionStance,
+      MissionOptions?,
+      DungeonPlan?,
+    ]
   | ["adminOutbreak", AttackRegion, AttackTier]
   | ["adminRemains", AttackRegion, string, string]
   | ["adminResolveEpidemic", string]
@@ -88,7 +97,9 @@ function isCommand(input: unknown): input is GuildCommand {
     case "enterDungeon":
       return (
         (input.length === 4 ||
-          (input.length === 5 && validMissionOptions(input[4]))) &&
+          ((input.length === 5 ||
+            (input.length === 6 && validDungeonPlan(input[5]))) &&
+            validMissionOptions(input[4]))) &&
         Number.isSafeInteger(first) &&
         first >= 1 &&
         first <= 10 &&

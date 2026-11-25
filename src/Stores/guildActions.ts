@@ -1,3 +1,4 @@
+import type { DungeonPlan } from "@/Types/dungeon";
 import type { MissionOptions, MissionStance } from "@/Types/mission";
 import type { TrainingSelection, StoryId } from "@/Types/guild";
 import type { GuildCommand } from "@/server/guild/commands";
@@ -8,6 +9,7 @@ export type GuildActions = {
     members: string[],
     stance: MissionStance,
     options?: MissionOptions,
+    plan?: DungeonPlan,
   ) => Action;
   runCommand: (command: GuildCommand) => Action;
   dispatch: (

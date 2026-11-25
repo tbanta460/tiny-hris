@@ -2,6 +2,37 @@ import type { Adventurer, Attribute, GuildEquipment } from "@/Types/guild";
 import { effectiveAttributeCap, trainingAttributeCap } from "./memberBalance";
 import type { EquipmentCombat } from "@/Types/mission";
 
+export const equipmentRarities = [
+  "Common",
+  "Uncommon",
+  "Rare",
+  "Epic",
+  "Legendary",
+  "Mythic",
+  "Ethereal",
+] as const;
+export type EquipmentRarity = (typeof equipmentRarities)[number];
+export function equipmentRarity(value: string): EquipmentRarity {
+  return value === "Superior"
+    ? "Uncommon"
+    : equipmentRarities.includes(value as EquipmentRarity)
+      ? (value as EquipmentRarity)
+      : "Common";
+}
+// Shared item power budgets: source and dungeon floor never change these ranges.
+export const equipmentPower: Record<
+  EquipmentRarity,
+  { min: number; max: number; attribute: number; price: number }
+> = {
+  Common: { min: 1, max: 2, attribute: 0, price: 20 },
+  Uncommon: { min: 3, max: 5, attribute: 0, price: 70 },
+  Rare: { min: 6, max: 9, attribute: 1, price: 160 },
+  Epic: { min: 10, max: 14, attribute: 2, price: 350 },
+  Legendary: { min: 15, max: 20, attribute: 2, price: 800 },
+  Mythic: { min: 21, max: 27, attribute: 3, price: 1600 },
+  Ethereal: { min: 28, max: 35, attribute: 4, price: 3500 },
+};
+
 export const equipmentTemplates: Record<
   string,
   {
@@ -54,12 +85,12 @@ export const equipmentTemplates: Record<
     name: "Willow Longbow",
     type: "Weapon",
     slot: "weapon",
-    rarity: "Superior",
+    rarity: "Rare",
     job: "Archer",
     price: 160,
     combat: {
       stats: { attack: 8 },
-      attributes: { perception: 2 },
+      attributes: { perception: 1 },
       capabilities: { physicalRange: 40 },
     },
   },
@@ -67,37 +98,37 @@ export const equipmentTemplates: Record<
     name: "Alderfall Steel Sword",
     type: "Weapon",
     slot: "weapon",
-    rarity: "Common",
+    rarity: "Rare",
     job: "Warrior",
-    price: 100,
+    price: 150,
     combat: { stats: { attack: 6 }, attributes: { strength: 1 } },
   },
   shield: {
     name: "Oakguard Shield",
     type: "Shield",
     slot: "offhand",
-    rarity: "Superior",
+    rarity: "Rare",
     price: 120,
-    combat: { stats: { defense: 10 }, attributes: { vitality: 1 } },
+    combat: { stats: { defense: 9 }, attributes: { vitality: 1 } },
   },
   robe: {
     name: "Moonwoven Robe",
     type: "Armor",
     slot: "armor",
-    rarity: "Rare",
-    price: 200,
-    combat: { stats: { resistance: 9 }, attributes: { willpower: 2 } },
+    rarity: "Epic",
+    price: 350,
+    combat: { stats: { resistance: 12 }, attributes: { willpower: 2 } },
   },
   staff: {
     name: "Crystal Staff",
     type: "Weapon",
     slot: "weapon",
-    rarity: "Superior",
+    rarity: "Rare",
     job: "Mage",
     price: 120,
     combat: {
       stats: { magic: 7 },
-      attributes: { intelligence: 2 },
+      attributes: { intelligence: 1 },
       capabilities: { magicRange: 40 },
     },
   },
@@ -105,7 +136,7 @@ export const equipmentTemplates: Record<
     name: "Scout Leather Armor",
     type: "Armor",
     slot: "armor",
-    rarity: "Common",
+    rarity: "Uncommon",
     price: 70,
     combat: { stats: { defense: 5 } },
   },
@@ -113,7 +144,7 @@ export const equipmentTemplates: Record<
     name: "Training Sword",
     type: "Weapon",
     slot: "weapon",
-    rarity: "Common",
+    rarity: "Uncommon",
     job: "Warrior",
     price: 45,
     combat: { stats: { attack: 3 } },
@@ -122,12 +153,70 @@ export const equipmentTemplates: Record<
     name: "Pilgrim’s Staff",
     type: "Weapon",
     slot: "weapon",
-    rarity: "Common",
+    rarity: "Uncommon",
     job: "Priest",
     price: 80,
     combat: { stats: { magic: 4 }, capabilities: { magicRange: 12 } },
   },
+  pendant: {
+    name: "Crystal Pendant",
+    type: "Accessory",
+    slot: "accessory",
+    rarity: "Rare",
+    price: 160,
+    combat: { stats: { resistance: 6 }, attributes: { willpower: 1 } },
+  },
 };
+
+/** The same factory is available to dungeon drops and future authored quest rewards. */
+export function makeRarityEquipment(
+  templateId: string,
+  rarity: EquipmentRarity,
+  id: string,
+  roll: number,
+  ownerId?: string,
+): GuildEquipment {
+  const item = makeEquipment(templateId, id, ownerId);
+  const budget = equipmentPower[rarity];
+  const quality = Math.max(0, Math.min(0.999999, roll));
+  const power =
+    budget.min + Math.floor(quality * (budget.max - budget.min + 1));
+  const stat =
+    item.slot === "weapon"
+      ? item.job === "Mage" || item.job === "Priest"
+        ? "magic"
+        : "attack"
+      : (item.slot === "armor" && templateId !== "robe") ||
+          item.slot === "offhand"
+        ? "defense"
+        : "resistance";
+  const attribute =
+    item.job === "Warrior"
+      ? "strength"
+      : item.job === "Archer"
+        ? "perception"
+        : item.job === "Mage"
+          ? "intelligence"
+          : stat === "defense"
+            ? "vitality"
+            : "willpower";
+  const capabilities = structuredClone(item.combat?.capabilities ?? {});
+  if (item.job === "Mage")
+    capabilities.magicRange = equipmentRarities.indexOf(rarity) >= 2 ? 40 : 20;
+  return {
+    ...item,
+    name: `${rarity} ${item.name}`,
+    rarity,
+    price: budget.price,
+    combat: {
+      stats: { [stat]: power },
+      ...(budget.attribute
+        ? { attributes: { [attribute]: budget.attribute } }
+        : {}),
+      ...(Object.keys(capabilities).length ? { capabilities } : {}),
+    },
+  };
+}
 const labels: Record<string, string> = {
   hp: "HP",
   attack: "Attack",

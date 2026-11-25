@@ -101,9 +101,8 @@ test("floor data covers all ten bosses and loot rarity increases monotonically",
     assert.ok(definition.inhabitants.id !== definition.boss.id);
     for (const boss of [true, false]) {
       const chances = dungeonDropChances(floor, boss);
-      assert.equal(
-        Object.values(chances).reduce((a, b) => a + b),
-        100,
+      assert.ok(
+        Math.abs(Object.values(chances).reduce((a, b) => a + b) - 100) < 1e-9,
       );
       assert.ok(Object.values(chances).every((chance) => chance >= 0));
       if (floor > 1)

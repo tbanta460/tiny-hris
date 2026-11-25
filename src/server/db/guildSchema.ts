@@ -172,7 +172,7 @@ export const entitySpecs: EntitySpec[] = [
   {
     table: "guild_dungeon_runs",
     fields:
-      "balanceVersion:n floor:n stance:s options:j phaseWorkDays:j departedDay:n nextActionDay:n returnDay:n returnTravelDays:n phase:s outcome:s coins:n encountersWon:n firstClear:b settledDay:n",
+      "balanceVersion:n goal:s plannedDays:n explorationDays:n pendingLevelXp:n pendingRankXp:n floor:n stance:s options:j phaseWorkDays:j departedDay:n nextActionDay:n returnDay:n returnTravelDays:n phase:s outcome:s coins:n encountersWon:n firstClear:b settledDay:n",
   },
   {
     table: "guild_dungeon_members",

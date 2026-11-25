@@ -238,6 +238,7 @@ export function assessMission(
   stance: MissionStance = "safe",
   encounterMonster?: MonsterDefinition,
   options?: MissionOptions,
+  environment?: import("@/Types/mission").CombatEnvironment,
 ): MissionAssessment {
   const available = missionMembers(members, options).filter(
     (member) => member.status !== "dead" && member.health > 0,
@@ -335,7 +336,14 @@ export function assessMission(
       healerCount: healers.length,
     };
   }
-  const result = evaluateCombat(profiles, request, monster, stance, options);
+  const result = evaluateCombat(
+    profiles,
+    request,
+    monster,
+    stance,
+    options,
+    environment,
+  );
   const canComplete =
     !skillRequirement &&
     result.reachCount > 0 &&

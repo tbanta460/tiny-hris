@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dungeonGoalLabels } from "@/Data/dungeon";
 import type { DungeonRun } from "@/Types/dungeon";
 import type { Adventurer } from "@/Types/guild";
 import { Badge } from "@/Components/GuildUI";
@@ -16,9 +17,11 @@ export default function RunStatus({
   const status = completed
     ? run.outcome === "cleared"
       ? "Boss defeated"
-      : run.outcome === "fallen"
-        ? "Team lost"
-        : "Retreated"
+      : run.outcome === "explored"
+        ? "Exploration complete"
+        : run.outcome === "fallen"
+          ? "Team lost"
+          : "Retreated"
     : run.phase === "returning"
       ? "Returning journey"
       : run.phase === "boss"
@@ -39,6 +42,12 @@ export default function RunStatus({
           {status}
         </Badge>
       </div>
+      {run.goal ? (
+        <p>
+          {dungeonGoalLabels[run.goal]} · {run.explorationDays ?? 0}/
+          {run.plannedDays} exploration days
+        </p>
+      ) : null}
       <p>
         {run.memberIds
           .map(
@@ -51,7 +60,8 @@ export default function RunStatus({
       {!completed ? (
         <p className="dungeon-muted">
           {" "}
-          Estimated return {Math.max(0, run.returnDay - day)} days
+          Estimated return {Math.max(0, run.returnDay - day)}{" "}
+          {run.returnDay - day === 1 ? "day" : "days"}
           remaining{" "}
         </p>
       ) : null}

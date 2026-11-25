@@ -1,8 +1,18 @@
 import type { GuildEquipment } from "./guild";
 import type { MissionOptions, MissionStance } from "./mission";
+export type DungeonGoal = "loot" | "training" | "boss";
+export interface DungeonPlan {
+  goal: DungeonGoal;
+  days: number;
+}
 
 export interface DungeonRun {
-  balanceVersion?: 1;
+  balanceVersion?: 1 | 2;
+  goal?: DungeonGoal;
+  plannedDays?: number;
+  explorationDays?: number;
+  pendingLevelXp?: number;
+  pendingRankXp?: number;
   id: string;
   floor: number;
   memberIds: string[];
@@ -14,7 +24,7 @@ export interface DungeonRun {
   returnDay: number;
   returnTravelDays: number;
   phase: "inhabitants" | "boss" | "returning" | "completed";
-  outcome?: "cleared" | "retreated" | "fallen";
+  outcome?: "cleared" | "explored" | "retreated" | "fallen";
   pendingDrops: GuildEquipment[];
   coins: number;
   encountersWon: number;
