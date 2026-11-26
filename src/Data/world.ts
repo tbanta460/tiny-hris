@@ -46,7 +46,7 @@ export const worldLocations: WorldLocation[] = [
     initial: true,
     position: [56, 40],
     description:
-      "The capital of Valenwood valley, east of the West River and home to Silverbranch.",
+      "The capital of Valenwood valley, east of the West River and home to Guild Manager.",
     population: 12000,
     role: "Trade, defense, education, and healing hub",
     production: ["Equipment", "Remedies", "Trade services"],
@@ -62,7 +62,7 @@ export const worldLocations: WorldLocation[] = [
       },
       {
         id: "guildhall",
-        name: "Silverbranch Hall",
+        name: "Guild Hall",
         purpose: "Guild management and incoming letters",
       },
       {

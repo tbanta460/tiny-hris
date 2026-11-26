@@ -3,6 +3,7 @@ import GovernmentStatus from "./components/GovernmentStatus";
 import { governmentLocked } from "@/Data/government";
 import "./government.css";
 import Link from "next/link";
+import GuildLogo from "@/Components/GuildBrand";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
@@ -95,7 +96,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
     <>
       <Link href="/dashboard" className="g-brand" onClick={navigate}>
         <span>
-          <strong>{state.guildName}</strong>
+          <GuildLogo priority />
           <small>VALENWOOD</small>
         </span>
       </Link>
@@ -151,7 +152,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
           className={`g-nav-item ${path === "/guild" ? "is-active" : ""}`}
           onClick={navigate}
         >
-          <Building2 size={18} strokeWidth={1.6} />
+          <GuildLogo mark className="guild-logo-nav" />
           <span>Guild Profile</span>
           <ChevronRight size={14} />
         </Link>

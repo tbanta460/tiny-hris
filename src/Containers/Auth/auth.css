@@ -29,18 +29,8 @@
   text-decoration: none;
   margin-bottom: 36px;
 }
-.auth-brand span {
-  font-family: var(--font-guild-serif), Georgia, serif;
-  font-size: 29px;
-}
-.auth-brand small {
-  display: block;
-  font:
-    9px Arial,
-    sans-serif;
-  letter-spacing: 2px;
-  color: #c0a57c;
-  margin-top: 4px;
+.auth-brand .guild-logo {
+  width: 300px;
 }
 .auth-eyebrow {
   font-size: 10px;

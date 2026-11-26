@@ -74,10 +74,11 @@ test("Cael opens once without advancing the day or changing gameplay; next day d
     caelChapters[0].paragraphs[0],
     /^The setting sun dazzled Cael's eyes/,
   );
-  assert.equal(
-    caelChapters[0].paragraphs.at(-1),
-    "His decision was made. The sweat on his skin had dried. At that moment, he",
-  );
+  assert.deepEqual(caelChapters[0].paragraphs.slice(-3), [
+    "His decision was made. The sweat on his skin had dried. At that moment, he remembered his mother's words.",
+    "'Never regret your decisions, Cael.'",
+    '"For now, I will rest."',
+  ]);
 });
 
 test("story API persists small account-specific progress and leaves legacy demos disabled", async () => {

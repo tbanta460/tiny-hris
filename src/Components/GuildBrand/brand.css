@@ -1,0 +1,15 @@
+.guild-logo {
+  display: block;
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.guild-logo-mark {
+  width: 44px;
+}
+.guild-logo-nav {
+  width: 18px;
+  height: 23px;
+  flex-shrink: 0;
+}

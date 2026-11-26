@@ -15,6 +15,14 @@
   margin: 0 10px 24px;
   gap: 10px;
 }
+.guild-medieval .g-brand > span {
+  width: 100%;
+  min-width: 0;
+}
+.guild-medieval .g-brand .guild-logo {
+  width: 100%;
+  max-width: 190px;
+}
 .guild-medieval .g-brand strong {
   font-size: 23px;
 }

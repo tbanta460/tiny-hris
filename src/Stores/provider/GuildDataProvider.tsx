@@ -29,7 +29,7 @@ export type GuildClient = GuildState &
   };
 const Context = createContext<GuildClient | null>(null);
 const empty: GuildState = {
-  guildName: "Silverbranch",
+  guildName: "Guild Manager",
   day: 1,
   gold: 0,
   publicTrust: 0,

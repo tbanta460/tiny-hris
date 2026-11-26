@@ -1,6 +1,6 @@
 # Silverdeep dungeon expeditions
 
-The existing dungeon processor, `Next Day`, personal inventory, scoped API, and relational save remain in use. Planned expeditions use balance version 2. Already active version 1 runs retain their two-stage assessment, return dates, and settlement; they do not gain Guild EXP after this update.
+The existing dungeon processor, `Next Day`, personal inventory, scoped API, and relational save remain in use. New planned expeditions use balance version 3. Active version 2 expeditions retain their previously quoted EXP curve, including uncompleted work days. Already active version 1 runs retain their two-stage assessment, return dates, and settlement. No dungeon version gains Guild EXP.
 
 ## Expedition goals
 
@@ -12,9 +12,9 @@ The existing dungeon processor, `Next Day`, personal inventory, scoped API, and 
 
 The player sets an exploration limit of 1–30 days, with a minimum of two for the boss goal. Travel is included in the displayed total estimate but never earns EXP or loot. Boss runs can return early after victory. Combat style is an optional fold; mission priority is replaced by the goal. All new runs use balanced encounter exposure and withdraw when they cannot continue, rather than a selectable safety stance.
 
-Every completed work day earns `2 * floor` member level EXP. Training multiplies that amount by 1.5. A boss adds `4 * floor` EXP. Certification progress also remains personal: `(2 + floor(floor / 3)) * completed work days`. Rewards settle once after surviving members return. No dungeon action awards Guild EXP. Request Board contracts for dungeon work are deferred.
+Every completed work day in a new expedition earns `12 + 2 * floor` member level EXP. Training multiplies that amount by 1.5, rounded per completed encounter. A boss adds twice the floor's daily base EXP. Floor 1 is 14 base / 21 training EXP per work day; floor 10 is 32 base / 48 training EXP. Certification progress remains personal: `(2 + floor(floor / 3)) * completed work days`. Rewards settle once after surviving members return. No dungeon action awards Guild EXP. Request Board contracts for dungeon work are deferred.
 
-For example, five successful floor-one exploration days give 10 member level EXP, or 15 with the training goal. Loot focus averages 7.5 items for the party over those five days; this is an expectation, not a guaranteed quantity. Ordinary drops independently roll equipment type, job compatibility, rarity, and quality within the rarity budget. Loot is not constrained to jobs in the party.
+For example, five successful floor-one exploration days give 70 member level EXP, or 105 with the training goal. Including the four-day journey, training averages 11.7 EXP per elapsed day, compared with 10 EXP per completed local errand. A fresh level-one member reaches level 2 with 5 EXP left, rather than gaining many levels in one trip. Short trips are less efficient because travel earns nothing. Loot focus still averages 7.5 items for the party over five work days; training averages 1.5. These are expectations, not guaranteed quantities. Ordinary drops independently roll equipment type, job compatibility, rarity, and quality within the rarity budget. Loot is not constrained to jobs in the party.
 
 ## Floor identities
 
@@ -54,3 +54,7 @@ Floor ten's first boss victory grants a Legendary Heart of Silverdeep Pendant on
 Migration 13 adds five optional scalar columns to `guild_dungeon_runs`: goal, plannedDays, explorationDays, pendingLevelXp, and pendingRankXp. Existing run/member/drop/log relations remain unchanged. Superior labels become Uncommon in saved equipment and pending drops; existing item effects, ownership, currencies, and accepted work are preserved. Catalog equipment is refreshed. A migrated run without a goal continues through the legacy processor. Old API callers without a plan remain compatible; the current UI always sends an explicit validated plan.
 
 Tests cover goals, rewards, travel exclusion, withdrawal, wipe, first-clear progress, deterministic persistence, rarity pools, bounds, existing run compatibility, and Dragon combat ceilings.
+
+## Reward balance update (2026-11-26)
+
+The version-3 curve changes level EXP only. Coin payouts, preparation, loot chances, rarity budgets, certification EXP, monster stats, injuries, and travel remain as before. Existing version-2 runs keep `2 * floor` base EXP and the 1.5 training multiplier for all their remaining encounters. Completed rewards are never recalculated. The existing numeric `balanceVersion` column stores version 3; no SQL migration or progress reset is required. Regression coverage includes a genuinely new roster completing a five-day floor-one training trip, legacy in-flight rewards, preview/server agreement, and isolated saves.

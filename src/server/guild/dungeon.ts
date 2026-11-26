@@ -101,7 +101,7 @@ export function enterDungeon(
     phaseWorkDays.boss;
   const run: DungeonRun = {
     id: `silverdeep-run-${++state.dungeon.serial}`,
-    balanceVersion: plan ? 2 : 1,
+    balanceVersion: plan ? 3 : 1,
     ...(plan
       ? {
           goal: plan.goal,
@@ -284,13 +284,13 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
     const experienced = addLevelExperience(
       addCertification(
         member,
-        run.balanceVersion === 2
+        run.balanceVersion === 2 || run.balanceVersion === 3
           ? (run.pendingRankXp ?? 0)
           : run.encountersWon
             ? 6 * run.encountersWon + run.floor
             : 0,
       ),
-      run.balanceVersion === 2
+      run.balanceVersion === 2 || run.balanceVersion === 3
         ? (run.pendingLevelXp ?? 0)
         : run.encountersWon * (15 + run.floor * 3),
     );
@@ -298,7 +298,7 @@ function settleReturn(state: GuildState, run: DungeonRun, day: number) {
       ...experienced,
       fatigue: clamp(
         member.fatigue +
-          (run.balanceVersion === 2
+          (run.balanceVersion === 2 || run.balanceVersion === 3
             ? run.returnTravelDays * 3
             : run.balanceVersion === 1
               ? run.returnTravelDays * 2 * 3
@@ -346,7 +346,7 @@ export function advanceDungeonDay(
       settleReturn(state, run, day);
       continue;
     }
-    if (run.balanceVersion === 2) {
+    if (run.balanceVersion === 2 || run.balanceVersion === 3) {
       advancePlannedStep(state, run, day);
       continue;
     }
@@ -605,7 +605,9 @@ function advancePlannedStep(state: GuildState, run: DungeonRun, day: number) {
   run.pendingLevelXp =
     (run.pendingLevelXp ?? 0) +
     Math.round(
-      dungeonDailyXp(run.floor) * work * dungeonXpMultiplier(run.goal!),
+      dungeonDailyXp(run.floor, run.balanceVersion) *
+        work *
+        dungeonXpMultiplier(run.goal!),
     );
   run.pendingRankXp =
     (run.pendingRankXp ?? 0) + work * (2 + Math.floor(run.floor / 3));
@@ -622,7 +624,7 @@ function advancePlannedStep(state: GuildState, run: DungeonRun, day: number) {
         run.pendingDrops.push(rollDungeonDrop(state, run, false, index));
   if (stage === "boss") {
     run.coins += dungeonEncounterCoins(run.floor, true);
-    run.pendingLevelXp += dungeonDailyXp(run.floor) * 2;
+    run.pendingLevelXp += dungeonDailyXp(run.floor, run.balanceVersion) * 2;
     run.pendingDrops.push(rollDungeonDrop(state, run, true, 0));
     run.firstClear =
       state.dungeon!.clearedFloors[String(run.floor)] === undefined;

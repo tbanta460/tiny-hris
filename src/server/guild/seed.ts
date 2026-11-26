@@ -22,7 +22,7 @@ const attributes = (
 ) => ({ strength, agility, vitality, intelligence, willpower, perception });
 export const createGuildPrototype = (): GuildState => ({
   legacyScenario: true,
-  guildName: "Silverbranch",
+  guildName: "Guild Manager",
   day: 18,
   gold: 2840,
   publicTrust: 72,

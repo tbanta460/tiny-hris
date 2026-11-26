@@ -1,4 +1,4 @@
-# Silverbranch — Guild Manager
+# Guild Manager
 
 Fantasy guild-management game built with full-stack Next.js, PostgreSQL, Axios,
 TanStack Query v5, and Zustand for transient UI state.

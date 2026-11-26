@@ -2,7 +2,8 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Shield, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import GuildLogo from "@/Components/GuildBrand";
 import { useLoginMutation } from "@/Stores/api/auth/useLoginMutation";
 import "./auth.css";
 
@@ -48,10 +49,7 @@ export default function AuthContainer({
       </div>
       <section className="auth-card">
         <Link className="auth-brand" href="/login">
-          <Shield size={32} />
-          <span>
-            Silverbranch<small>GUILD CHRONICLES</small>
-          </span>
+          <GuildLogo priority />
         </Link>
         <p className="auth-eyebrow">GUILDMASTER’S DESK</p>
         <h1>{register ? "Begin your journey." : "Welcome back."}</h1>

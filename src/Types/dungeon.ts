@@ -7,7 +7,7 @@ export interface DungeonPlan {
 }
 
 export interface DungeonRun {
-  balanceVersion?: 1 | 2;
+  balanceVersion?: 1 | 2 | 3;
   goal?: DungeonGoal;
   plannedDays?: number;
   explorationDays?: number;

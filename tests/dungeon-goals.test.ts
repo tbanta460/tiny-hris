@@ -238,7 +238,7 @@ test("loot and training use completed exploration days, preserve floors, and awa
     const run = state.dungeon!.runs[0];
     assert.equal(run.explorationDays, 5);
     assert.equal(run.outcome, "explored");
-    assert.equal(run.pendingLevelXp, goal === "training" ? 15 : 10);
+    assert.equal(run.pendingLevelXp, goal === "training" ? 105 : 70);
     assert.equal(highestDungeonFloor(state), 1);
     assert.equal(state.eventSystem!.guildXp, guildXp);
     assert.equal(state.members[0].levelXp, run.pendingLevelXp);
@@ -382,7 +382,7 @@ test("drop rolls cover absent jobs and five successful loot days average seven t
   assert.deepEqual([...jobs].sort(), ["Archer", "Mage", "Priest", "Warrior"]);
   assert.ok(types.has("Armor") && types.has("Shield"));
   assert.ok(found / 400 > 7 && found / 400 < 8);
-  assert.equal(dungeonDailyXp(10), 20);
+  assert.equal(dungeonDailyXp(10), 32);
 });
 
 test("plans validate goals, duration, skill options and reject forged rewards", () => {
@@ -433,7 +433,7 @@ test("planned runs, independent drops, rarity and exact member EXP persist acros
     ]);
     assert.ok(result?.ok, result?.notice?.text);
     const original = result.state.dungeon!.runs[0];
-    assert.equal(original.balanceVersion, 2);
+    assert.equal(original.balanceVersion, 3);
     assert.equal(original.plannedDays, 5);
     const saved = await getGuildSave(db, "planned-dungeon");
     assert.deepEqual(saved.state.dungeon!.runs[0], original);
@@ -451,7 +451,7 @@ test("planned runs, independent drops, rarity and exact member EXP persist acros
       assert.deepEqual(read.state.dungeon, result.state.dungeon);
     }
     assert.equal(result!.state.dungeon!.runs[0].outcome, "explored");
-    assert.equal(result!.state.dungeon!.runs[0].pendingLevelXp, 10);
+    assert.equal(result!.state.dungeon!.runs[0].pendingLevelXp, 70);
     assert.equal(
       result!.state.eventSystem!.guildXp,
       state.eventSystem!.guildXp,

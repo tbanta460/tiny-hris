@@ -759,7 +759,9 @@ export const dungeonMonster = (
   const residents = [definition.inhabitants, ...(definition.residents ?? [])];
   return residents[step % residents.length];
 };
-export const dungeonDailyXp = (floor: number) => floor * 2;
+/** Version 2 expeditions retain the reward curve quoted at departure. */
+export const dungeonDailyXp = (floor: number, balanceVersion = 3) =>
+  balanceVersion === 2 ? floor * 2 : 12 + floor * 2;
 export const dungeonLootAttempts = (goal: DungeonGoal) =>
   goal === "loot" ? 2 : 1;
 export const dungeonLootChance = (goal: DungeonGoal) =>
@@ -849,7 +851,7 @@ export function dungeonRequest(
     rank: "I",
     location: "Silverdeep Rift",
     locationId: DUNGEON_LOCATION,
-    issuer: "Silverbranch",
+    issuer: "Guild Manager",
     description: definition.description,
     briefing: monster.weakness,
     reward: 0,

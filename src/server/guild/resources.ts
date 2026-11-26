@@ -1,4 +1,5 @@
 import { initializeMemberSkills } from "@/Data/memberSkills";
+import { guildNameForDisplay } from "@/Data/branding";
 import type { Sql } from "@/server/db";
 import { entitySpecs, guildFields } from "@/server/db/guildSchema";
 import {
@@ -101,7 +102,10 @@ export async function guildSummary(
   return {
     guildId,
     revision: guild.revision,
-    data: unpackEntity(guild, guildFields) as Partial<GuildState>,
+    data: {
+      ...(unpackEntity(guild, guildFields) as Partial<GuildState>),
+      guildName: guildNameForDisplay(guild.guildName as string | undefined),
+    },
     counts,
   };
 }

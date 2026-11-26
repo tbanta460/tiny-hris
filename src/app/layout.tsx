@@ -22,7 +22,11 @@ const guildSerif = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Silverbranch — Guild Chronicles",
+  title: "Guild Manager",
+  icons: {
+    icon: "/brand/guild-manager-mark.png",
+    apple: "/brand/guild-manager-mark.png",
+  },
   description:
     "Manage an adventurers’ guild, build your teams, and shape their journeys through every decision.",
 };

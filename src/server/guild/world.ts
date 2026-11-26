@@ -1,4 +1,5 @@
 import { balanceOpenRequest } from "@/Data/questBalance";
+import { guildNameForDisplay } from "@/Data/branding";
 import { refreshTierRequests } from "@/Data/boardTiers";
 import { initialGovernment, governmentLocked } from "@/Data/government";
 import { initializeAcademyGraduation } from "./academyGraduation";
@@ -90,6 +91,7 @@ export function normalizeWorld(state: GuildState, seed = 1): GuildState {
   return {
     ...state,
     government: state.government ?? initialGovernment(state.day),
+    guildName: guildNameForDisplay(state.guildName),
     world: {
       ...world,
       discovered,

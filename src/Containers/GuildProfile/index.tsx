@@ -11,6 +11,7 @@ import { Badge, Button, Panel } from "@/Components/GuildUI";
 import { dailyUpkeep, formatMoney } from "@/Data/guildPrototype";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import GuildFacilities from "./components/GuildFacilities";
+import GuildLogo from "@/Components/GuildBrand";
 
 export default function GuildProfileContainer() {
   const state = useGuildData();
@@ -18,6 +19,7 @@ export default function GuildProfileContainer() {
   return (
     <>
       <section className="g-guild-banner">
+        <GuildLogo mark />
         <div>
           <span className="g-eyebrow">ADVENTURERS’ GUILD · VALENWOOD</span>
           <h1>{state.guildName}</h1>

@@ -870,7 +870,7 @@ export const legacyText: Record<string, string> = {
   Keamanan: "Safety",
   Penghidupan: "Livelihood",
   "Ibu kota lembah Valenwood di sisi timur Sungai Barat, tempat berdirinya Silverbranch.":
-    "The capital of Valenwood valley, east of the West River and home to Silverbranch.",
+    "The capital of Valenwood valley, east of the West River and home to Guild Manager.",
   "Pusat perdagangan, pertahanan, pendidikan, dan penyembuhan":
     "Trade, defense, education, and healing hub",
   "Air Sungai Barat": "West River water",
@@ -1564,7 +1564,7 @@ export const legacyText: Record<string, string> = {
     "Follow Aurelia–Willowmere Bridge–Willowmere. Record journey conditions before returning. The secretariat offers Scout Leather Armor to the team completing the survey.",
   "Awal musim semi di Valenwood": "Spring begins in Valenwood",
   "Arsip perjalanan Silverbranch dibuka. Tinjau lokasi pada peta, periksa jarak pergi–pulang, lalu jalankan penugasan perkenalan. Jalur dan permukiman berada dalam keadaan normal.":
-    "Silverbranch’s travel records are open. Review the map and journey estimates, then undertake introductory assignments. Routes and settlements are in normal condition.",
+    "Guild Manager’s travel records are open. Review the map and journey estimates, then undertake introductory assignments. Routes and settlements are in normal condition.",
   "Petualang pemula": "Novice adventurer",
   "Laporan dari ": "Report from ",
   "Tim kembali membawa catatan penyelidikan kerajaan. Temuan telah disimpan dalam kronik.":
@@ -1805,7 +1805,7 @@ export const legacyText: Record<string, string> = {
   "Rekomendasi lulusan": "Graduate recommendations",
   "Pasokan senjata": "Weapon supplies",
   "Antarkan surat ke Alderfall": "Deliver a letter to Alderfall",
-  "Sekretariat Silverbranch": "Silverbranch Secretariat",
+  "Sekretariat Silverbranch": "Guild Secretariat",
   "Penjaga Sungai": "River Wardens",
   "Kawanan dicegat di Alderfall": "Monsters intercepted at Alderfall",
   "Demam rawa dilaporkan di hilir": "Marsh fever reported downstream",
@@ -2147,7 +2147,7 @@ export const legacyText: Record<string, string> = {
   Ramuan: "Remedies",
   "Jasa perdagangan": "Trade services",
   "Gandum Alderfall": "Alderfall wheat",
-  "Balai Silverbranch": "Silverbranch Hall",
+  "Balai Silverbranch": "Guild Hall",
   "Gang Lentera": "Lantern Alley",
   "Balai Whitehaven": "Whitehaven Infirmary",
   Gandum: "Wheat",
