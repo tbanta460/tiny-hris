@@ -115,7 +115,11 @@ export async function updateGuildSave(
       } as const;
     if (
       governmentLocked(save.state.government) &&
-      !["nextDay", "reset", "readReports"].includes(command[0])
+      !["nextDay", "reset", "readReports"].includes(command[0]) &&
+      !(
+        (command[0] === "playStory" || command[0] === "nextStory") &&
+        command[1] === "cael"
+      )
     )
       return {
         ...save,

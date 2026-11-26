@@ -5,6 +5,7 @@ import type {
   StoryId,
 } from "@/Types/guild";
 import { discover } from "./world";
+import { caelChapters } from "@/Data/stories/cael";
 
 type Chapter = {
   title: string;
@@ -95,7 +96,17 @@ const rowan: Chapter[] = [
   },
 ];
 
-export const storyChapters = { main, rowan };
+export const storyChapters = {
+  main,
+  rowan,
+  cael: caelChapters.map(
+    (chapter) =>
+      ({
+        title: chapter.title,
+        narrative: "",
+      }) satisfies Chapter,
+  ),
+};
 
 export function advanceNarrative(
   previous: GuildState,
@@ -103,10 +114,14 @@ export function advanceNarrative(
   play: boolean,
 ) {
   const progress = previous.stories[id];
-  if ((play && progress) || (!play && (!progress || progress.complete)))
+  const available = storyChapters[id] as readonly Chapter[];
+  if (
+    (play && progress) ||
+    (!play && (!progress || progress.chapter >= available.length - 1))
+  )
     return null;
   const index = play ? 0 : progress!.chapter + 1;
-  const chapter = storyChapters[id][index];
+  const chapter = available[index];
   if (!chapter) return null;
   const state = structuredClone(previous);
   const reports: GuildReport[] = [];
@@ -114,8 +129,11 @@ export function advanceNarrative(
   state.stories[id] = {
     chapter: index,
     startedDay: progress?.startedDay ?? state.day,
-    complete: index === storyChapters[id].length - 1,
+    complete: index === available.length - 1,
   };
+  // Cael's opening is reading only. Store progress, never duplicate the script
+  // in player saves or create unrelated world effects and requests.
+  if (id === "cael") return state;
   const source = `${id}-chapter-${index}`;
   if (chapter.incident) {
     state.world.incidents.push({

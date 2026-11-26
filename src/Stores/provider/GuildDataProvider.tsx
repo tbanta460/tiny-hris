@@ -85,6 +85,8 @@ export default function GuildDataProvider({
     ? decodeURIComponent(path.split("/")[2])
     : undefined;
   const admin = path === "/admin";
+  const storiesEnabled = path === "/stories" || path.startsWith("/stories/");
+  const stories = useResourceQuery(account.id, "stories", {}, storiesEnabled);
   const membersEnabled = [
     "/requests",
     "/inventory",
@@ -149,6 +151,7 @@ export default function GuildDataProvider({
     mutationKey: [...keys.guild(account.id), "command"],
   });
   const active = [
+    storiesEnabled ? stories : null,
     worldEnabled ? world : null,
     institutionsEnabled ? institutions : null,
     equipmentEnabled ? equipment : null,
@@ -176,6 +179,7 @@ export default function GuildDataProvider({
       requests: requests.data.pages.flatMap((page) => page.data.requests ?? []),
     });
   for (const query of [
+    stories,
     world,
     institutions,
     equipment,

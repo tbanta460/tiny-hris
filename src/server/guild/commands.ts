@@ -10,6 +10,7 @@ import type { AttackRegion, AttackTier } from "@/Types/monsterAttack";
 import { validDungeonPlan } from "@/Data/dungeon";
 import type { DungeonPlan } from "@/Types/dungeon";
 import { validMissionOptions } from "@/Data/tactics";
+import { isStoryId } from "@/Data/story";
 export type GuildCommand =
   | ["adminGovernmentScenario", "collapse" | "recover"]
   | ["adminMemberRank", string, number]
@@ -220,7 +221,9 @@ function isCommand(input: unknown): input is GuildCommand {
       return input.length === 2 && isId(first);
     case "playStory":
     case "nextStory":
-      return input.length === 2 && (first === "main" || first === "rowan");
+      return (
+        input.length === 2 && typeof first === "string" && isStoryId(first)
+      );
     case "repair":
     case "expand":
     case "readReports":

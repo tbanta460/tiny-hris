@@ -1,5 +1,34 @@
 import type { GuildState } from "@/Types/guild";
 
+export type StoryCategory = "main" | "side";
+export const storyCategories = [
+  {
+    id: "main",
+    title: "Main Story",
+    description: "Follow the main narrative.",
+  },
+  {
+    id: "side",
+    title: "Side Stories",
+    description: "Discover other lives and stories.",
+  },
+] as const;
+
+// Published stories only. Legacy demo chapters remain in older saves.
+export const publishedStories = [
+  {
+    id: "cael",
+    category: "main",
+    title: "Cael",
+    description: "A first step toward freedom.",
+    language: "en",
+  },
+] as const;
+
+export function isStoryId(id: string): id is import("@/Types/guild").StoryId {
+  return id === "main" || id === "rowan" || id === "cael";
+}
+
 export const storySummaries = {
   main: {
     title: "Jejak Segel Utara",

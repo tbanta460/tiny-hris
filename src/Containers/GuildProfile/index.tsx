@@ -7,7 +7,7 @@ import {
   Handshake,
   Feather,
 } from "lucide-react";
-import { Badge, Button, GuildEmblem, Panel } from "@/Components/GuildUI";
+import { Badge, Button, Panel } from "@/Components/GuildUI";
 import { dailyUpkeep, formatMoney } from "@/Data/guildPrototype";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import GuildFacilities from "./components/GuildFacilities";
@@ -18,7 +18,6 @@ export default function GuildProfileContainer() {
   return (
     <>
       <section className="g-guild-banner">
-        <GuildEmblem />
         <div>
           <span className="g-eyebrow">ADVENTURERS’ GUILD · VALENWOOD</span>
           <h1>{state.guildName}</h1>

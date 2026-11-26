@@ -11,6 +11,7 @@ import type { GuildResource, ResourceResponse, GuildCounts } from "@/Types/api";
 import type { GuildState } from "@/Types/guild";
 
 const tables: Record<Exclude<GuildResource, "summary">, string[]> = {
+  stories: ["guild_stories"],
   members: ["guild_members", "guild_training", "guild_skill_studies"],
   requests: ["guild_requests"],
   expeditions: ["guild_expeditions", "guild_expedition_members"],
@@ -55,6 +56,7 @@ const fields: Record<
   Exclude<GuildResource, "summary">,
   (keyof GuildState)[]
 > = {
+  stories: ["stories"],
   members: ["members"],
   requests: ["requests"],
   expeditions: ["expeditions"],

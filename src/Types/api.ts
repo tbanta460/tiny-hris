@@ -14,6 +14,7 @@ export type GuildResource =
   | "equipment"
   | "recruitment"
   | "dungeon"
+  | "stories"
   | "reports";
 export type GuildCounts = {
   members: number;

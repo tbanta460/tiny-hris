@@ -35,6 +35,7 @@ const allResources: GuildResource[] = [
   "equipment",
   "recruitment",
   "dungeon",
+  "stories",
   "reports",
 ];
 async function body(request: NextRequest) {
@@ -237,6 +238,7 @@ export async function handleGuildApi(
       equipment: ["equipment", "loot"],
       recruitment: ["applicants", "academyGraduation"],
       dungeon: ["dungeon"],
+      stories: ["stories"],
       reports: ["reports"],
     };
     const changed: GuildResource[] = conflict

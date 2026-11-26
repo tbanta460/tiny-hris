@@ -19,6 +19,7 @@ import {
   Menu,
   RotateCcw,
   ScrollText,
+  Castle,
   Swords,
   Ship,
   UserRoundPlus,
@@ -29,7 +30,7 @@ import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { guildLevel, xpForLevel } from "@/Data/monsterAttack";
 import { formatMoney } from "@/Data/guildPrototype";
 import { calendarLabel } from "@/Data/calendar";
-import { Button, Drawer, GuildEmblem } from "@/Components/GuildUI";
+import { Button, Drawer } from "@/Components/GuildUI";
 import { useLogoutMutation } from "@/Stores/api/auth/useLogoutMutation";
 import NextDayPanel from "./components/NextDayPanel";
 import DaySummary from "./components/DaySummary";
@@ -50,6 +51,8 @@ import "@/Components/GuildWorld/forest.css";
 const navigation = [
   { href: "/dashboard", label: "Guild Home", icon: LayoutGrid },
   { href: "/requests", label: "Request Board", icon: ScrollText },
+  { href: "/stories", label: "Stories", icon: BookOpen },
+  { href: "/world/silverdeep", label: "Dungeon", icon: Castle },
   { href: "/adventurers", label: "Guild Members", icon: UsersRound },
   { href: "/recruitment", label: "Recruitment", icon: UserRoundPlus },
   { href: "/jobs", label: "Jobs & Skills", icon: GraduationCap },
@@ -91,9 +94,6 @@ export default function GuildShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <>
       <Link href="/dashboard" className="g-brand" onClick={navigate}>
-        <span className="g-brand-crest">
-          <GuildEmblem small />
-        </span>
         <span>
           <strong>{state.guildName}</strong>
           <small>VALENWOOD</small>
@@ -118,7 +118,9 @@ export default function GuildShell({ children }: { children: ReactNode }) {
           const active =
             path === href ||
             (href === "/dashboard" &&
-              (path === "/" || path.startsWith("/world/"))) ||
+              (path === "/" ||
+                (path.startsWith("/world/") &&
+                  path !== "/world/silverdeep"))) ||
             path.startsWith(href + "/");
           const count =
             href === "/requests"
@@ -149,7 +151,7 @@ export default function GuildShell({ children }: { children: ReactNode }) {
           className={`g-nav-item ${path === "/guild" ? "is-active" : ""}`}
           onClick={navigate}
         >
-          <GuildEmblem small />
+          <Building2 size={18} strokeWidth={1.6} />
           <span>Guild Profile</span>
           <ChevronRight size={14} />
         </Link>
@@ -254,6 +256,8 @@ export default function GuildShell({ children }: { children: ReactNode }) {
             <>
               <GovernmentStatus onRestart={() => setPanel("reset")} />
               {!locked ||
+              path === "/stories" ||
+              path.startsWith("/stories/") ||
               ["/reports", "/admin", "/dashboard", "/"].includes(path)
                 ? children
                 : null}

@@ -301,7 +301,7 @@ export interface EquipmentLoot {
   itemIds: string[];
 }
 
-export type StoryId = "main" | "rowan";
+export type StoryId = "main" | "rowan" | "cael";
 export interface StoryProgress {
   chapter: number;
   startedDay: number;

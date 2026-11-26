@@ -6,7 +6,6 @@ import { Search, Filter, ScrollText } from "lucide-react";
 import { Badge, EmptyState } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import RequestCard from "./components/RequestCard";
-import StoryShelf from "@/Components/GuildStories";
 import { isEventWork } from "@/Data/memberProgression";
 import DispatchDrawer from "./components/DispatchDrawer";
 
@@ -106,9 +105,7 @@ export default function GuildRequestsContainer() {
           </p>
           <Link href="/requests">All requests →</Link>
         </div>
-      ) : (
-        <StoryShelf />
-      )}
+      ) : null}
       <div className="g-toolbar">
         <div className="g-tabs" role="tablist" aria-label="Request status">
           {[

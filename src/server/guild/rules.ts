@@ -97,8 +97,9 @@ export function guildRules(
   };
   const success = (text: string) => set({ notice: { text, tone: "success" } });
   const storyAction = (id: string, play: boolean) => {
-    if (id !== "main" && id !== "rowan") return fail("Story not found.");
-    if (get().eventSystem)
+    if (id !== "main" && id !== "rowan" && id !== "cael")
+      return fail("Story not found.");
+    if (get().eventSystem && id !== "cael")
       return fail(
         "Demo stories are disabled while the monster attack event is being tested.",
       );
@@ -109,7 +110,7 @@ export function guildRules(
     success(
       play
         ? "Story started. The first chapter is open."
-        : "Next chapter opened. World conditions updated.",
+        : "Next chapter opened.",
     );
     return true;
   };
@@ -1083,6 +1084,10 @@ export function guildRules(
       (...args: never[]) => {
         if (
           !["nextDay", "reset", "readReports"].includes(name) &&
+          !(
+            (name === "playStory" || name === "nextStory") &&
+            args[0] === "cael"
+          ) &&
           governmentLocked(get().government)
         )
           return fail(

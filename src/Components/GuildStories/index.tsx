@@ -4,7 +4,7 @@ import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { storySummaries } from "@/Data/story";
 import type { StoryId } from "@/Types/guild";
 
-export function StoryPanel({ id }: { id: StoryId }) {
+export function StoryPanel({ id }: { id: Exclude<StoryId, "cael"> }) {
   const state = useGuildData();
   const definition = storySummaries[id];
   const progress = state.stories[id];
