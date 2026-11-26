@@ -12,10 +12,14 @@ export default function GuildLogo({
 }) {
   return (
     <Image
-      src={mark ? "/brand/guild-manager-mark.png" : "/brand/guild-manager.png"}
+      src={
+        mark
+          ? "/brand/guild-manager-mark.png?v=2"
+          : "/brand/guild-manager.png?v=2"
+      }
       alt="Guild Manager"
-      width={mark ? 364 : 1626}
-      height={mark ? 466 : 491}
+      width={mark ? 347 : 1787}
+      height={444}
       className={`guild-logo ${mark ? "guild-logo-mark" : ""} ${className}`}
       priority={priority}
     />
