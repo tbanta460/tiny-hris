@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import guildMark from "../../public/brand/guild-manager-mark.png";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import Main from "./main";
@@ -24,8 +25,8 @@ const guildSerif = localFont({
 export const metadata: Metadata = {
   title: "Guild Manager",
   icons: {
-    icon: "/brand/guild-manager-mark.png?v=2",
-    apple: "/brand/guild-manager-mark.png?v=2",
+    icon: guildMark.src,
+    apple: guildMark.src,
   },
   description:
     "Manage an adventurers’ guild, build your teams, and shape their journeys through every decision.",

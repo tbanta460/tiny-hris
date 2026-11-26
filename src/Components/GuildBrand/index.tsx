@@ -1,4 +1,6 @@
 import Image from "next/image";
+import guildLogo from "../../../public/brand/guild-manager.png";
+import guildMark from "../../../public/brand/guild-manager-mark.png";
 import "./brand.css";
 
 export default function GuildLogo({
@@ -12,14 +14,8 @@ export default function GuildLogo({
 }) {
   return (
     <Image
-      src={
-        mark
-          ? "/brand/guild-manager-mark.png?v=2"
-          : "/brand/guild-manager.png?v=2"
-      }
+      src={mark ? guildMark : guildLogo}
       alt="Guild Manager"
-      width={mark ? 347 : 1787}
-      height={444}
       className={`guild-logo ${mark ? "guild-logo-mark" : ""} ${className}`}
       priority={priority}
     />
