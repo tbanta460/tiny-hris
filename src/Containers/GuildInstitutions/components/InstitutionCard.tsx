@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, HeartPulse, Hammer, ArrowUpRight } from "lucide-react";
+import { GraduationCap, HeartPulse, Hammer, ChevronRight } from "lucide-react";
 import { Badge, Button, Meter } from "@/Components/GuildUI";
 import ServicePrice from "@/Components/GuildUI/ServicePrice";
 import { institutionQuote, relationTier } from "@/Data/institutions";
@@ -20,14 +20,34 @@ export default function InstitutionCard({
       : institution.type === "healing"
         ? HeartPulse
         : Hammer;
-  const tier = relationTier(institution.relationship);
   const quote = institutionQuote(institution);
   return (
-    <article className="g-institution-card">
-      <div className={`g-institution-banner g-accent-${institution.accent}`}>
-        <Icon size={45} strokeWidth={1} />
+    <article className="game-institution-row">
+      <span className="game-row-icon">
+        <Icon size={27} strokeWidth={1.5} />
+      </span>
+      <div className="game-row-copy">
+        <h2>{institution.name}</h2>
+        <p>{institution.subtitle}</p>
+        <div className="game-row-links">
+          <Link href={`/requests?institution=${institution.id}`}>
+            Requests <ChevronRight size={13} />
+          </Link>
+          {institution.type === "academy" && (
+            <Link href="/recruitment?source=academy">
+              Graduates <ChevronRight size={13} />
+            </Link>
+          )}
+        </div>
       </div>
-      <div className="g-institution-content">
+      <div className="game-relationship">
+        <span>
+          Relationship<strong>{institution.relationship}/100</strong>
+        </span>
+        <Meter
+          value={institution.relationship}
+          label={`Relationship with ${institution.name}`}
+        />
         <Badge
           tone={
             institution.relationship >= 75
@@ -37,54 +57,28 @@ export default function InstitutionCard({
                 : "gold"
           }
         >
-          {tier.label}
+          {relationTier(institution.relationship).label}
         </Badge>
-        <h2 style={{ marginTop: 10 }}>{institution.name}</h2>
-        <small>{institution.subtitle}</small>
-        <div className="g-institution-relationship">
-          <div>
-            <span>Relationship</span>
-            <strong>{institution.relationship}/100</strong>
-          </div>
-          <Meter
-            value={institution.relationship}
-            label={`Relationship with ${institution.name}`}
-          />
-        </div>
-        <div className="g-institution-meta">
-          <span>
-            {institution.type === "forge"
-              ? "Maintain stock"
-              : institution.type === "academy"
-                ? `${Math.max(0, institution.capacity - occupied)} places available`
-                : `${quote.days} days of treatment`}
-          </span>
-          {institution.type !== "academy" ? (
-            <ServicePrice base={quote.baseCost} amount={quote.cost} />
-          ) : null}
-        </div>
+      </div>
+      <div className="game-service">
+        <small>
+          {institution.type === "academy"
+            ? `${Math.max(0, institution.capacity - occupied)} places available`
+            : institution.type === "healing"
+              ? `${quote.days} days`
+              : "Stock & repairs"}
+        </small>
+        {institution.type !== "academy" && (
+          <ServicePrice base={quote.baseCost} amount={quote.cost} />
+        )}
         <Button variant="secondary" onClick={() => onSelect(institution.id)}>
           {institution.type === "forge"
-            ? "Supplies & repairs"
-            : "Choose service"}
-          <ArrowUpRight size={13} />
+            ? "Visit forge"
+            : institution.type === "healing"
+              ? "Treatment"
+              : "Training"}
+          <ChevronRight size={14} />
         </Button>
-        <Link
-          className="g-text-link relation-jobs-link"
-          href={`/requests?institution=${institution.id}`}
-        >
-          {" "}
-          Institution requests →{" "}
-        </Link>
-        {institution.type === "academy" ? (
-          <Link
-            className="g-text-link relation-jobs-link"
-            href="/recruitment?source=academy"
-          >
-            {" "}
-            Graduate recommendations →{" "}
-          </Link>
-        ) : null}
       </div>
     </article>
   );

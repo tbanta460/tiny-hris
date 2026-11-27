@@ -31,24 +31,28 @@ export default function MemberIdentity({
     ["Trust in the guild", member.trust, "green"],
   ] as const;
   return (
-    <aside className="g-panel g-profile-card">
-      <Portrait member={member} size="hero" />
-      <h2>{member.name}</h2>
-      <JobLabel member={member} />
-      <MemberStatus member={member} />
-      {member.startingQuality ? (
-        <Badge
-          tone={
-            member.startingQuality === "excellent"
-              ? "violet"
-              : member.startingQuality === "promising"
-                ? "gold"
-                : "neutral"
-          }
-        >
-          {qualityLabels[member.startingQuality]}
-        </Badge>
-      ) : null}
+    <section
+      className="game-member-overview"
+      aria-label={`${member.name} condition`}
+    >
+      <div className="game-member-summary">
+        <Portrait member={member} size="large" />
+        <div>
+          <JobLabel member={member} />
+          <MemberStatus member={member} />
+          {member.startingQuality && (
+            <Badge>{qualityLabels[member.startingQuality]}</Badge>
+          )}
+          <p>
+            {member.age} years · {member.origin}
+          </p>
+          {member.status !== "ready" && <small>{member.activity}</small>}
+        </div>
+        <div className="game-personal-funds">
+          <span>Personal funds</span>
+          <strong>{formatMoney(member.gold ?? 0)}</strong>
+        </div>
+      </div>
       {member.death ? (
         <p className="member-death-note">
           {" "}
@@ -56,15 +60,6 @@ export default function MemberIdentity({
           history is preserved.{" "}
         </p>
       ) : null}
-      <p>
-        {member.age} years · {member.origin}
-        <br />
-        {member.activity}
-      </p>
-      <p className="member-wallet">
-        {" "}
-        Personal funds <strong>{formatMoney(member.gold ?? 0)}</strong>
-      </p>
       <div className="g-profile-stats">
         {condition.map(([label, value, tone]) => (
           <div key={label}>
@@ -75,6 +70,32 @@ export default function MemberIdentity({
             <Meter value={value} tone={tone} label={label} />
           </div>
         ))}
+      </div>
+
+      <div className="game-member-actions">
+        <Button
+          disabled={!available || !!member.injury}
+          onClick={() => onService("solmere")}
+        >
+          <GraduationCap size={14} /> Send to academy{" "}
+        </Button>
+        {member.status === "expedition" ? (
+          <p className="g-section-note">Member is on assignment.</p>
+        ) : null}
+        <Button
+          disabled={!available}
+          variant={member.injury ? "danger" : "secondary"}
+          onClick={() => onService("whitehaven")}
+        >
+          <HeartPulse size={14} /> Schedule treatment{" "}
+        </Button>
+        <Button
+          disabled={!available}
+          variant="ghost"
+          onClick={() => rest(member.id)}
+        >
+          <Moon size={14} /> Schedule rest{" "}
+        </Button>
       </div>
       <details className="c-fold">
         <summary>Condition &amp; recovery</summary>
@@ -95,29 +116,6 @@ export default function MemberIdentity({
           </p>
         ) : null}
       </details>
-      <Button
-        disabled={!available || !!member.injury}
-        onClick={() => onService("solmere")}
-      >
-        <GraduationCap size={14} /> Send to academy{" "}
-      </Button>
-      {member.status === "expedition" ? (
-        <p className="g-section-note">Member is on assignment.</p>
-      ) : null}
-      <Button
-        disabled={!available}
-        variant={member.injury ? "danger" : "secondary"}
-        onClick={() => onService("whitehaven")}
-      >
-        <HeartPulse size={14} /> Schedule treatment{" "}
-      </Button>
-      <Button
-        disabled={!available}
-        variant="ghost"
-        onClick={() => rest(member.id)}
-      >
-        <Moon size={14} /> Schedule rest{" "}
-      </Button>
-    </aside>
+    </section>
   );
 }

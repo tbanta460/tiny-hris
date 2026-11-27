@@ -39,20 +39,14 @@ export default function GuildMembersContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow"> EVERY MEMBER HAS A JOURNEY </span>
-          <h1>The Adventurers</h1>
-          <p>
-            {" "}
-            Discover their potential. Watch their condition. Build a team that
-            can rely on one another.{" "}
-          </p>
+          <h1>Guild Members</h1>
         </div>
         <div className="g-heading-actions">
           <Badge>
-            {counts.members}/{capacity} places occupied{" "}
+            {counts.members}/{capacity} members{" "}
           </Badge>
           <Link className="g-button g-button-primary" href="/recruitment">
-            <UserRoundPlus size={14} /> Review applicants{" "}
+            <UserRoundPlus size={14} /> Recruit{" "}
           </Link>
         </div>
       </header>
@@ -117,11 +111,6 @@ export default function GuildMembersContainer() {
           />
         </section>
       )}
-      <p className="g-board-footer">
-        {" "}
-        Members in training, treatment, or expeditions become available when
-        their activities end.{" "}
-      </p>
       {listQuery.hasNextPage ? (
         <button
           className="g-button g-button-secondary"

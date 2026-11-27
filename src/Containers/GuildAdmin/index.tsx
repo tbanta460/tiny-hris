@@ -19,13 +19,7 @@ export default function GuildAdminContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">VALENWOOD TEST DESK</span>
           <h1>Admin · Event Testing</h1>
-          <p>
-            {" "}
-            Test monster attacks, forest fires, migrations, and water outbreaks.
-            Stored schedules remain unchanged on reload.{" "}
-          </p>
         </div>
       </header>
       {!state.adminEnabled ? (

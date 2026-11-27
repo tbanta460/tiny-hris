@@ -22,6 +22,14 @@ const guildSerif = localFont({
   display: "swap",
 });
 
+const sourceSans = localFont({
+  src: "./fonts/source-sans-3.ttf",
+  variable: "--font-source-sans",
+  weight: "200 900",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "Guild Manager",
   icons: {
@@ -41,7 +49,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${guildSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${guildSerif.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Main>{children}</Main>

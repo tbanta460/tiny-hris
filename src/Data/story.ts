@@ -19,7 +19,7 @@ export const publishedStories = [
   {
     id: "cael",
     category: "main",
-    title: "Cael",
+    title: "Coins of Freedom",
     description: "A first step toward freedom.",
     language: "en",
   },

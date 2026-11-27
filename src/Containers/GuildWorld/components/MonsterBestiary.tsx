@@ -87,132 +87,136 @@ export default function MonsterBestiary() {
       ) : null}
       <div className="w-bestiary-grid">
         {monsters.map((monster) => (
-          <article className="g-panel w-monster-card" key={monster.id}>
-            <div className="w-monster-heading">
-              <Swords size={24} />
-              <div>
+          <details className="game-bestiary-entry" key={monster.id}>
+            <summary>
+              <div className="w-monster-heading">
+                <Swords size={24} />
+                <div>
+                  <span>
+                    {monster.family} · {monster.element} · {monster.grouping}
+                  </span>
+                  <h2>{monster.name}</h2>
+                </div>
+              </div>
+            </summary>
+            <div className="game-bestiary-body">
+              <p>
+                <Badge
+                  tone={
+                    monster.tier >= 4
+                      ? "rust"
+                      : monster.tier === 3
+                        ? "violet"
+                        : "gold"
+                  }
+                >
+                  Tier {monster.tier} · {monsterTierLabels[monster.tier]}
+                </Badge>{" "}
+                <Badge tone="neutral">{monster.temperament.disposition}</Badge>
+              </p>
+              <p>{monster.behavior}</p>
+              <p>
+                <strong>Position:</strong>{" "}
+                {monster.combat.movement === "flying" ? "Flying" : "Ground"}
+                {monster.combat.distance
+                  ? ` · Target distance ${monster.combat.distance} m`
+                  : " · Melee range"}
+              </p>
+              <p>
+                <strong>Traits:</strong> {monster.traits.join(" · ")}
+                <br />
+                <strong>Habitat:</strong>{" "}
+                {monster.habitatDescription ??
+                  monster.habitats
+                    .map((id) => locationById(id)?.name ?? id)
+                    .join(", ")}
+                <br />
+                <strong>Motivation:</strong> {monster.temperament.motivation}
+              </p>
+              {forestZones.some((zone) =>
+                zone.residents.some(
+                  (resident) => resident.monsterId === monster.id,
+                ),
+              ) ? (
+                <p>
+                  <strong>Forest zones:</strong>{" "}
+                  {forestZones
+                    .filter((zone) =>
+                      zone.residents.some(
+                        (resident) => resident.monsterId === monster.id,
+                      ),
+                    )
+                    .map(
+                      (zone) =>
+                        `${zone.name} (${state.forests?.zones[zone.id].population[monster.id] ?? zone.residents.find((resident) => resident.monsterId === monster.id)!.population})`,
+                    )
+                    .join(" · ")}
+                </p>
+              ) : null}
+              <dl className="w-battle-stats">
+                {Object.entries(battleLabels).map(([key, label]) => (
+                  <div key={key}>
+                    <dt>{label}</dt>
+                    <dd>{monster.stats[key as keyof typeof battleLabels]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <details className="w-monster-details">
+                <summary>Skills and counterplay</summary>
+                <ul>
+                  {monster.skills.map((skill) => (
+                    <li key={skill.id}>
+                      <strong>{skill.name}</strong>
+                      <p>
+                        {monsterSkillCategory(skill)} ·{" "}
+                        {monsterSkillDescription(skill)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              <details className="w-monster-details">
+                <summary>Potential community impact</summary>
+                <ul>
+                  {monster.worldEffects.map((effect) => (
+                    <li key={effect.id}>
+                      <strong>{effect.name}</strong>
+                      <p>
+                        {effect.affectedNeeds
+                          .map((area) => needLabels[area])
+                          .join(" · ")}
+                      </p>
+                      <p>{effect.description}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              <p>
+                <strong>Team considerations</strong>
+                <br />
+                {monster.weakness}
+              </p>
+              <div className="w-death-type">
+                {monster.remains === "corpse" ? (
+                  <Skull size={17} />
+                ) : (
+                  <Gem size={17} />
+                )}
                 <span>
-                  {monster.family} · {monster.element} · {monster.grouping}
+                  {monster.remains === "corpse"
+                    ? "Leaves a corpse"
+                    : "Crystallizes on death"}
+                  <small>
+                    {monster.aftermath.hazard
+                      ? `Disease risk after ${monster.aftermath.hazard.delayDays} days unattended`
+                      : "Battlefield cleanup is available through requests"}
+                    <br />
+                    {monster.aftermath.cleanup}
+                  </small>
                 </span>
-                <h2>{monster.name}</h2>
               </div>
             </div>
-            <p>
-              <Badge
-                tone={
-                  monster.tier >= 4
-                    ? "rust"
-                    : monster.tier === 3
-                      ? "violet"
-                      : "gold"
-                }
-              >
-                Tier {monster.tier} · {monsterTierLabels[monster.tier]}
-              </Badge>{" "}
-              <Badge tone="neutral">{monster.temperament.disposition}</Badge>
-            </p>
-            <p>{monster.behavior}</p>
-            <p>
-              <strong>Position:</strong>{" "}
-              {monster.combat.movement === "flying" ? "Flying" : "Ground"}
-              {monster.combat.distance
-                ? ` · Target distance ${monster.combat.distance} m`
-                : " · Melee range"}
-            </p>
-            <p>
-              <strong>Traits:</strong> {monster.traits.join(" · ")}
-              <br />
-              <strong>Habitat:</strong>{" "}
-              {monster.habitatDescription ??
-                monster.habitats
-                  .map((id) => locationById(id)?.name ?? id)
-                  .join(", ")}
-              <br />
-              <strong>Motivation:</strong> {monster.temperament.motivation}
-            </p>
-            {forestZones.some((zone) =>
-              zone.residents.some(
-                (resident) => resident.monsterId === monster.id,
-              ),
-            ) ? (
-              <p>
-                <strong>Forest zones:</strong>{" "}
-                {forestZones
-                  .filter((zone) =>
-                    zone.residents.some(
-                      (resident) => resident.monsterId === monster.id,
-                    ),
-                  )
-                  .map(
-                    (zone) =>
-                      `${zone.name} (${state.forests?.zones[zone.id].population[monster.id] ?? zone.residents.find((resident) => resident.monsterId === monster.id)!.population})`,
-                  )
-                  .join(" · ")}
-              </p>
-            ) : null}
-            <dl className="w-battle-stats">
-              {Object.entries(battleLabels).map(([key, label]) => (
-                <div key={key}>
-                  <dt>{label}</dt>
-                  <dd>{monster.stats[key as keyof typeof battleLabels]}</dd>
-                </div>
-              ))}
-            </dl>
-            <details className="w-monster-details">
-              <summary>Skills and counterplay</summary>
-              <ul>
-                {monster.skills.map((skill) => (
-                  <li key={skill.id}>
-                    <strong>{skill.name}</strong>
-                    <p>
-                      {monsterSkillCategory(skill)} ·{" "}
-                      {monsterSkillDescription(skill)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <details className="w-monster-details">
-              <summary>Potential community impact</summary>
-              <ul>
-                {monster.worldEffects.map((effect) => (
-                  <li key={effect.id}>
-                    <strong>{effect.name}</strong>
-                    <p>
-                      {effect.affectedNeeds
-                        .map((area) => needLabels[area])
-                        .join(" · ")}
-                    </p>
-                    <p>{effect.description}</p>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <p>
-              <strong>Team considerations</strong>
-              <br />
-              {monster.weakness}
-            </p>
-            <div className="w-death-type">
-              {monster.remains === "corpse" ? (
-                <Skull size={17} />
-              ) : (
-                <Gem size={17} />
-              )}
-              <span>
-                {monster.remains === "corpse"
-                  ? "Leaves a corpse"
-                  : "Crystallizes on death"}
-                <small>
-                  {monster.aftermath.hazard
-                    ? `Disease risk after ${monster.aftermath.hazard.delayDays} days unattended`
-                    : "Battlefield cleanup is available through requests"}
-                  <br />
-                  {monster.aftermath.cleanup}
-                </small>
-              </span>
-            </div>
-          </article>
+          </details>
         ))}
       </div>
       {!query.isPending && !query.error && !monsters.length ? (

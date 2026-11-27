@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Search, Filter, ScrollText } from "lucide-react";
-import { Badge, EmptyState } from "@/Components/GuildUI";
+import { EmptyState } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import RequestCard from "./components/RequestCard";
 import { isEventWork } from "@/Data/memberProgression";
@@ -81,19 +81,7 @@ export default function GuildRequestsContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">WORK AWAITS YOUR DECISION</span>
           <h1>Request Board</h1>
-          <p>
-            {" "}
-            Every letter carries a hope. Choose work suited to your guild’s
-            abilities.{" "}
-          </p>
-        </div>
-        <div className="g-heading-actions">
-          <Badge tone="gold">
-            <ScrollText size={11} />
-            {statusCounts.open ?? 0} available requests{" "}
-          </Badge>
         </div>
       </header>
       {eventId || institutionId ? (

@@ -64,9 +64,9 @@
   width: 100%;
   min-height: 36px;
   padding: 8px;
-  color: #422a18;
-  background: #ead9b2;
-  border: 1px solid #aa8150;
+  color: #e0e1de;
+  background: #2d3138;
+  border: 1px solid #41464d;
 }
 .a-toggle {
   display: flex;
@@ -76,7 +76,7 @@
   font-size: 13px;
 }
 .a-controls hr {
-  border-color: #957349;
+  border-color: #41464d;
   margin: 20px 0;
 }
 .a-settlement {
@@ -103,7 +103,7 @@
 }
 .a-table-wrap td,
 .a-table-wrap th {
-  border-bottom: 1px solid #aa8150;
+  border-bottom: 1px solid #41464d;
   padding: 9px 7px;
   text-align: left;
   vertical-align: top;

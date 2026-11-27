@@ -1,15 +1,15 @@
 .epidemic-notice {
   padding: 16px;
   margin: 0 0 20px;
-  border: 1px solid #9d7650;
-  border-left: 3px solid #a8553e;
-  background: #e1cca1;
-  color: #48301e;
+  border: 1px solid #41464d;
+  border-left: 3px solid #41464d;
+  background: #2d3138;
+  color: #e0e1de;
 }
 .epidemic-notice h3 {
   font: 600 21px var(--g-serif);
   margin-bottom: 5px;
-  color: #6f3e29;
+  color: #e0e1de;
 }
 .epidemic-notice p {
   font-size: 12px;
@@ -19,7 +19,7 @@
   display: inline-block;
   margin-top: 10px;
   font-size: 12px;
-  color: #77401f;
+  color: #e0e1de;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -31,7 +31,7 @@
 }
 .epidemic-debug li {
   padding: 10px 0;
-  border-top: 1px solid #b6966b;
+  border-top: 1px solid #41464d;
   font-size: 12px;
 }
 .guild-imports {
@@ -56,10 +56,10 @@
   margin-top: 6px;
 }
 .guild-imports select {
-  background: #eee0bb;
-  border: 1px solid #aa8150;
+  background: #2d3138;
+  border: 1px solid #41464d;
   padding: 9px;
   width: 100%;
   margin: 8px 0 14px;
-  color: #4a2e19;
+  color: #e0e1de;
 }

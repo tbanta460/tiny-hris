@@ -9,11 +9,11 @@
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #bd9e6c;
+  color: #e0e1de;
   margin-bottom: 7px;
 }
 .region-heading > p {
-  color: #b7a58a;
+  color: #a0a5ad;
   font-size: 12px;
   margin-top: 6px;
 }
@@ -114,25 +114,25 @@
   gap: 14px;
   justify-content: space-between;
   padding: 14px 17px;
-  background: #30271e;
-  border: 1px solid #70593c;
+  background: #2d3138;
+  border: 1px solid #41464d;
   border-top: 0;
   font-size: 12px;
-  color: #eedbbc;
+  color: #e0e1de;
 }
 .region-site-detail p {
   margin-top: 4px;
-  color: #bba78a;
+  color: #a0a5ad;
 }
 .region-site-detail small {
   display: block;
   margin-top: 5px;
-  color: #e4ad78;
+  color: #a0a5ad;
 }
 .region-site-detail button {
   background: transparent;
   border: 0;
-  color: #cab18b;
+  color: #e0e1de;
   padding: 4px;
   cursor: pointer;
 }

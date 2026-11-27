@@ -1,9 +1,9 @@
 .mission-advice {
   padding: 17px;
   margin: 20px 0;
-  background: #dfc99f88;
-  border: 1px solid #ac8757;
-  color: #4e3522;
+  background: #2d3138;
+  border: 1px solid #41464d;
+  color: #e0e1de;
 }
 .mission-advice h3 {
   font: 600 23px var(--g-serif);
@@ -16,9 +16,9 @@
 }
 .mission-roles span {
   padding: 5px 8px;
-  border: 1px solid #a38253;
+  border: 1px solid #41464d;
   font-size: 12px;
-  background: #eee0bb;
+  background: #2d3138;
 }
 .mission-advice .c-fold {
   margin-top: 12px;
@@ -37,9 +37,9 @@
   margin: 18px 0 6px;
 }
 .mission-advice select {
-  background: #eee0bb;
-  border: 1px solid #a58659;
-  color: #4e3522;
+  background: #2d3138;
+  border: 1px solid #41464d;
+  color: #e0e1de;
   padding: 9px;
   width: 100%;
 }
@@ -47,19 +47,19 @@
   font-size: 11px;
   line-height: 1.6;
   margin-top: 7px;
-  color: #74573a;
+  color: #a0a5ad;
 }
 .mission-result {
   padding-top: 13px;
   margin-top: 13px;
-  border-top: 1px solid #b69a70;
+  border-top: 1px solid #41464d;
   font-size: 12px;
   line-height: 1.65;
   font-weight: 600;
 }
 .mission-result.is-blocked,
 .mission-lethal {
-  color: #8a3527;
+  color: #e0e1de;
 }
 .mission-lethal {
   margin-top: 12px;
@@ -75,7 +75,7 @@
 }
 .mission-risk-values dt {
   font-size: 11px;
-  color: #74573a;
+  color: #a0a5ad;
 }
 .mission-risk-values dd {
   font-size: 13px;
@@ -88,7 +88,7 @@
 }
 .member-death-note {
   padding: 14px 0;
-  color: #9b4630;
+  color: #a0a5ad;
   font-size: 12px;
   line-height: 1.6;
 }

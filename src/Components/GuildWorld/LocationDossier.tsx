@@ -23,11 +23,13 @@ export default function LocationDossier({
   onRequest,
   asPage = false,
   showOverview = true,
+  presentation = "panel",
 }: {
   id: string;
   onRequest?: (id: string) => void;
   asPage?: boolean;
   showOverview?: boolean;
+  presentation?: "panel" | "page";
 }) {
   const state = useGuildData();
   const place = locationById(id);
@@ -49,7 +51,10 @@ export default function LocationDossier({
   const hasAttackStatus = !!state.eventSystem && !!profileFor(id);
   const Heading = asPage ? "h1" : "h2";
   return (
-    <article className="c-letter" aria-label={`Profile ${place.name}`}>
+    <article
+      className={`c-letter${presentation === "page" ? " game-dossier" : ""}`}
+      aria-label={`Profile ${place.name}`}
+    >
       {showOverview ? (
         <header className="c-letter-heading">
           <p className="c-kicker">{locationKinds[place.kind]} · Valenwood</p>
@@ -66,13 +71,19 @@ export default function LocationDossier({
         </Link>
       ) : null}
       {hasAttackStatus ? (
-        <SettlementAttackStatus regionId={id} />
+        <SettlementAttackStatus
+          regionId={id}
+          showSupplies={presentation !== "page"}
+        />
       ) : (
         <p className="c-narrative">{infrastructureState(state, id)}</p>
       )}
       {onRequest && requests.length ? (
-        <section className="location-request-list">
-          <h3>Local requests</h3>
+        <section className="location-request-list game-section">
+          <header className="game-section-heading">
+            <h2>Local requests</h2>
+            <span>{requests.length} requests</span>
+          </header>
           <div className="c-case-actions">
             {requests.map((request) => (
               <button
@@ -94,7 +105,10 @@ export default function LocationDossier({
           </div>
         </section>
       ) : null}
-      <LocationJourney destination={id} />
+      <details className="c-fold game-journey-fold">
+        <summary>Journey planner</summary>
+        <LocationJourney destination={id} />
+      </details>
       {showOverview && scores ? (
         <details className="c-fold">
           <summary>Community conditions</summary>

@@ -48,13 +48,17 @@ export default function StoryReader({ story }: { story: ReadableStory }) {
       <Link href={`/stories/${story.category}`} className="guild-back-link">
         <ArrowLeft size={14} /> {categoryTitle}
       </Link>
-      <header className="story-heading">
-        <span className="g-eyebrow">{categoryTitle}</span>
+      <header className="story-heading story-book-heading">
+        <span className="story-book-seal" aria-hidden="true">
+          <BookOpen size={23} strokeWidth={1.5} />
+        </span>
         <h1>{story.title}</h1>
       </header>
       {opened < 0 ? (
         <section className="story-intro">
-          <BookOpen size={32} strokeWidth={1.2} />
+          <span className="game-reader-chapter">
+            Chapter 1 of {story.chapters.length}
+          </span>
           <h2>{story.chapters[0].title}</h2>
           <p>{story.description}</p>
           <Button disabled={state.busy} onClick={openNext}>
@@ -86,10 +90,19 @@ export default function StoryReader({ story }: { story: ReadableStory }) {
             aria-labelledby="chapter-title"
           >
             <div className="story-paper-heading">
-              <span aria-hidden="true">◆</span>
               <h2 id="chapter-title" ref={titleRef} tabIndex={-1}>
                 {chapter.title}
               </h2>
+              <span
+                className="story-chapter-count"
+                aria-label={`Chapter ${current + 1} of ${story.chapters.length}`}
+              >
+                {String(current + 1).padStart(2, "0")}
+                <span aria-hidden="true">
+                  {" "}
+                  / {String(story.chapters.length).padStart(2, "0")}
+                </span>
+              </span>
             </div>
             <div className="story-prose">
               {chapter.paragraphs.map((paragraph, index) => (
@@ -97,7 +110,6 @@ export default function StoryReader({ story }: { story: ReadableStory }) {
               ))}
             </div>
             <footer className="story-paper-footer">
-              <span aria-hidden="true">◆</span>
               <p>
                 {current === story.chapters.length - 1
                   ? "You have reached the latest chapter."

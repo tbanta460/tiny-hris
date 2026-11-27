@@ -48,20 +48,44 @@ import "./graduation.css";
 import "@/Containers/GuildRequests/components/mission.css";
 import "@/Components/GuildWorld/epidemic.css";
 import "@/Components/GuildWorld/forest.css";
+import "./game-theme.css";
+import "./game-layout.css";
 
-const navigation = [
-  { href: "/dashboard", label: "Guild Home", icon: LayoutGrid },
-  { href: "/requests", label: "Request Board", icon: ScrollText },
-  { href: "/stories", label: "Stories", icon: BookOpen },
-  { href: "/world/silverdeep", label: "Dungeon", icon: Castle },
-  { href: "/adventurers", label: "Guild Members", icon: UsersRound },
-  { href: "/recruitment", label: "Recruitment", icon: UserRoundPlus },
-  { href: "/jobs", label: "Jobs & Skills", icon: GraduationCap },
-  { href: "/monsters", label: "Monster Bestiary", icon: Swords },
-  { href: "/imports", label: "Imports & Supplies", icon: Ship },
-  { href: "/institutions", label: "Institutions & Relations", icon: Building2 },
-  { href: "/inventory", label: "Equipment", icon: Backpack },
-  { href: "/reports", label: "Report Ledger", icon: BookOpen },
+const navigationGroups = [
+  {
+    label: "Guild",
+    items: [
+      { href: "/dashboard", label: "Guild Home", icon: LayoutGrid },
+      { href: "/requests", label: "Request Board", icon: ScrollText },
+      { href: "/stories", label: "Stories", icon: BookOpen },
+    ],
+  },
+  {
+    label: "Adventurers",
+    items: [
+      { href: "/adventurers", label: "Guild Members", icon: UsersRound },
+      { href: "/recruitment", label: "Recruitment", icon: UserRoundPlus },
+      { href: "/jobs", label: "Jobs & Skills", icon: GraduationCap },
+      { href: "/inventory", label: "Equipment", icon: Backpack },
+    ],
+  },
+  {
+    label: "World & exploration",
+    items: [
+      { href: "/world/silverdeep", label: "Dungeon", icon: Castle },
+      { href: "/monsters", label: "Monster Bestiary", icon: Swords },
+      { href: "/imports", label: "Imports & Supplies", icon: Ship },
+      {
+        href: "/institutions",
+        label: "Institutions & Relations",
+        icon: Building2,
+      },
+    ],
+  },
+  {
+    label: "Records",
+    items: [{ href: "/reports", label: "Report Ledger", icon: BookOpen }],
+  },
 ];
 
 export default function GuildShell({ children }: { children: ReactNode }) {
@@ -115,38 +139,49 @@ export default function GuildShell({ children }: { children: ReactNode }) {
         <progress value={xp} max={needed} aria-label="Guild experience" />
       </Link>
       <nav aria-label="Guild navigation">
-        {navigation.map(({ href, label, icon: Icon }) => {
-          const active =
-            path === href ||
-            (href === "/dashboard" &&
-              (path === "/" ||
-                (path.startsWith("/world/") &&
-                  path !== "/world/silverdeep"))) ||
-            path.startsWith(href + "/");
-          const count =
-            href === "/requests"
-              ? state.counts.requests
-              : href === "/recruitment"
-                ? state.counts.applicants
-                : href === "/reports"
-                  ? unread
-                  : 0;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`g-nav-item ${active ? "is-active" : ""}`}
-              aria-current={active ? "page" : undefined}
-              onClick={navigate}
-            >
-              <Icon size={18} strokeWidth={1.6} />
-              <span>{label}</span>
-              {count ? <small>{count}</small> : null}
-            </Link>
-          );
-        })}
+        {navigationGroups.map((group) => (
+          <div
+            className="shell-nav-group"
+            role="group"
+            aria-label={group.label}
+            key={group.label}
+          >
+            <h2>{group.label}</h2>
+            {group.items.map(({ href, label, icon: Icon }) => {
+              const active =
+                path === href ||
+                (href === "/dashboard" &&
+                  (path === "/" ||
+                    (path.startsWith("/world/") &&
+                      path !== "/world/silverdeep"))) ||
+                path.startsWith(href + "/");
+              const count =
+                href === "/requests"
+                  ? state.counts.requests
+                  : href === "/recruitment"
+                    ? state.counts.applicants
+                    : href === "/reports"
+                      ? unread
+                      : 0;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`g-nav-item ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                  onClick={navigate}
+                >
+                  <Icon size={18} strokeWidth={1.6} />
+                  <span>{label}</span>
+                  {count ? <small>{count}</small> : null}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
-      <div className="g-sidebar-bottom shell-bottom">
+      <div className="g-sidebar-bottom shell-bottom shell-nav-group">
+        <h2>System</h2>
         <Link
           href="/guild"
           className={`g-nav-item ${path === "/guild" ? "is-active" : ""}`}
@@ -180,7 +215,10 @@ export default function GuildShell({ children }: { children: ReactNode }) {
     </>
   );
   return (
-    <div className="guild-app guild-medieval" data-testid="guild-shell">
+    <div
+      className="guild-app guild-medieval guild-game"
+      data-testid="guild-shell"
+    >
       <aside className="g-sidebar" data-testid="guild-sidebar">
         {sidebar}
       </aside>

@@ -31,7 +31,6 @@ export default function GuildRecruitmentContainer({
       <header className="g-page-heading">
         <div>
           <h1>Member Recruitment</h1>
-          <p>Compare attributes, team needs, and recruitment costs.</p>
         </div>
         <Badge tone={space ? "green" : "rust"}>
           <UserRoundPlus size={12} />

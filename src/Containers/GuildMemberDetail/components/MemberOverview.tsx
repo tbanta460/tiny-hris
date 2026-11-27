@@ -12,7 +12,7 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
   const profile = memberBattleProfile(member, equipment);
   return (
     <div className="g-stack">
-      <Panel title="Combat stats" eyebrow="ASSIGNMENT PREPARATION">
+      <Panel title="Combat stats">
         <div className="w-member-battle">
           <dl className="w-battle-stats">
             {Object.entries(battleLabels).map(([key, label]) => (
@@ -24,15 +24,12 @@ export default function MemberOverview({ member }: { member: Adventurer }) {
           </dl>
           <p>
             {" "}
-            Derived from attributes, job, level, equipped skills, condition, and
-            worn equipment. Physical range {
-              profile.capabilities.physicalRange
-            }{" "}
-            m · magic {profile.capabilities.magicRange} m.
+            Physical range {profile.capabilities.physicalRange} m · magic{" "}
+            {profile.capabilities.magicRange} m.
           </p>
         </div>
       </Panel>
-      <Panel title="Base attributes" eyebrow="POTENTIAL & DEVELOPMENT">
+      <Panel title="Base attributes">
         <div className="g-attribute-grid">
           {(Object.keys(member.attributes) as Attribute[]).map((key) => (
             <div className="g-attribute" key={key}>

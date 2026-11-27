@@ -30,9 +30,7 @@ export default function GuildStoriesContainer({
       ) : null}
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow">CHRONICLES</span>
           <h1>{selected?.title ?? "Stories"}</h1>
-          <p>{selected?.description ?? "Choose a story to read."}</p>
         </div>
       </header>
       {!category ? (
@@ -46,7 +44,6 @@ export default function GuildStoriesContainer({
               <BookOpen size={24} strokeWidth={1.4} />
               <div>
                 <h2>{entry.title}</h2>
-                <p>{entry.description}</p>
               </div>
               <ArrowRight size={18} />
             </Link>

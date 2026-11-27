@@ -44,20 +44,11 @@ export default function AuthContainer({
   }
   return (
     <main className="auth-page">
-      <div className="auth-ornament" aria-hidden="true">
-        ✦
-      </div>
       <section className="auth-card">
         <Link className="auth-brand" href="/login">
           <GuildLogo priority />
         </Link>
-        <p className="auth-eyebrow">GUILDMASTER’S DESK</p>
         <h1>{register ? "Begin your journey." : "Welcome back."}</h1>
-        <p className="auth-intro">
-          {register
-            ? "Create an account to build and manage your adventurers’ guild."
-            : "Sign in to continue your guild’s journey."}
-        </p>
         <form onSubmit={submit} noValidate>
           <label>
             Username

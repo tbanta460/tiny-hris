@@ -270,14 +270,14 @@ export function EmptyState({
 }: {
   icon?: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   children?: ReactNode;
 }) {
   return (
     <div className="g-empty">
       <Icon size={30} strokeWidth={1.2} />
       <h3>{title}</h3>
-      <p>{description}</p>
+      {description ? <p>{description}</p> : null}
       {children}
     </div>
   );

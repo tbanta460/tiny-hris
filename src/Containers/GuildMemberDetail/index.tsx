@@ -34,12 +34,11 @@ export default function GuildMemberDetailContainer({
           <Link className="g-text-link" href="/adventurers">
             <ArrowLeft size={12} /> Back to guild members{" "}
           </Link>
-          <h1 style={{ marginTop: 12 }}>One name, many possibilities.</h1>
+          <h1 style={{ marginTop: 12 }}>{member?.name ?? "Guild Member"}</h1>
         </div>
-        <span className="g-section-note">ADVENTURER PROFILE</span>
       </header>
       {member ? (
-        <div className="g-profile-layout">
+        <div className="game-member-profile">
           <div>
             <MemberIdentity member={member} onService={setService} />
           </div>

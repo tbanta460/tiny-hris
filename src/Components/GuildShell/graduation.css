@@ -1,8 +1,8 @@
 .guild-medieval .graduation-banner {
-  border: 1px solid #a8834d;
-  background: #ead8af;
+  border: 1px solid #41464d;
+  background: #2d3138;
   padding: 18px;
-  color: #412b19;
+  color: #e0e1de;
   margin-block: 18px;
 }
 .graduation-banner h2 {
@@ -48,5 +48,5 @@
   margin-block: 16px;
 }
 .guild-medieval .calendar-debug .g-text-link {
-  color: #6e4a28;
+  color: #e0e1de;
 }

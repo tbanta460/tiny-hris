@@ -23,7 +23,6 @@ export default function GuildProfileContainer() {
         <div>
           <span className="g-eyebrow">ADVENTURERS’ GUILD · VALENWOOD</span>
           <h1>{state.guildName}</h1>
-          <p> A home for adventurers, and hope for those in need. </p>
         </div>
         <Badge tone="green">Silver Rank · II</Badge>
       </section>
@@ -72,7 +71,7 @@ export default function GuildProfileContainer() {
       <div className="g-dashboard-grid">
         <div className="g-stack">
           <GuildFacilities />
-          <Panel title="A name they will remember" eyebrow="GUILD IDENTITY">
+          <Panel title="Guild name">
             <div className="g-inline-input">
               <input
                 value={name}

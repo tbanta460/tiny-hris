@@ -1,0 +1,708 @@
+/* Shared game palette and shell. Maps retain their illustrated parchment colors. */
+.guild-app.guild-medieval.guild-game {
+  --g-bg: #22252b;
+  --g-paper: #2d3138;
+  --g-ink: #e0e1de;
+  --g-muted: #a0a5ad;
+  --g-line: #41464d;
+  --g-green: #9dbbb0;
+  --g-gold: #d7bc83;
+  --g-rust: #c47d7d;
+  --g-green-light: #363b43;
+  --g-violet: #b2a7ce;
+  --parchment: #2d3138;
+  --g-serif: var(--font-source-sans), sans-serif;
+  --c-ivory: #e0e1de;
+  --c-muted: #a0a5ad;
+  --c-brass: #d7bc83;
+  --c-edge: #41464d;
+  font-family: var(--font-source-sans), sans-serif;
+  font-size: 15px;
+  background: #22252b;
+  color: #e0e1de;
+  font-variant-numeric: tabular-nums;
+}
+.guild-game :focus-visible {
+  outline-color: #9dbbb0;
+}
+.guild-medieval.guild-game :is(.g-sidebar, .g-mobile-nav > aside) {
+  background: #262a30;
+  border-color: #41464d;
+  color: #e0e1de;
+}
+.guild-medieval.guild-game .g-sidebar {
+  width: 248px;
+  padding: 25px 12px 16px;
+  scrollbar-color: #555b65 #262a30;
+}
+.guild-medieval.guild-game .g-main {
+  margin-left: 248px;
+}
+.guild-medieval.guild-game .g-brand {
+  margin: 0 12px 22px;
+}
+.guild-medieval.guild-game .g-brand small {
+  color: #858b94;
+  letter-spacing: 0.2em;
+  font-size: 9px;
+  margin-top: 6px;
+}
+.guild-game .shell-progress {
+  margin: 0 12px 23px;
+}
+.guild-game .shell-progress > span {
+  color: #e0e1de;
+  font-size: 12px;
+}
+.guild-game .shell-progress small {
+  color: #a0a5ad;
+  font-size: 11px;
+}
+.guild-game .shell-progress progress {
+  background: #41464d;
+  color: #9dbbb0;
+  accent-color: #9dbbb0;
+  height: 3px;
+  border-radius: 0;
+}
+.guild-game .shell-progress progress::-webkit-progress-bar {
+  background: #41464d;
+  border-radius: 0;
+}
+.guild-game .shell-progress progress::-webkit-progress-value {
+  background: #9dbbb0;
+  border-radius: 0;
+}
+.guild-game .shell-progress progress::-moz-progress-bar {
+  background: #9dbbb0;
+}
+.guild-medieval.guild-game .g-nav-item {
+  min-height: 40px;
+  padding: 9px 11px;
+  margin: 1px 0;
+  border: 0;
+  border-radius: 2px;
+  color: #a0a5ad;
+  font-size: 14px;
+  gap: 10px;
+}
+.guild-medieval.guild-game .g-nav-item > svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.8;
+}
+.guild-medieval.guild-game .g-nav-item:hover {
+  background: #2d3138;
+  color: #e0e1de;
+}
+.guild-medieval.guild-game .g-nav-item.is-active {
+  color: #9dbbb0;
+  background: #363b43;
+  box-shadow: inset 2px 0 #9dbbb0;
+}
+.guild-medieval.guild-game .g-nav-item small {
+  background: #363b43;
+  color: #a0a5ad;
+  border-radius: 2px;
+  font-size: 10px;
+}
+.guild-medieval.guild-game .shell-bottom {
+  padding-top: 20px;
+}
+.guild-medieval.guild-game .shell-settings {
+  color: #858b94;
+  font-size: 12px;
+}
+.guild-medieval.guild-game .shell-admin {
+  color: #858b94;
+  font-size: 12px;
+}
+.guild-medieval.guild-game .g-topbar {
+  background: #22252b;
+  border-bottom: 1px solid #41464d;
+  box-shadow: none;
+  padding: 0 34px;
+  min-height: 66px;
+}
+.guild-game .shell-date {
+  color: #a0a5ad;
+  font-size: 14px;
+}
+.guild-medieval.guild-game .g-topbar-gold {
+  color: #d7bc83;
+  font-size: 14px;
+}
+.guild-medieval.guild-game .g-notification {
+  color: #a0a5ad;
+}
+.guild-game .shell-next {
+  background: #9dbbb0;
+  color: #22252b;
+  border: 1px solid #9dbbb0;
+  border-radius: 2px;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 34px;
+}
+.guild-game .shell-next:hover {
+  background: #e0e1de;
+  border-color: #e0e1de;
+}
+.guild-medieval.guild-game .g-content {
+  max-width: 1470px;
+  padding: 30px 34px 38px;
+}
+.guild-game :is(.g-drawer, .g-panel, .g-save-loading) {
+  background: #2d3138;
+  border-color: #41464d;
+  color: #e0e1de;
+  box-shadow: none;
+}
+.guild-game :is(.g-drawer-heading, .g-summary-row, .g-invoice, .g-callout) {
+  background: transparent;
+  border-color: #41464d;
+  color: #e0e1de;
+}
+.guild-game .g-drawer-heading h2 {
+  font-family: var(--font-source-sans), sans-serif;
+  color: #e0e1de;
+}
+.guild-game :is(.g-body-copy, .g-section-note, .g-drawer p, .shell-help p) {
+  color: #a0a5ad;
+}
+.guild-game :is(.g-icon-button, .g-eyebrow, .g-summary-row svg) {
+  color: #a0a5ad;
+}
+.guild-game .g-button-primary {
+  background: #9dbbb0;
+  color: #22252b;
+  border-color: #9dbbb0;
+  box-shadow: none;
+}
+.guild-game .g-button-secondary {
+  background: #363b43;
+  color: #e0e1de;
+  border-color: #41464d;
+  box-shadow: none;
+}
+.guild-game .g-button-danger {
+  background: #c47d7d;
+  color: #22252b;
+  border-color: #c47d7d;
+}
+.guild-game .g-money {
+  color: #d7bc83;
+}
+
+.guild-medieval.guild-game .g-drawer .g-invoice {
+  background: #363b43;
+  border: 1px solid #41464d;
+  color: #a0a5ad;
+  box-shadow: none;
+}
+.guild-medieval.guild-game .g-drawer .g-invoice strong,
+.guild-medieval.guild-game .g-drawer .g-invoice .g-money {
+  color: #d7bc83;
+}
+.guild-medieval.guild-game .g-drawer .g-invoice small,
+.guild-medieval.guild-game .g-drawer .g-next-date small {
+  color: #858b94;
+}
+.guild-medieval.guild-game .g-drawer .g-next-date strong {
+  color: #e0e1de;
+}
+.guild-medieval.guild-game .g-drawer .g-next-date svg {
+  color: #9dbbb0;
+}
+.guild-medieval.guild-game .g-drawer .g-next-date,
+.guild-medieval.guild-game .g-drawer .g-section-label,
+.guild-medieval.guild-game .g-drawer .g-eyebrow {
+  color: #a0a5ad;
+  border-color: #41464d;
+}
+.guild-medieval.guild-game .g-scrim {
+  background: #22252bcc;
+}
+.guild-medieval.guild-game .g-toast {
+  background: #363b43;
+  color: #e0e1de;
+  border: 1px solid #41464d;
+  border-left: 3px solid #9dbbb0;
+}
+.guild-medieval.guild-game .g-toast-error {
+  border-left-color: #c47d7d;
+}
+.guild-medieval.guild-game .g-toast-warning {
+  border-left-color: #d1aa72;
+}
+.guild-game .g-mobile-close {
+  color: #e0e1de;
+}
+@media (max-width: 1100px) {
+  .guild-medieval.guild-game .g-content {
+    padding: 25px 24px 32px;
+  }
+  .guild-medieval.guild-game .g-topbar {
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .guild-medieval.guild-game .g-main {
+    margin-left: 0;
+  }
+  .guild-medieval.guild-game .g-sidebar {
+    display: none;
+  }
+  .guild-game .g-mobile-menu {
+    display: inline-flex !important;
+  }
+  .guild-medieval.guild-game .g-mobile-nav {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+  }
+  .guild-medieval.guild-game .g-mobile-scrim {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: #22252bcc;
+    backdrop-filter: blur(3px);
+  }
+  .guild-medieval.guild-game .g-mobile-nav > aside {
+    position: relative;
+    width: 270px;
+    max-width: 85vw;
+    height: 100%;
+    padding: 28px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .guild-medieval.guild-game .g-mobile-close {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+    border: 0;
+    background: none;
+    color: #e0e1de;
+  }
+}
+@media (max-width: 540px) {
+  .guild-medieval.guild-game .g-content {
+    padding: 22px 16px 28px;
+  }
+  .guild-medieval.guild-game .g-topbar {
+    padding-inline: 16px;
+  }
+  .guild-game .shell-date {
+    font-size: 12px;
+  }
+  .guild-medieval.guild-game .g-topbar-gold {
+    font-size: 12px;
+  }
+}
+
+/* Shared components: compact, readable surfaces across the guild. */
+.guild-app.guild-game :is(h1, h2, h3, h4, .g-serif, .dungeon-floor-number) {
+  font-family: var(--font-source-sans), sans-serif;
+  text-shadow: none;
+  letter-spacing: -0.015em;
+}
+.guild-app.guild-game
+  :is(h1, .g-page-heading h1, .dungeon-heading h1, .story-heading h1) {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.guild-game :is(.g-page-heading, .dungeon-heading) {
+  margin: 0 0 24px;
+  padding: 0 0 18px;
+  border-color: #41464d;
+}
+.guild-app.guild-game .g-content {
+  max-width: 1530px;
+}
+.guild-game
+  :is(
+    .g-panel,
+    .g-stat,
+    .g-request-card,
+    .g-member-card,
+    .g-institution-card,
+    .g-application-card,
+    .g-equipment-card,
+    .g-drawer
+  ) {
+  background: #2d3138;
+  color: #e0e1de;
+  border: 1px solid #41464d;
+  box-shadow: none;
+  border-radius: 2px;
+}
+.guild-game :is(.g-panel-heading, .g-drawer-heading, .g-request-card-foot) {
+  background: transparent;
+  color: #e0e1de;
+  border-color: #41464d;
+  box-shadow: none;
+}
+.guild-app.guild-game
+  :is(
+    .g-body-copy,
+    .g-section-note,
+    .g-section-label,
+    .g-application-quote,
+    .g-services li,
+    .g-report-entry p,
+    .g-request-description
+  ) {
+  color: #a0a5ad;
+}
+.guild-app.guild-game
+  :is(.g-page-heading, .g-story-card, .g-guild-banner)
+  :is(.g-eyebrow, .g-section-note, .g-text-link) {
+  color: #a0a5ad;
+}
+.guild-app.guild-game
+  :is(input, select, textarea, .g-search, .g-select, .g-inline-input input) {
+  color: #e0e1de;
+  background: #22252b;
+  border-color: #41464d;
+  accent-color: #9dbbb0;
+  border-radius: 2px;
+}
+.guild-app.guild-game :is(input, textarea)::placeholder {
+  color: #858b94;
+}
+.guild-app.guild-game .g-search input {
+  background: transparent;
+  color: #e0e1de;
+}
+.guild-app.guild-game :is(input, select, textarea):focus-visible {
+  outline: 2px solid #9dbbb0;
+  outline-offset: 2px;
+}
+.guild-app.guild-game
+  :is(
+    .g-party-option,
+    .g-facility,
+    .g-invoice,
+    .g-callout,
+    .g-attribute,
+    .g-detail-info > div,
+    .g-skill
+  ) {
+  background: #363b43;
+  color: #e0e1de;
+  border-color: #41464d;
+  box-shadow: none;
+}
+.guild-app.guild-game
+  :is(.g-party-option:has(input:checked), .g-member-card:hover) {
+  background: #363b43;
+  border-color: #9dbbb0;
+}
+.guild-app.guild-game :is(.g-button, .shell-next) {
+  border-radius: 2px;
+  font-size: 14px;
+}
+.guild-app.guild-game :is(.g-button-primary, .shell-next) {
+  background: #9dbbb0;
+  color: #22252b;
+  border-color: #9dbbb0;
+  box-shadow: none;
+}
+.guild-app.guild-game :is(.g-button-primary, .shell-next):hover {
+  background: #b6cec5;
+  border-color: #b6cec5;
+}
+.guild-app.guild-game .g-button-secondary {
+  background: #363b43;
+  color: #e0e1de;
+  border-color: #41464d;
+  box-shadow: none;
+}
+.guild-app.guild-game .g-button-ghost {
+  color: #a0a5ad;
+}
+.guild-app.guild-game
+  :is(.g-button-secondary, .g-button-ghost, .g-icon-button):hover {
+  background: #41464d;
+  color: #e0e1de;
+}
+.guild-app.guild-game .g-button-danger {
+  background: #c47d7d;
+  color: #22252b;
+  border-color: #c47d7d;
+}
+.guild-app.guild-game .g-gold {
+  color: #d7bc83;
+}
+.guild-app.guild-game .g-tabs button {
+  color: #a0a5ad;
+  border-color: transparent;
+}
+.guild-app.guild-game .g-tabs button:is(:hover, .is-active) {
+  color: #9dbbb0;
+  background: #363b43;
+  border-color: #9dbbb0;
+}
+.guild-app.guild-game .g-tabs {
+  border-color: #41464d;
+}
+.guild-app.guild-game .g-meter {
+  background: #41464d;
+}
+.guild-app.guild-game .g-callout-warning {
+  background: #363b43;
+  border-color: #d1aa72;
+  color: #d1aa72;
+}
+.guild-game .shell-nav-group {
+  margin: 0 0 22px;
+}
+.guild-game .shell-nav-group h2 {
+  margin: 0 12px 8px;
+  font-size: 12px;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: #a0a5ad;
+  font-weight: 650;
+}
+.guild-medieval.guild-game .g-sidebar {
+  padding: 24px 14px 18px;
+}
+.guild-medieval.guild-game .g-nav-item {
+  color: #e0e1de;
+  min-height: 38px;
+  padding: 8px 10px;
+  font-size: 14px;
+  gap: 12px;
+}
+.guild-medieval.guild-game .g-nav-item > svg {
+  width: 19px;
+  height: 19px;
+  opacity: 1;
+  flex-shrink: 0;
+}
+.guild-medieval.guild-game .shell-bottom {
+  margin-top: 0;
+  padding-top: 0;
+}
+.guild-medieval.guild-game .shell-settings {
+  font-size: 14px !important;
+  color: #a0a5ad;
+  padding: 8px 10px;
+  min-height: 38px;
+}
+.guild-medieval.guild-game .shell-settings:hover {
+  color: #e0e1de;
+  background: #363b43;
+}
+.guild-game .shell-progress > span {
+  font-size: 15px;
+}
+.guild-game .shell-progress small {
+  font-size: 12px;
+}
+.guild-game .shell-progress progress {
+  height: 4px;
+  border-radius: 2px;
+}
+.guild-game .shell-date {
+  color: #e0e1de;
+  font-size: 16px;
+}
+.guild-game .shell-next {
+  padding: 7px 17px;
+}
+.guild-medieval.guild-game .g-topbar-gold {
+  font-size: 16px;
+}
+.guild-game .g-brand .guild-logo {
+  max-width: 205px;
+}
+.guild-app.guild-game .community-summary-values {
+  background: transparent;
+  border-color: #41464d;
+}
+.guild-app.guild-game .community-summary {
+  margin: 0 0 24px;
+}
+.guild-app.guild-game .community-summary h2 {
+  font-size: 16px;
+  color: #e0e1de;
+  font-weight: 650;
+}
+.guild-app.guild-game .community-summary-stat {
+  --community-tone: #9dbbb0;
+  border-color: #41464d;
+}
+.guild-app.guild-game .community-summary-stat.is-fair {
+  --community-tone: #d1aa72;
+}
+.guild-app.guild-game .community-summary-stat.is-low {
+  --community-tone: #c47d7d;
+}
+.guild-app.guild-game .community-summary-stat dt {
+  color: #e0e1de;
+  font-size: 13px;
+}
+.guild-app.guild-game .community-summary-stat dt svg {
+  color: #a0a5ad;
+}
+.guild-app.guild-game .community-summary-stat dd small {
+  color: #a0a5ad;
+}
+.guild-app.guild-game .community-summary-track {
+  background: #41464d;
+  border-radius: 2px;
+  overflow: hidden;
+}
+@media (max-width: 540px) {
+  .guild-app.guild-game
+    :is(h1, .g-page-heading h1, .dungeon-heading h1, .story-heading h1) {
+    font-size: 29px;
+  }
+  .guild-game .shell-date,
+  .guild-medieval.guild-game .g-topbar-gold {
+    font-size: 12px;
+  }
+  .guild-game .shell-next {
+    padding: 6px 10px;
+  }
+}
+
+.guild-app.guild-game .g-badge {
+  background: #363b43;
+  color: #a0a5ad;
+  border: 1px solid #41464d;
+}
+.guild-app.guild-game .g-badge-green {
+  color: #9dbbb0;
+  background: #9dbbb014;
+}
+.guild-app.guild-game .g-badge-gold {
+  color: #d7bc83;
+  background: #d7bc8312;
+}
+.guild-app.guild-game .g-badge-rust {
+  color: #c47d7d;
+  background: #c47d7d12;
+}
+.guild-app.guild-game .g-badge-violet {
+  color: #c0b1d9;
+  background: #c0b1d912;
+}
+.guild-app.guild-game .g-badge-blue {
+  color: #a2c1da;
+  background: #a2c1da12;
+}
+.guild-app.guild-game .g-badge i {
+  background: currentColor;
+}
+.guild-app.guild-game :is(.g-rank, .g-job-label) {
+  color: #a0a5ad;
+}
+.guild-app.guild-game :is(.g-rank strong, .g-gold) {
+  color: #d7bc83;
+}
+.guild-app.guild-game
+  :is(.g-request-card h3, .g-member-card h3, .g-equipment-card h3) {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.guild-app.guild-game
+  :is(
+    .g-request-description,
+    .g-member-card-activity,
+    .g-report-entry p,
+    .g-body-copy
+  ) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.guild-app.guild-game .g-member-card-stats strong {
+  color: #e0e1de;
+}
+.guild-app.guild-game .g-member-card-stats span {
+  color: #a0a5ad;
+  font-size: 12px;
+}
+.guild-app.guild-game .g-member-card-stats strong small {
+  color: #a0a5ad;
+}
+.guild-app.guild-game .g-fill-green {
+  background: #9dbbb0;
+}
+.guild-app.guild-game .g-fill-gold {
+  background: #d1aa72;
+}
+.guild-app.guild-game .g-fill-rust {
+  background: #c47d7d;
+}
+.guild-app.guild-game .g-fill-violet {
+  background: #b2a7ce;
+}
+.guild-app.guild-game .equipment-rarity {
+  color: #a0a5ad;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Common"] {
+  color: #a0a5ad;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Uncommon"] {
+  color: #9dbbb0;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Rare"] {
+  color: #93b8db;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Epic"] {
+  color: #bc9cda;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Legendary"] {
+  color: #d7bc83;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Mythic"] {
+  color: #db9292;
+}
+.guild-app.guild-game .equipment-rarity[data-rarity="Ethereal"] {
+  color: #dfa6cd;
+}
+.guild-app.guild-game .g-empty-state {
+  color: #a0a5ad;
+}
+.guild-app.guild-game .g-empty-state h3 {
+  color: #e0e1de;
+}
+.guild-app.guild-game .story-paper {
+  background: #2d3138;
+  color: #e0e1de;
+  border-color: #41464d;
+  box-shadow: none;
+}
+.guild-app.guild-game .story-paper p {
+  font-size: 17px;
+  line-height: 1.85;
+  color: #e0e1de;
+}
+.guild-game .desk-map-scroll .c-map {
+  aspect-ratio: 2.05;
+  min-height: 290px;
+}
+.guild-app.guild-game .g-sidebar {
+  scrollbar-width: thin;
+}
+.guild-game .g-mobile-nav > aside {
+  scrollbar-width: thin;
+  scrollbar-color: #555b65 #262a30;
+}
+
+.guild-app.guild-game .g-drawer-heading {
+  background: #2d3138;
+  z-index: 3;
+}
+.guild-game .desk-map-scroll .c-map {
+  aspect-ratio: 1.8;
+  min-height: 330px;
+}

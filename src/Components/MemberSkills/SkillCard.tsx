@@ -18,7 +18,7 @@ export default function SkillCard({
       </div>
       <small>
         {skill.kind === "active"
-          ? `Active Â· ${skillCategory(skill)}`
+          ? `Active · ${skillCategory(skill)}`
           : "Passive"}{" "}
         · {skill.job} · Tier {skill.tier}
       </small>

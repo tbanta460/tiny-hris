@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: #412b19;
+  color: #e0e1de;
   min-width: 0;
 }
 .guild-medieval .member-item-card > div:first-child {
@@ -14,7 +14,7 @@
   margin: 0;
 }
 .guild-medieval .member-item-card .member-item-bonus {
-  color: #584123;
+  color: #e0e1de;
   font-weight: 600;
 }
 .guild-medieval .member-item-card .g-button {
@@ -46,13 +46,13 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #b99a67;
+  border-bottom: 1px solid #41464d;
 }
 .member-owner-list > a:last-child {
   border-bottom: 0;
 }
 .guild-medieval .member-owner-list > a {
-  color: #412b19;
+  color: #e0e1de;
 }
 .member-service-heading {
   display: flex;
@@ -85,13 +85,13 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border: 1px solid #b99a67;
-  background: #e4cda3;
+  border: 1px solid #41464d;
+  background: #2d3138;
   cursor: pointer;
 }
 .member-training-choices label:has(input:checked) {
-  background: #d6e0c6;
-  border-color: #657c4f;
+  background: #2d3138;
+  border-color: #41464d;
 }
 .member-training-choices label:has(input:disabled):not(:has(input:checked)) {
   opacity: 0.55;
@@ -103,8 +103,8 @@
   accent-color: #536c42;
 }
 .member-training-preview {
-  background: #f3e5c7;
-  border: 1px solid #b99a67;
+  background: #2d3138;
+  border: 1px solid #41464d;
   padding: 14px;
 }
 .member-training-preview h3 {
@@ -127,10 +127,10 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  border-block: 1px solid #b99a67;
+  border-block: 1px solid #41464d;
   padding-block: 12px;
   margin: 15px 0;
-  color: #584123;
+  color: #e0e1de;
 }
 .member-reward-note {
   margin-bottom: 14px !important;

@@ -20,11 +20,6 @@ export default function GuildInstitutionsContainer({
       <header className="g-page-heading">
         <div>
           <h1>Institutions & Relations</h1>
-          <p>
-            {" "}
-            Complete institution requests to improve service prices and
-            turnaround times.{" "}
-          </p>
         </div>
       </header>
       <div className="g-institution-grid">

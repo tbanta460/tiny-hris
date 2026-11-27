@@ -1,6 +1,6 @@
 .guild-medieval {
-  background: #201b17;
-  color: #eadfcb;
+  background: #2d3138;
+  color: #e0e1de;
 }
 .guild-medieval .g-sidebar {
   width: 232px;
@@ -193,20 +193,20 @@
     .g-equipment-card,
     .g-drawer
   ) {
-  color: #36251a;
+  color: #e0e1de;
   box-shadow: none;
 }
 .guild-medieval :is(.g-panel, .g-drawer) .g-eyebrow {
-  color: #795a32;
+  color: #a0a5ad;
 }
 .guild-medieval .g-panel p {
-  color: #66513d;
+  color: #a0a5ad;
 }
 .guild-medieval .g-panel h2 {
-  color: #36251a;
+  color: #e0e1de;
 }
 .guild-medieval .c-letter {
-  color: #36251a;
+  color: #e0e1de;
   box-shadow: none;
 }
 .guild-medieval .c-letter h1 {
@@ -235,7 +235,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #d1b98f;
+  color: #e0e1de;
   font-size: 12px;
   margin-bottom: 18px;
 }
@@ -246,7 +246,7 @@
   margin-bottom: 18px;
 }
 .guild-location-page .c-letter-heading .c-kicker {
-  color: #80633f;
+  color: #e0e1de;
   font-size: 10px;
 }
 .guild-location-page .c-letter-heading > p:last-child {
@@ -255,7 +255,7 @@
 }
 .guild-medieval .w-journey {
   border: 0;
-  border-top: 1px solid #b6966b;
+  border-top: 1px solid #41464d;
   background: transparent;
   padding: 18px 0 0;
 }
@@ -270,7 +270,7 @@
 }
 .w-journey-estimate strong {
   font-size: 20px;
-  color: #51351f;
+  color: #e0e1de;
 }
 .w-journey > details {
   font-size: 12px;
@@ -278,7 +278,7 @@
 }
 .w-journey > details > summary {
   cursor: pointer;
-  color: #725331;
+  color: #e0e1de;
 }
 .w-journey label {
   margin-top: 12px;
@@ -294,10 +294,10 @@
   margin: 12px 0;
 }
 .a-supply-line strong {
-  color: #4f3820;
+  color: #e0e1de;
 }
 .a-supply-line .is-shortage {
-  color: #963c2d;
+  color: #e0e1de;
 }
 .a-site-summary {
   display: flex;
@@ -313,13 +313,13 @@
   cursor: pointer;
   font-size: 12px;
   padding-block: 9px;
-  color: #725331;
+  color: #e0e1de;
 }
 .a-sites-fold {
-  border-top: 1px solid #b6966b;
+  border-top: 1px solid #41464d;
 }
 .a-recovery-note {
-  color: #715331;
+  color: #a0a5ad;
   font-size: 12px;
   margin-top: 9px !important;
 }
@@ -340,8 +340,8 @@
 .guild-page-loading span {
   display: block;
   height: 70px;
-  background: #30281f;
-  border: 1px solid #493d2e;
+  background: #2d3138;
+  border: 1px solid #41464d;
   border-radius: 3px;
 }
 .world-index-grid {
@@ -351,8 +351,8 @@
   align-items: start;
 }
 .world-index-list {
-  border: 1px solid #564632;
-  background: #29231c;
+  border: 1px solid #41464d;
+  background: #2d3138;
 }
 .world-index-list a {
   display: flex;
@@ -360,29 +360,29 @@
   gap: 12px;
   align-items: center;
   padding: 14px;
-  border-bottom: 1px solid #493c2e;
-  color: #e9ddc4;
+  border-bottom: 1px solid #41464d;
+  color: #e0e1de;
   font-size: 12px;
 }
 .world-index-list a:last-child {
   border-bottom: 0;
 }
 .world-index-list a:hover {
-  background: #3a2e22;
+  background: #363b43;
 }
 .world-index-list small {
-  color: #ae9877;
+  color: #a0a5ad;
   display: block;
   font-size: 10px;
   margin-top: 2px;
 }
 .guild-medieval .world-map-panel {
   padding: 8px;
-  background: #bda675;
+  background: #2d3138;
 }
 .world-needs-fold {
   margin-top: 22px;
-  color: #cfb995;
+  color: #e0e1de;
 }
 .world-needs-fold > summary {
   cursor: pointer;
@@ -391,8 +391,8 @@
 .world-needs-fold > select {
   margin-top: 15px;
   padding: 7px;
-  color: #412b19;
-  background: #e8d5af;
+  color: #e0e1de;
+  background: #2d3138;
 }
 @media (max-width: 780px) {
   .guild-medieval .g-main {

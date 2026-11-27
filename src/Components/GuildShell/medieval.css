@@ -3,12 +3,7 @@
   --c-ivory: #f3e4c5;
   --c-muted: #c6b395;
   --c-edge: #6e5133;
-  background: radial-gradient(
-    ellipse at 62% 0,
-    #3c2c23 0%,
-    #211a17 52%,
-    #171412 100%
-  );
+  background: #2d3138;
 }
 
 .guild-medieval :is(.g-sidebar, .g-mobile-nav > aside) {
@@ -22,8 +17,8 @@
   scrollbar-color: #745637 #271c16;
 }
 .guild-medieval :is(.g-guild-level, .g-season-card, .g-guild-profile-link) {
-  background: #2b211b;
-  border-color: #654b35;
+  background: #2d3138;
+  border-color: #41464d;
   border-radius: 2px;
 }
 .guild-medieval
@@ -85,9 +80,9 @@
   border-color: var(--c-edge);
 }
 .guild-medieval .g-daybar {
-  color: #d9c4a1;
-  background: linear-gradient(#35271e, #2a201a);
-  border-color: #624831;
+  color: #e0e1de;
+  background: #2d3138;
+  border-color: #41464d;
 }
 .guild-medieval .g-daybar strong {
   color: var(--c-ivory);
@@ -97,13 +92,13 @@
 }
 .guild-medieval .g-daybar > button {
   padding: 4px 12px;
-  border: 1px solid #a97b46;
+  border: 1px solid #41464d;
   border-radius: 2px;
-  color: #fff0d2;
-  background: linear-gradient(#755132, #4e3322);
+  color: #e0e1de;
+  background: #2d3138;
 }
 .guild-medieval .g-daybar > button:hover {
-  background: #805735;
+  background: #363b43;
 }
 .guild-medieval .g-footer {
   color: var(--c-muted);
@@ -134,7 +129,7 @@
 }
 .guild-medieval .g-page-heading h1 {
   font-size: clamp(35px, 4.5vw, 62px);
-  text-shadow: 0 3px 14px #100a07;
+  text-shadow: none;
 }
 .guild-medieval
   :is(.g-page-heading p, .g-toolbar .g-section-note, .g-board-footer) {
@@ -143,7 +138,7 @@
 .guild-medieval
   :is(.g-page-heading, .g-story-card, .g-guild-banner)
   :is(.g-eyebrow, .g-section-note, .g-text-link) {
-  color: #efc38a;
+  color: #a0a5ad;
 }
 .guild-medieval
   :is(
@@ -157,16 +152,14 @@
     .g-drawer
   ) {
   background: var(--parchment);
-  border: 1px solid #ad8554;
+  border: 1px solid #41464d;
   border-radius: 2px;
-  box-shadow:
-    inset 0 0 0 3px #a77a3e25,
-    0 8px 20px #100a0840;
+  box-shadow: none;
 }
 .guild-medieval :is(.g-panel-heading, .g-drawer-heading) {
-  background: linear-gradient(90deg, #dec393, #ecdbb7);
-  border-bottom: 1px solid #b58f62;
-  box-shadow: inset 0 0 0 2px #ad835525;
+  background: #2d3138;
+  border-bottom: 1px solid #41464d;
+  box-shadow: none;
 }
 .guild-medieval
   :is(
@@ -201,9 +194,9 @@
     .g-invoice,
     .g-callout
   ) {
-  color: #513825;
-  background: #e6d0a8;
-  border-color: #b8976e;
+  color: #e0e1de;
+  background: #2d3138;
+  border-color: #41464d;
   border-radius: 2px;
 }
 .guild-medieval
@@ -217,18 +210,18 @@
     .g-report-entry p,
     .g-request-description
   ) {
-  color: #624832;
+  color: #a0a5ad;
 }
 .guild-medieval :is(.g-search, .g-inline-input input):focus-within {
-  border-color: #845834;
+  border-color: #41464d;
 }
 .guild-medieval :is(.g-party-option:has(input:checked), .g-member-card:hover) {
-  background: #f4e2bd;
-  border-color: #946137;
+  background: #363b43;
+  border-color: #41464d;
 }
 .guild-medieval .g-callout-warning {
-  background: #efd2ad;
-  border-color: #ba815e;
+  background: #2d3138;
+  border-color: #41464d;
 }
 .guild-medieval .g-button {
   border-radius: 2px;
@@ -263,46 +256,43 @@
   border-color: var(--c-edge);
 }
 .guild-medieval .g-tabs button {
-  color: #e7cfab;
+  color: #e0e1de;
   border: 1px solid transparent;
   border-bottom: 2px solid transparent;
   padding: 8px 11px;
 }
 .guild-medieval .g-tabs button:is(:hover, .is-active) {
-  color: #ffe8c1;
-  background: linear-gradient(#5b3b29, #3a271e);
-  border-color: #846140;
-  border-bottom-color: #cd985f;
+  color: #9dbbb0;
+  background: #363b43;
+  border-color: #41464d;
+  border-bottom-color: #41464d;
 }
 .guild-medieval .g-tabs button span {
-  background: #6e4d35;
-  color: #ffe8c1;
+  background: #2d3138;
+  color: #e0e1de;
 }
 .guild-medieval :is(.g-story-card, .g-guild-banner) {
-  background: radial-gradient(ellipse at 75% 28%, #58413a, #322321 75%);
-  border: 1px solid #946b48;
+  background: #2d3138;
+  border: 1px solid #41464d;
   border-radius: 2px;
-  box-shadow:
-    inset 0 0 0 4px #241813,
-    inset 0 0 0 5px #835b3c,
-    0 8px 24px #100a0866;
+  box-shadow: none;
   color: var(--c-ivory);
 }
 .guild-medieval :is(.g-story-card, .g-guild-banner) p {
-  color: #dbc3a4;
+  color: #a0a5ad;
 }
 .guild-medieval .g-guild-banner > svg {
-  color: #d1a26c;
+  color: #e0e1de;
 }
 .guild-medieval :is(.g-stat-icon, .g-request-card-icon, .g-equipment-symbol) {
-  background: #dfc497;
-  color: #77502e;
-  border-color: #ac8459;
+  background: #2d3138;
+  color: #e0e1de;
+  border-color: #41464d;
 }
 .guild-medieval .g-institution-banner {
-  background: linear-gradient(135deg, #684b37, #3a2a23);
-  color: #efd3a8;
-  border-bottom: 1px solid #a78158;
+  background: #2d3138;
+  color: #e0e1de;
+  border-bottom: 1px solid #41464d;
 }
 .guild-medieval .g-institution-banner.g-accent-violet {
   background: linear-gradient(135deg, #695066, #3d2c40);
@@ -320,10 +310,10 @@
     .g-application-source,
     .g-application-details
   ) {
-  color: #67482f;
+  color: #e0e1de;
 }
 .guild-medieval .g-scrim {
-  background: #19110caa;
+  background: #2d3138;
 }
 .guild-medieval .g-save-loading {
   padding: 24px;

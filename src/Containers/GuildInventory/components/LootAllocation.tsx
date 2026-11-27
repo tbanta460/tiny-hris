@@ -20,45 +20,49 @@ export default function LootAllocation({
       ["ready", "rest"].includes(member.status),
   );
   return (
-    <article className="g-equipment-card member-item-card">
-      <small>REWARD · {batch.title}</small>
-      <h3>{item.name}</h3>
-      <p>
-        <span
-          className="equipment-rarity"
-          data-rarity={equipmentRarity(item.rarity)}
+    <article className="game-loot-row">
+      <div className="game-row-copy">
+        <small>REWARD · {batch.title}</small>
+        <h3>{item.name}</h3>
+        <p>
+          <span
+            className="equipment-rarity"
+            data-rarity={equipmentRarity(item.rarity)}
+          >
+            {equipmentRarity(item.rarity)}
+          </span>
+          {item.job ? ` · ${item.job}` : ""}
+        </p>
+        <p>{equipmentSummary(item)}</p>
+      </div>
+      <div className="game-loot-action">
+        <label className="member-shop-label">
+          {" "}
+          Recipient{" "}
+          <select
+            className="g-select"
+            aria-label={`Recipient ${item.name}`}
+            value={recipient}
+            onChange={(event) => setRecipient(event.target.value)}
+          >
+            <option value="">Choose a team member…</option>
+            {eligible.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name}
+                {item.job && item.job !== member.job ? " · Cannot equip" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button
+          variant="secondary"
+          disabled={busy || !eligible.some((member) => member.id === recipient)}
+          onClick={() => claimLoot(batch.id, item.id, recipient)}
         >
-          {equipmentRarity(item.rarity)}
-        </span>
-        {item.job ? ` · ${item.job}` : ""}
-      </p>
-      <p>{equipmentSummary(item)}</p>
-      <label className="member-shop-label">
-        {" "}
-        Recipient{" "}
-        <select
-          className="g-select"
-          aria-label={`Recipient ${item.name}`}
-          value={recipient}
-          onChange={(event) => setRecipient(event.target.value)}
-        >
-          <option value="">Choose a team member…</option>
-          {eligible.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
-              {item.job && item.job !== member.job ? " · Cannot equip" : ""}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Button
-        variant="secondary"
-        disabled={busy || !eligible.some((member) => member.id === recipient)}
-        onClick={() => claimLoot(batch.id, item.id, recipient)}
-      >
-        {" "}
-        Give to member{" "}
-      </Button>
+          {" "}
+          Give to member{" "}
+        </Button>
+      </div>
     </article>
   );
 }

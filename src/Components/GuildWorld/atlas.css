@@ -19,7 +19,7 @@
   opacity: 0.6 !important;
 }
 .w-map-locked span {
-  background: #6a6150;
+  background: #2d3138;
 }
 .w-map-locked strong {
   font-style: italic;
@@ -33,13 +33,13 @@
 .w-overview button {
   text-align: left;
   padding: 13px;
-  border: 1px solid #ad8459;
-  background: #38271e;
-  color: #f4dfbb;
+  border: 1px solid #41464d;
+  background: #2d3138;
+  color: #e0e1de;
 }
 .w-overview button[aria-pressed="true"] {
-  background: #66452d;
-  border-color: #e0b27b;
+  background: #363b43;
+  border-color: #41464d;
 }
 .w-overview span {
   display: block;
@@ -63,7 +63,7 @@
 .w-location-index > p {
   margin-top: 13px;
   font-size: 11px;
-  color: #69513b;
+  color: #a0a5ad;
 }
 .w-location-buttons {
   display: grid;
@@ -71,15 +71,15 @@
   gap: 6px;
 }
 .w-location-buttons button {
-  background: #e1c69a;
-  border: 1px solid #a88355;
+  background: #2d3138;
+  border: 1px solid #41464d;
   padding: 9px;
   text-align: left;
-  color: #4c3423;
+  color: #e0e1de;
 }
 .w-location-buttons button[aria-pressed="true"] {
-  color: #fff0d5;
-  background: #684830;
+  color: #9dbbb0;
+  background: #363b43;
 }
 .w-location-buttons :is(strong, small) {
   display: block;
@@ -103,7 +103,7 @@
   gap: 7px;
 }
 .w-local-values > div {
-  border: 1px solid #ad875c;
+  border: 1px solid #41464d;
   padding: 7px;
 }
 .w-local-values span {
@@ -126,7 +126,7 @@
 .w-facts dt {
   text-transform: uppercase;
   font-size: 10px;
-  color: #785339;
+  color: #a0a5ad;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -153,22 +153,22 @@
   gap: 7px;
 }
 .w-sites li {
-  border-left: 2px solid #a87949;
+  border-left: 2px solid #41464d;
   padding-left: 9px;
 }
 .w-sites strong {
   font-size: 12px;
 }
 .w-sites p {
-  color: #6f5138;
+  color: #a0a5ad;
   font-size: 11px;
 }
 .w-region-summary {
-  border: 1px solid #805b3b;
+  border: 1px solid #41464d;
   padding: 10px;
   margin-top: 12px;
-  background: #291e18;
-  color: #f0dbb8;
+  background: #2d3138;
+  color: #e0e1de;
 }
 .w-summary-heading {
   display: flex;
@@ -183,20 +183,20 @@
   text-align: left;
   padding: 7px 3px;
   border: 0;
-  border-top: 1px solid #65482f;
+  border-top: 1px solid #41464d;
   background: none;
-  color: #f0dbb8;
+  color: #e0e1de;
   font-size: 12px;
 }
 .w-region-summary > button:hover {
-  background: #4c3527;
+  background: #363b43;
 }
 .w-region-summary > button span:last-child {
   text-align: right;
 }
 .w-region-summary small {
   display: block;
-  color: #cfb898;
+  color: #a0a5ad;
   font-size: 10px;
 }
 .w-atlas-link {
@@ -216,7 +216,7 @@
   display: flex;
   gap: 11px;
   align-items: center;
-  color: #75502f;
+  color: #e0e1de;
 }
 .w-monster-heading span {
   font-size: 10px;
@@ -225,7 +225,7 @@
 }
 .w-monster-card > p {
   font-size: 12px;
-  color: #684b34;
+  color: #a0a5ad;
 }
 .w-battle-stats {
   display: grid;
@@ -235,13 +235,13 @@
 }
 .w-battle-stats > div {
   text-align: center;
-  border: 1px solid #b18b5d;
+  border: 1px solid #41464d;
   padding: 5px;
-  background: #e6cda3;
+  background: #2d3138;
 }
 .w-battle-stats dt {
   font-size: 10px;
-  color: #705036;
+  color: #a0a5ad;
 }
 .w-battle-stats dd {
   margin: 0;
@@ -256,17 +256,17 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  border-top: 1px solid #ad8355;
+  border-top: 1px solid #41464d;
   padding-top: 9px;
   font-size: 12px;
 }
 .w-death-type svg {
   flex: none;
-  color: #785030;
+  color: #e0e1de;
 }
 .w-death-type small {
   display: block;
-  color: #72533a;
+  color: #a0a5ad;
   font-size: 10px;
 }
 .w-remains-log {
@@ -277,7 +277,7 @@
   display: flex;
   justify-content: space-between;
   gap: 9px;
-  border-top: 1px solid #ad8355;
+  border-top: 1px solid #41464d;
   padding: 10px 0;
   font-size: 12px;
 }
@@ -287,7 +287,7 @@
 .w-member-battle > p {
   margin-top: 10px;
   font-size: 11px;
-  color: #6d513a;
+  color: #a0a5ad;
 }
 .g-story-shelf {
   display: grid;
@@ -298,7 +298,7 @@
 .g-story-date,
 .g-story-hint {
   font-size: 11px;
-  color: #725037;
+  color: #e0e1de;
 }
 .g-story-date {
   margin-block: 4px 8px !important;
@@ -315,8 +315,8 @@
 .w-matchup {
   padding: 12px;
   margin-bottom: 15px;
-  border: 1px solid #b18b5d;
-  background: #e6cda3;
+  border: 1px solid #41464d;
+  background: #2d3138;
 }
 .w-matchup h3 {
   font-family: var(--g-serif);
@@ -364,12 +364,12 @@
 }
 
 .w-monster-details {
-  border-top: 1px solid var(--g-border, #665035);
+  border-top: 1px solid var(--g-border, #41464d);
   padding-block: 12px;
 }
 .w-monster-details summary {
   cursor: pointer;
-  color: var(--g-gold, #d6b171);
+  color: #e0e1de;
   font-size: 12px;
   font-weight: 600;
 }
@@ -386,7 +386,7 @@
 }
 .w-monster-details li p {
   margin: 3px 0;
-  color: var(--g-muted, #c3ad89);
+  color: #a0a5ad;
   font-size: 12px;
   line-height: 1.65;
 }
@@ -394,8 +394,8 @@
 .w-journey {
   margin: 18px 0;
   padding: 14px;
-  border: 1px solid #aa8150;
-  background: #dfc69766;
+  border: 1px solid #41464d;
+  background: #2d3138;
 }
 .w-journey h3 {
   margin: 0 0 10px;
@@ -409,9 +409,9 @@
 .w-journey select {
   width: 100%;
   padding: 8px;
-  border: 1px solid #aa8150;
-  background: #eee0bb;
-  color: #4a2e19;
+  border: 1px solid #41464d;
+  background: #2d3138;
+  color: #e0e1de;
 }
 .w-journey-values {
   display: grid;
@@ -440,9 +440,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #8d6941;
+  border: 1px solid #41464d;
   background: transparent;
-  color: #e4ceaa;
+  color: #e0e1de;
   padding: 7px 9px;
   font-size: 11px;
   cursor: pointer;
@@ -452,7 +452,7 @@
   cursor: wait;
 }
 .g-reset-button:focus-visible {
-  outline: 2px solid #e8bd70;
+  outline: 2px solid #41464d;
   outline-offset: 3px;
 }
 @media (max-width: 480px) {

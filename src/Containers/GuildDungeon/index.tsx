@@ -20,6 +20,7 @@ import {
   dungeonJourney,
   highestDungeonFloor,
 } from "@/Data/dungeon";
+import GameSection from "@/Components/GuildUI/GameSection";
 import MonsterDossier from "./components/MonsterDossier";
 import DungeonDispatch from "./components/DungeonDispatch";
 import RunStatus from "./components/RunStatus";
@@ -49,13 +50,7 @@ export default function GuildDungeonContainer() {
       </Link>
       <header className="dungeon-heading">
         <div>
-          <span className="dungeon-eyebrow">DUNGEON · VALENWOOD</span>
           <h1>Silverdeep Rift</h1>
-          <p>
-            {" "}
-            Ten floors. Ten guardians. Assemble a team to explore the
-            depths.{" "}
-          </p>
         </div>
         <span className="dungeon-progress">
           <Gem size={17} />
@@ -75,7 +70,7 @@ export default function GuildDungeonContainer() {
           {active ? (
             <RunStatus run={active} members={state.members} day={state.day} />
           ) : null}
-          <div className="dungeon-layout">
+          <div className="dungeon-layout game-dungeon-layout">
             <nav className="dungeon-floors" aria-label="Silverdeep floor">
               {dungeonFloors.map((entry) => {
                 const locked = entry.number > highest;
@@ -105,11 +100,7 @@ export default function GuildDungeonContainer() {
                     <span>
                       <strong>Floor {entry.number}</strong>
                       <small>
-                        {locked
-                          ? `Defeat the boss on floor ${entry.number - 1}`
-                          : defeated
-                            ? "Cleared · Replay available"
-                            : "Unlocked · Not cleared"}
+                        {locked ? "Locked" : defeated ? "Cleared" : entry.name}
                       </small>
                     </span>
                     {!locked ? <ArrowRight size={13} /> : null}
@@ -139,7 +130,7 @@ export default function GuildDungeonContainer() {
                 </Badge>
               </header>
               <p className="dungeon-floor-description">{floor.description}</p>
-              <div className="dungeon-encounters">
+              <GameSection title="Encounters" className="dungeon-encounters">
                 <MonsterDossier
                   monster={floor.inhabitants}
                   count={floor.count}
@@ -152,16 +143,8 @@ export default function GuildDungeonContainer() {
                   />
                 ))}
                 <MonsterDossier monster={floor.boss} count={1} boss />
-              </div>
+              </GameSection>
               <section className="dungeon-rewards">
-                <h3>
-                  <Gem size={16} /> Exploration results{" "}
-                </h3>
-                <p>
-                  Choose a goal and exploration limit when preparing the team.
-                  Collected equipment can be brought home without defeating the
-                  boss.
-                </p>
                 <details className="c-fold">
                   <summary>Rewards and rarity</summary>
                   <p>
@@ -194,10 +177,7 @@ export default function GuildDungeonContainer() {
                     .
                   </p>
                   <p>
-                    Rewards are allocated to returning expedition members
-                    through Equipment. Dungeon exploration awards member EXP
-                    only. The existing coin split remains 70% to guild funds and
-                    30% to returning members.
+                    Member EXP only. Coins: 70% guild, 30% returning members.
                   </p>
                 </details>
                 {selected === 10 ? (
@@ -209,7 +189,7 @@ export default function GuildDungeonContainer() {
               </section>
               <footer className="dungeon-floor-actions">
                 <div>
-                  <strong> Choose an expedition goal and duration </strong>
+                  <strong>Expedition</strong>
                   <small>
                     {selected < 10
                       ? `Defeat the boss to unlock floor ${selected + 1}.`
@@ -232,13 +212,7 @@ export default function GuildDungeonContainer() {
               </footer>
             </section>
           </div>
-          {active ? (
-            <p className="dungeon-muted">
-              {" "}
-              Only one team may explore Silverdeep at a time. Wait for its
-              return before sending another expedition.{" "}
-            </p>
-          ) : null}
+
           {history.length ? (
             <details className="dungeon-history">
               <summary>Previous expeditions</summary>

@@ -21,13 +21,7 @@ export default function GuildReportsContainer() {
     <>
       <header className="g-page-heading">
         <div>
-          <span className="g-eyebrow"> SMALL RECORDS, LONG JOURNEYS </span>
           <h1>Guild Report Ledger</h1>
-          <p>
-            {" "}
-            Team reports, institution letters, and the consequences of your
-            decisions are recorded here.{" "}
-          </p>
         </div>
         <Button variant="secondary" onClick={readReports}>
           <CheckCheck size={14} /> Mark as read{" "}

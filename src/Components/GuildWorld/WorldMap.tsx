@@ -94,9 +94,11 @@ function BridgeMarker({ size = 16 }: { size?: number }) {
 export default function GuildWorldMap({
   selected,
   onSelect,
+  appearance = "parchment",
 }: {
   selected: string | null;
   onSelect: (id: string) => void;
+  appearance?: "parchment" | "slate";
 }) {
   const discovered = useGuildData((state) => state.world.discovered);
   const forests = useGuildData((state) => state.forests);
@@ -110,13 +112,13 @@ export default function GuildWorldMap({
     site: MapPin,
   };
   return (
-    <div className="c-map">
+    <div className={`c-map${appearance === "slate" ? " c-map-slate" : ""}`}>
       <svg viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <radialGradient id="c-map-wash">
-            <stop stopColor="#ded2a6" />
-            <stop offset=".72" stopColor="#c5b685" />
-            <stop offset="1" stopColor="#a48b5d" />
+            <stop stopColor="var(--map-wash-center, #ded2a6)" />
+            <stop offset=".72" stopColor="var(--map-wash-mid, #c5b685)" />
+            <stop offset="1" stopColor="var(--map-wash-edge, #a48b5d)" />
           </radialGradient>
           <pattern
             id="c-map-grid"
@@ -124,7 +126,12 @@ export default function GuildWorldMap({
             height="32"
             patternUnits="userSpaceOnUse"
           >
-            <path d="M32 0H0v32" fill="none" stroke="#644d34" opacity=".18" />
+            <path
+              d="M32 0H0v32"
+              fill="none"
+              stroke="var(--map-grid, #644d34)"
+              opacity=".18"
+            />
           </pattern>
           <pattern
             id="c-map-hatch"
@@ -133,13 +140,17 @@ export default function GuildWorldMap({
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(27)"
           >
-            <path d="M1 0v5" stroke="#6a4934" strokeOpacity=".24" />
+            <path
+              d="M1 0v5"
+              stroke="var(--map-hatch, #6a4934)"
+              strokeOpacity=".24"
+            />
           </pattern>
           <g id="c-ridge">
             <path
               d="m-31 17 15-18 6 2L1-20l11 11 9 6 13 20Z"
-              fill="#b29a6d"
-              stroke="#604b36"
+              fill="var(--map-ridge, #b29a6d)"
+              stroke="var(--map-ridge-line, #604b36)"
               strokeWidth="1.2"
             />
             <path
@@ -149,17 +160,20 @@ export default function GuildWorldMap({
             <path
               d="m-14-3 4 4 5-5 5 5 4-6 9 2M-31 20h23m23 1h20"
               fill="none"
-              stroke="#73573d"
+              stroke="var(--map-ridge-line, #73573d)"
             />
           </g>
           <g id="c-wood">
             <path
               d="m-13 6 8-13 7 13Zm9 2L5-12l9 20Zm11 2 8-13 7 13Z"
-              fill="#687452"
-              stroke="#48563c"
+              fill="var(--map-wood, #687452)"
+              stroke="var(--map-wood-line, #48563c)"
               strokeWidth=".8"
             />
-            <path d="M-5 5v5M5 7v6m10-4v5" stroke="#48563c" />
+            <path
+              d="M-5 5v5M5 7v6m10-4v5"
+              stroke="var(--map-wood-line, #48563c)"
+            />
           </g>
           <path id="c-river-channel" d={riverPath} />
         </defs>
@@ -167,15 +181,27 @@ export default function GuildWorldMap({
         <rect width="640" height="360" fill="url(#c-map-grid)" />
         <path
           d="M0 116C93 83 143 103 203 67s125 26 175 13S541 73 640 149v-149H0Zm0 138c71-8 118 56 213 51s107 35 175 22 160 17 252-78v111H0Z"
-          fill="#8a805c"
+          fill="var(--map-terrain, #8a805c)"
           opacity=".2"
         />
         <path
           d="M0 248c103-43 115-30 177-49s69-13 118 12 90 11 144-17 155-34 201 9M0 272c106-45 123-36 177-54s66-9 118 16 94 10 153-16 149-21 192 7M0 285c112-43 128-44 182-55s71-1 114 19 107 10 159-14 140-16 185 3"
           fill="none"
-          stroke="#92764f"
+          stroke="var(--map-contour, #92764f)"
           opacity=".4"
         />
+        {appearance === "slate" ? (
+          <g
+            className="c-map-forest-cover"
+            fill="var(--map-wood-line)"
+            opacity=".075"
+          >
+            <path d="M43 136c18-28 44-19 64-7s39 20 51 48 5 55-23 61-38-16-67-12-37-26-25-49-9-22 0-41Z" />
+            <path d="M189 93c27-19 47 5 66 1s42 9 48 34-22 43-46 38-26-22-45-17-44-24-23-56Z" />
+            <path d="M392 116c25-13 52 18 77 17s55-10 72 12 38 41 42 65-30 33-56 21-40-2-63-20-52-33-70-48-19-36-2-47Z" />
+            <path d="M333 293c20-18 45-26 66-17s31 17 49 20 32 26 10 36-40-5-58-6-44 6-60-5-20-16-7-28Z" />
+          </g>
+        ) : null}
         {hills.map(([x, y, scale]) => (
           <use
             key={x}
@@ -186,12 +212,22 @@ export default function GuildWorldMap({
         <path
           d={riverPath}
           fill="none"
-          stroke="#617268"
+          stroke="var(--map-river-edge, #617268)"
           strokeWidth="14"
           opacity=".7"
         />
-        <path d={riverPath} fill="none" stroke="#a1b2a0" strokeWidth="9" />
-        <path d={irrigationPath} fill="none" stroke="#819c86" strokeWidth="3" />
+        <path
+          d={riverPath}
+          fill="none"
+          stroke="var(--map-river, #a1b2a0)"
+          strokeWidth="9"
+        />
+        <path
+          d={irrigationPath}
+          fill="none"
+          stroke="var(--map-irrigation, #819c86)"
+          strokeWidth="3"
+        />
         {worldRoutes
           .filter(
             (route) =>
@@ -208,7 +244,7 @@ export default function GuildWorldMap({
                 key={route.id}
                 d={routeMapPath(route)}
                 fill="none"
-                stroke="#6d4f31"
+                stroke="var(--map-road, #6d4f31)"
                 strokeWidth="1.4"
                 strokeDasharray="3 4"
               >
@@ -221,48 +257,63 @@ export default function GuildWorldMap({
         <g transform={`translate(${bridgePoint.join(" ")})`} aria-hidden="true">
           <path
             d="M-19-6H19V6H-19Z"
-            fill="#c7aa77"
-            stroke="#6b5034"
+            fill="var(--map-bridge, #c7aa77)"
+            stroke="var(--map-bridge-line, #6b5034)"
             strokeWidth="1.5"
           />
           <path
             d="M-15-6V6M-9-6V6M-3-6V6M3-6V6M9-6V6M15-6V6M-21-8H21M-21 8H21"
             fill="none"
-            stroke="#765838"
+            stroke="var(--map-bridge-line, #765838)"
             strokeWidth="1.3"
           />
         </g>
-        <g fill="none" stroke="#587263" strokeWidth="1.4" opacity=".85">
+        <g
+          fill="none"
+          stroke="var(--map-river-ink, #587263)"
+          strokeWidth="1.4"
+          opacity=".85"
+        >
           <path d="m323 114 4 5 5-4m-52 194 4 5 5-4" />
         </g>
         {woods.map(([x, y]) => (
           <use key={x} href="#c-wood" transform={`translate(${x} ${y})`} />
         ))}
-        <g fill="none" stroke="#786047" opacity=".66">
+        <g fill="none" stroke="var(--map-grid, #786047)" opacity=".66">
           <path d="M10 10h620v340H10zM15 15h610v330H15z" />
           <path
             d="M17 38V17h21m564 0h21v21m0 284v21h-21m-564 0H17v-21"
             strokeWidth="2"
           />
         </g>
-        <g transform="translate(60 69)" stroke="#6f5237" fill="none">
+        <g
+          transform="translate(60 69)"
+          stroke="var(--map-compass, #6f5237)"
+          fill="none"
+        >
           <circle r="24" opacity=".65" />
           <circle r="18" opacity=".4" />
-          <path d="M0-27 5-5 27 0 5 5 0 27-5 5-27 0-5-5Z" fill="#e3ce9b" />
-          <path d="M0-27 0 0-27 0-5-5ZM27 0 0 0v27L5 5Z" fill="#6f5237" />
+          <path
+            d="M0-27 5-5 27 0 5 5 0 27-5 5-27 0-5-5Z"
+            fill="var(--map-compass-light, #e3ce9b)"
+          />
+          <path
+            d="M0-27 0 0-27 0-5-5ZM27 0 0 0v27L5 5Z"
+            fill="var(--map-compass, #6f5237)"
+          />
           <text
             y="-31"
             textAnchor="middle"
             fontFamily="Georgia"
             fontSize="10"
-            fill="#5d412b"
+            fill="var(--map-ink, #5d412b)"
             stroke="none"
           >
             N
           </text>
         </g>
         <g
-          fill="#64533a"
+          fill="var(--map-ink, #64533a)"
           fontFamily="Georgia"
           fontStyle="italic"
           fontSize="11"
@@ -277,7 +328,7 @@ export default function GuildWorldMap({
             {" "}
             Mistwood Forest{" "}
           </text>
-          <text fill="#425b4b" letterSpacing="1" dy="-10">
+          <text fill="var(--map-river-ink, #425b4b)" letterSpacing="1" dy="-10">
             <textPath href="#c-river-channel" startOffset="27%">
               {" "}
               West River{" "}
@@ -317,7 +368,7 @@ export default function GuildWorldMap({
                 : "Undiscovered region"
             }
             disabled={!known}
-            aria-pressed={selected === place.id}
+            aria-pressed={selected === null ? undefined : selected === place.id}
             onClick={() => onSelect(place.id)}
           >
             <span>

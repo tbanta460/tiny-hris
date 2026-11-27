@@ -64,19 +64,16 @@ export function GuildEventOverview({
 
 export default function SettlementAttackStatus({
   regionId,
+  showSupplies = true,
 }: {
   regionId: string;
+  showSupplies?: boolean;
 }) {
   const state = useGuildData();
   const system = state.eventSystem;
   const profile = profileFor(regionId);
   if (!system || !profile) return null;
   const place = locationById(regionId)!;
-  const supply = system.supplies[regionId as AttackRegion];
-  const capacity = siteCapacity(
-    system.sites[siteKey(regionId, profile.foodSite)],
-  );
-  const days = supply.stock / place.population!;
   const affected = place.sites.filter((site) => {
     const condition = system.sites[siteKey(regionId, site.id)];
     return condition && (condition.occupiedBy || condition.damage > 0);
@@ -120,48 +117,80 @@ export default function SettlementAttackStatus({
       className="a-settlement"
       aria-label={`Attacks and supplies ${place.name}`}
     >
-      <div className="a-supply-line">
-        <span>
-          {" "}
-          Reserves{" "}
-          <strong>
+      {showSupplies ? <SettlementSupplies regionId={regionId} /> : null}
+      {!showSupplies ? (
+        <section className="game-section">
+          <header className="game-section-heading">
+            <h2>Places</h2>
+            <span>{place.sites.length} sites</span>
+          </header>
+          {siteRows(place.sites)}
+        </section>
+      ) : (
+        <>
+          {affected.length ? (
+            <>
+              <h3>Affected sites</h3>
+              {siteRows(affected)}
+            </>
+          ) : (
+            <p>All sites are available.</p>
+          )}
+          <details className="a-sites-fold">
+            <summary>All sites ({place.sites.length})</summary>
+            {siteRows(place.sites)}
+          </details>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function SettlementSupplies({ regionId }: { regionId: string }) {
+  const state = useGuildData();
+  const system = state.eventSystem;
+  const profile = profileFor(regionId);
+  const place = locationById(regionId);
+  if (!system || !profile || !place?.population) return null;
+  const supply = system.supplies[regionId as AttackRegion];
+  if (!supply) return null;
+  const capacity = siteCapacity(
+    system.sites[siteKey(regionId, profile.foodSite)],
+  );
+  const days = supply.stock / place.population;
+  return (
+    <section className="game-supplies" aria-label="Food reserves">
+      <h2>Supplies</h2>
+      <dl>
+        <div>
+          <dt>Reserves</dt>
+          <dd>
             {days.toLocaleString("en-US", { maximumFractionDigits: 1 })}{" "}
-            days{" "}
-          </strong>
-        </span>
-        <span>
-          {" "}
-          Supplies <strong>{Math.round(capacity * 100)}%</strong>
-        </span>
-        {supply.shortageDays > 0 ? (
-          <span className="is-shortage">
-            {" "}
-            Food shortage {supply.shortageDays} days{" "}
-          </span>
-        ) : null}
-      </div>
-      {capacity > 0 && capacity < 1 ? (
-        <p className="a-recovery-note">
-          {" "}
-          At the current supply rate, reserves will last approximately{" "}
+            <small>days</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Production</dt>
+          <dd>
+            {Math.round(capacity * 100)}
+            <small>%</small>
+          </dd>
+        </div>
+      </dl>
+      {supply.shortageDays > 0 && (
+        <p className="game-danger">
+          Food shortage · {supply.shortageDays} days
+        </p>
+      )}
+      {capacity > 0 && capacity < 1 && (
+        <p>
+          Reserves cover ~
           {(days / (1 - capacity)).toLocaleString("en-US", {
             maximumFractionDigits: 1,
           })}{" "}
-          days.{" "}
+          days at current production.
         </p>
-      ) : null}
-      {affected.length ? (
-        <>
-          <h3>Affected sites</h3>
-          {siteRows(affected)}
-        </>
-      ) : (
-        <p>All sites are available.</p>
       )}
-      <details className="a-sites-fold">
-        <summary>All sites ({place.sites.length})</summary>
-        {siteRows(place.sites)}
-      </details>
     </section>
   );
 }

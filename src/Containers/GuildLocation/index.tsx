@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { localScores, locationById, locationKinds } from "@/Data/world";
 import CommunityIndicators from "@/Components/GuildWorld/CommunityIndicators";
+import { SettlementSupplies } from "@/Components/GuildWorld/AttackStatus";
 import RegionMap from "./components/RegionMap";
 import "./location.css";
 import LocationDossier from "@/Components/GuildWorld/LocationDossier";
@@ -32,17 +33,26 @@ export default function GuildLocationContainer({
             <h1>{place.name}</h1>
             <p>{place.role}</p>
           </header>
-          <RegionMap key={locationId} place={place} />
-          {scores ? (
-            <CommunityIndicators
-              scores={scores}
-              title={`Community conditions in ${place.name}`}
-            />
-          ) : null}
+          <div className="game-region-layout">
+            <RegionMap key={locationId} place={place} />
+            <aside
+              className="game-region-conditions"
+              aria-label={`${place.name} conditions`}
+            >
+              {scores ? (
+                <CommunityIndicators
+                  scores={scores}
+                  title="Community conditions"
+                />
+              ) : null}
+              <SettlementSupplies regionId={locationId} />
+            </aside>
+          </div>
           <LocationDossier
             id={locationId}
             onRequest={setRequest}
             showOverview={false}
+            presentation="page"
           />
         </>
       ) : (

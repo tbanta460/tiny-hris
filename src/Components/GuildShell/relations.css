@@ -11,10 +11,10 @@
 .guild-medieval .relation-jobs-link {
   display: inline-block;
   margin-block: 12px;
-  color: #ba8b4f;
+  color: #e0e1de;
 }
 .guild-medieval .g-institution-content .relation-jobs-link {
-  color: #6e4a28;
+  color: #e0e1de;
 }
 .relation-benefit {
   display: flex;
@@ -39,7 +39,7 @@
 .relation-rules td {
   padding: 9px;
   text-align: left;
-  border-bottom: 1px solid #b18b57;
+  border-bottom: 1px solid #41464d;
   font-size: 12px;
 }
 .relation-rules p {
@@ -61,7 +61,7 @@
   gap: 12px;
   align-items: center;
   padding: 14px 0;
-  border-bottom: 1px solid #b18b57;
+  border-bottom: 1px solid #41464d;
 }
 .relation-stock-row p {
   font-size: 11px;
@@ -71,7 +71,7 @@
   padding-inline: 14px;
 }
 .relation-repair {
-  border-top: 1px solid #b18b57;
+  border-top: 1px solid #41464d;
   padding-top: 18px;
 }
 .relation-repair p {

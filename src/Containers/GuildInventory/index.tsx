@@ -8,6 +8,7 @@ import { Badge, Button, EmptyState } from "@/Components/GuildUI";
 import { useGuildData } from "@/Stores/provider/GuildDataProvider";
 import { institutionQuote } from "@/Data/institutions";
 import { equipmentOwner } from "@/Data/equipment";
+import GameSection from "@/Components/GuildUI/GameSection";
 import EquipmentCard from "./components/EquipmentCard";
 import LootAllocation from "./components/LootAllocation";
 
@@ -31,28 +32,28 @@ export default function GuildInventoryContainer() {
       <header className="g-page-heading">
         <div>
           <h1>Equipment</h1>
-          <p>Guild stock for sale and rewards awaiting allocation.</p>
         </div>
-        <Button
-          variant="secondary"
-          disabled={
-            busy ||
-            !forge ||
-            gold < repairCost ||
-            !stock.some((item) => item.condition < 100)
-          }
-          onClick={repair}
-        >
-          <Hammer size={14} /> Maintain stock · {formatMoney(repairCost)}
-        </Button>
+        <div className="g-heading-actions">
+          <Link
+            className="g-button g-button-secondary"
+            href="/institutions?institution=ironroot"
+          >
+            Visit Ironroot
+          </Link>
+          <Button
+            variant="secondary"
+            disabled={
+              busy ||
+              !forge ||
+              gold < repairCost ||
+              !stock.some((item) => item.condition < 100)
+            }
+            onClick={repair}
+          >
+            <Hammer size={14} /> Maintain stock · {formatMoney(repairCost)}
+          </Button>
+        </div>
       </header>
-      <Link
-        className="g-text-link relation-jobs-link"
-        href="/institutions?institution=ironroot"
-      >
-        {" "}
-        Buy stock from Ironroot →{" "}
-      </Link>
       <div className="g-toolbar">
         <div className="g-tabs" role="tablist" aria-label="Equipment section">
           {[
@@ -94,8 +95,11 @@ export default function GuildInventoryContainer() {
             </Link>
           ))}
         </div>
-      ) : (
-        <div className="g-equipment-grid">
+      ) : (tab === "stock" ? stock.length > 0 : pending.length > 0) ? (
+        <GameSection
+          title={tab === "stock" ? "Guild stock" : "Assignment rewards"}
+          className="game-equipment-list"
+        >
           {tab === "stock"
             ? stock.map((item) => (
                 <EquipmentCard key={item.id} equipment={item} />
@@ -106,8 +110,8 @@ export default function GuildInventoryContainer() {
                   <LootAllocation key={item.id} item={item} batch={batch} />
                 ) : null;
               })}
-        </div>
-      )}
+        </GameSection>
+      ) : null}
       {(tab === "stock" && !stock.length) ||
       (tab === "loot" && !pending.length) ? (
         <section className="g-panel">
@@ -115,11 +119,6 @@ export default function GuildInventoryContainer() {
             icon={Backpack}
             title={
               tab === "loot" ? "No rewards to allocate" : "Guild stock empty"
-            }
-            description={
-              tab === "loot"
-                ? "Equipment rewards become available after the team completes its assignment and returns."
-                : "Purchased equipment is stored in the member’s personal inventory."
             }
           />
         </section>
