@@ -2,7 +2,7 @@
 
 Fantasy guild-management game built with full-stack Next.js, PostgreSQL, Axios,
 TanStack Query v5, and Zustand for transient UI state.
-
+https://guild-manager-one.vercel.app/
 ## Development
 
 Requires Node.js 22+ and pnpm 11. Run `pnpm install`, configure `.env.local` from
